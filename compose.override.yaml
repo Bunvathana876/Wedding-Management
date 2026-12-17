@@ -1,0 +1,11 @@
+name: wedding-downloads
+services:
+  db:
+    ports: !override ["127.0.0.1:5435:5432"]
+  migrate:
+    image: wedding-management:downloads
+  api:
+    image: wedding-management:downloads
+  web:
+    image: wedding-management:downloads
+    ports: !override ["127.0.0.1:3001:3000"]

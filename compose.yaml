@@ -1,0 +1,46 @@
+name: wedding-sprint1
+x-app: &app
+  image: wedding-management:local
+  environment:
+    DATABASE_URL: postgresql://wedding:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/wedding
+    API_INTERNAL_URL: http://api:4000
+    WEB_ORIGIN: ${WEB_ORIGIN:?set WEB_ORIGIN}
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: wedding
+      POSTGRES_USER: wedding
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: ["wedding-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wedding -d wedding"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *app
+    build: .
+    command: ["sh","-c","npm run migrate && npm run seed"]
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *app
+    environment:
+      DATABASE_URL: postgresql://wedding:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/wedding
+      WEB_ORIGIN: ${WEB_ORIGIN:?set WEB_ORIGIN}
+      RECOVERY_RELAY_URL: ${RECOVERY_RELAY_URL:-}
+      RECOVERY_RELAY_SECRET: ${RECOVERY_RELAY_SECRET:-}
+    pull_policy: never
+    command: ["npm","run","api"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  web:
+    <<: *app
+    pull_policy: never
+    command: ["npm","run","web"]
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+volumes:
+  wedding-data:

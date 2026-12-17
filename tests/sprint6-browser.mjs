@@ -1,0 +1,163 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { catalogFixtures } from './catalog-fixtures.mjs';
+
+const { db, session, users, cleanup } = catalogFixtures();
+const origin = process.env.WEB_ORIGIN;
+const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined });
+const errors = [];
+async function page(width) {
+  const p = await browser.newPage({ viewport: { width, height: 900 }, timezoneId: 'America/Los_Angeles' });
+  p.setDefaultTimeout(8500);
+  p.on('pageerror', (error) => errors.push(error.message));
+  return p;
+}
+const button = (scope, name) => scope.getByRole('button', { name, exact: true });
+const text = (scope, name) => scope.getByText(name, { exact: true });
+const link = (scope, name) => scope.getByRole('link', { name });
+const day = (offset) => new Date(Date.now() + 7 * 3600000 + offset * 86400000).toISOString().slice(0, 10);
+async function fits(page, stage) {
+  if (process.env.SPRINT6_SCREEN_DIR)
+    await page.screenshot({ path: process.env.SPRINT6_SCREEN_DIR + '/' + stage + '.png', fullPage: true });
+  assert.ok(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <= innerWidth &&
+        Array.from(document.querySelectorAll('dialog[open]')).every(
+          (d) => d.scrollWidth <= d.clientWidth + 1,
+        ),
+    ),
+    stage + ' exceeds viewport',
+  );
+}
+try {
+  const owner = await page(1320),
+    visitor = await page(375);
+  await owner.context().addCookies([{ name: 'wm_session', value: await session('CUSTOMER'), url: origin }]);
+  const { id } = await db.wedding.create({
+    data: {
+      name: 'Our wedding',
+      ownerId: users[0],
+      partnerOne: 'Sokha',
+      partnerTwo: 'Dara',
+      weddingDate: new Date('2035-04-05'),
+      location: 'Kampot',
+      notes: 'Private project note',
+      events: {
+        create: [
+          {
+            name: 'Reception',
+            starts_at: new Date('2035-04-05T12:00Z'),
+            ends_at: new Date('2035-04-05T18:00Z'),
+          },
+          {
+            name: 'Tea ceremony',
+            starts_at: new Date('2035-04-05T02:00Z'),
+            ends_at: new Date('2035-04-05T04:00Z'),
+          },
+        ],
+      },
+    },
+  });
+  const dialog = owner.getByRole('dialog');
+  const field = (name) => dialog.locator('[name="' + name + '"]');
+  async function save(label = 'Save changes') {
+    await button(dialog, label).click();
+    await dialog.waitFor({ state: 'hidden' });
+  }
+  async function addGuest(name, email) {
+    await button(owner, 'Add guest').click();
+    await field('name').fill(name);
+    if (email) await field('email').fill(email);
+    await save();
+  }
+  await owner.goto(origin + '/en/weddings/' + id);
+  await link(owner, /Guests & RSVP/).click();
+  await addGuest('Sophea', 'sophea@example.test');
+  await addGuest('វិសាល');
+  const person = owner.locator('article.guest-row').filter({ hasText: 'Sophea' });
+  const second = owner.locator('article.guest-row').filter({ hasText: 'វិសាល' });
+  await button(second, 'Record response').click();
+  await field('response').selectOption('DECLINED');
+  await save();
+  await button(person, 'Create invitation').click();
+  await field('deadline').fill('2035-04-01T18:30');
+  await button(dialog, 'Create invitation').click();
+  const address = await dialog.getByLabel('Invitation link').inputValue();
+  assert.ok(address.startsWith(origin + '/en/rsvp#'));
+  const secret = new URL(address).hash.slice(1);
+  assert.equal(secret.length, 64);
+  await save('Close');
+  await fits(owner, 'guests');
+  const urls = [];
+  visitor.on('request', (req) => urls.push(req.url()));
+  await visitor.goto(address);
+  await button(visitor, 'I’ll attend').waitFor();
+  assert.doesNotMatch(await visitor.locator('body').innerText(), /Private project|វិសាល|@example|Sign in/);
+  await fits(visitor, 'rsvp');
+  await link(visitor, 'ខ្មែរ').click();
+  await button(visitor, 'ខ្ញុំនឹងចូលរួម').click();
+  await visitor.getByRole('status').waitFor();
+  assert.equal(await button(visitor, 'ខ្ញុំនឹងចូលរួម').getAttribute('aria-pressed'), 'true');
+  assert.ok(urls.every((url) => !url.includes(secret)));
+  await fits(visitor, 'rsvp-km');
+  await owner.reload();
+  await text(person, 'Attending').waitFor();
+  await owner.locator('.inbox-link').click();
+  await link(dialog, /Guest attending/).waitFor();
+  await button(dialog, 'Mark as read').click();
+  await dialog.locator('.unread').waitFor({ state: 'hidden' });
+  await save('Close');
+  await button(person, 'Revoke link').click();
+  await save('Revoke link');
+  await visitor.reload();
+  await visitor.locator('main').getByRole('alert').waitFor();
+  assert.equal(await visitor.getByRole('button').count(), 0);
+  await owner.setViewportSize({ width: 375, height: 850 });
+  await link(owner, 'ខ្មែរ').click();
+  await text(person, 'បានដកហូតតំណ').waitFor();
+  await fits(owner, 'guests-km');
+  await link(owner, 'English').click();
+  await link(owner, /Checklist & timeline/).click();
+  async function addTask(title, due, priority, lead) {
+    await button(owner, 'Add task').click();
+    await field('title').fill(title);
+    await field('dueOn').fill(due);
+    await field('priority').selectOption(priority);
+    await field('remindDays').selectOption(lead);
+    await save();
+  }
+  await addTask('Confirm flowers', day(1), 'HIGH', '3');
+  await addTask('Collect outfits', day(-1), 'LOW', 'off');
+  await owner.locator('.inbox-link').click();
+  await link(dialog, /Task coming up/).waitFor();
+  await button(dialog, 'Mark all as read').click();
+  await dialog.locator('.unread').waitFor({ state: 'hidden' });
+  await save('Close');
+  await button(owner, 'Mark complete · Collect outfits').click();
+  await text(owner, '50%').waitFor();
+  await fits(owner, 'checklist');
+  await button(owner, 'Reopen · Collect outfits').click();
+  await text(owner, '0%').waitFor();
+  await button(owner, 'Timeline').click();
+  assert.deepEqual(await owner.locator('.coord-event h3').allTextContents(), ['Tea ceremony', 'Reception']);
+  assert.match(await owner.locator('.coord-event').last().innerText(), /19:00.*6 April 2035.*01:00/);
+  await link(owner, 'ខ្មែរ').click();
+  await button(owner, 'កាលវិភាគ').click();
+  await fits(owner, 'timeline-km');
+  const flowers = owner.locator('.task-row').filter({ hasText: 'Confirm flowers' });
+  await button(flowers, 'កែប្រែ').click();
+  await field('title').fill('រៀបចំផ្កា');
+  await save('រក្សាទុកការផ្លាស់ប្តូរ');
+  const edited = owner.locator('.task-row').filter({ hasText: 'រៀបចំផ្កា' });
+  await button(edited, 'លុប').click();
+  await save('លុប');
+  await edited.waitFor({ state: 'hidden' });
+  assert.deepEqual(errors, []);
+  console.log(
+    'Sprint 6 browser passed: guest list, anonymous bilingual RSVP, revocation, inbox, checklist, reminders and timeline.',
+  );
+} finally {
+  await browser.close();
+  await cleanup();
+}

@@ -1,0 +1,525 @@
+.planning {
+  max-width: 77rem;
+  display: block;
+  margin: 0 auto;
+  padding: clamp(1.2rem, 4vw, 3.4rem) clamp(1.2rem, 4vw, 3rem) 5rem;
+  overflow-wrap: anywhere;
+}
+.planning.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(22rem, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+.planning h1,
+.planning h2,
+.planner-dialog h2,
+.planning h4 {
+  font:
+    normal clamp(2.4rem, 4.4vw, 4.3rem) / 1.16 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.planning h2,
+.planner-dialog h2 {
+  font-size: clamp(1.75rem, 3vw, 2.2rem);
+}
+.planning h4 {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+html[lang='km'] .planning h1,
+html[lang='km'] .planning h2,
+html[lang='km'] .planning h4,
+html[lang='km'] .planner-dialog h2 {
+  font:
+    600 1.4rem/1.65 system-ui,
+    sans-serif;
+  letter-spacing: normal;
+}
+html[lang='km'] .planning h1 {
+  font-size: clamp(1.9rem, 3.5vw, 3rem);
+}
+html[lang='km'] .planning h4 {
+  font-size: 1.15rem;
+}
+.planning h3 {
+  font:
+    600 1rem/1.6 system-ui,
+    sans-serif;
+  margin: 0;
+}
+.planning .account,
+.planning .meta,
+.plan-form .hint {
+  color: #526959;
+  font-size: 0.91rem;
+}
+.planning .account {
+  margin: 0.65rem 0 1.6rem;
+}
+.planning :focus-visible,
+.planner-dialog :focus-visible {
+  outline: 3px solid #b58145;
+  outline-offset: 3px;
+}
+.planning button,
+.planner-dialog button {
+  min-height: 2.7rem;
+  padding: 0.55rem 1.05rem;
+  font-size: 0.94rem;
+}
+.planning button:hover,
+.planner-dialog button:hover {
+  background: #163629;
+}
+.planning button.plain,
+.planner-dialog button.plain {
+  background: transparent;
+  color: #254c37;
+  padding: 0.45rem 0.75rem;
+}
+.planning button.plain:hover,
+.planner-dialog button.plain:hover {
+  background: #e5e9df;
+}
+.sheet,
+.planner-dialog,
+.projects-list a,
+.event-card {
+  background: #fffefa;
+  border: 1px solid #d7dcd0;
+  border-radius: 1rem;
+  color: #213d30;
+}
+.sheet,
+.planner-dialog {
+  padding: clamp(1.3rem, 3vw, 2rem);
+}
+.project-filters {
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+}
+.project-filters button {
+  background: transparent;
+  color: #254c37;
+  padding: 0.4rem 0.8rem;
+  border-radius: 2rem;
+}
+.project-filters button:hover {
+  background: #dfe5db;
+}
+.project-filters button[aria-pressed='true'] {
+  background: #254c37;
+  color: #fff;
+}
+.projects-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.projects-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem 1.7rem;
+  margin-bottom: 1rem;
+  text-decoration: none;
+}
+.projects-list a:hover {
+  border-color: #799780;
+}
+.projects-list h2 {
+  margin: 0.35rem 0;
+}
+.projects-list p {
+  margin: 0.25rem 0;
+}
+.open-arrow {
+  font-size: 1.7rem;
+}
+.small-label {
+  font-weight: 650;
+  font-size: 0.82rem;
+  color: #845d31;
+}
+.planner-dialog {
+  width: min(40rem, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+}
+.planner-dialog::backdrop {
+  background: #142e23a8;
+}
+.plan-form h2 {
+  margin: 0 0 1.35rem;
+}
+.plan-form :is(input, textarea, select) {
+  display: block;
+  font:
+    normal 1rem/1.5 system-ui,
+    sans-serif;
+  color: #203d30;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #b6c1b4;
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  min-height: 3rem;
+  background: white;
+  margin: 0.4rem 0 1rem;
+}
+.plan-form textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+.plan-form :disabled {
+  opacity: 0.7;
+}
+.plan-form label {
+  font-size: 0.91rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.plan-form .hint {
+  margin: -0.5rem 0 1rem;
+}
+.plan-form .paired {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.plan-form .plan-actions {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+.plan-form .danger {
+  background: #943a24;
+}
+.plan-form [role='alert'],
+.workspace-error,
+.planning [role='alert'] {
+  color: #96351d;
+}
+.workspace-error {
+  margin: 1rem auto;
+}
+.plan-top,
+.plan-actions,
+.schedule-heading,
+.month-row,
+.day-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.plan-top {
+  margin-bottom: 1.15rem;
+}
+.plan-back {
+  text-decoration: none;
+  font-weight: 550;
+}
+.plan-back:hover {
+  text-decoration: underline;
+}
+.plan-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(15rem, 1fr);
+  gap: 2rem;
+  align-items: center;
+  padding: clamp(1.6rem, 4vw, 3.2rem);
+  background: #214636;
+  color: #fffdf7;
+  border-radius: 1.25rem;
+}
+.plan-banner .small-label,
+.plan-banner .rings {
+  color: #e6c895;
+}
+.plan-banner h1 {
+  margin: 0.25em 0;
+}
+.plan-banner p {
+  margin: 0.25rem 0;
+}
+.plan-banner .couple {
+  font-size: 1.3rem;
+}
+.plan-banner .light-button {
+  background: #fffdf7;
+  color: #254c37;
+  margin-top: 1.2rem;
+}
+.plan-banner .light-button:hover {
+  background: #efe7d9;
+}
+.big-date {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  border-left: 1px solid #ffffff38;
+  padding: 1rem 0 1rem 2rem;
+}
+.big-date .rings {
+  font-size: 2rem;
+  margin-bottom: 0.8rem;
+}
+.big-date strong {
+  font:
+    normal clamp(1.6rem, 3vw, 2.4rem) / 1.3 Georgia,
+    serif;
+}
+html[lang='km'] .big-date strong {
+  font:
+    600 1.45rem/1.6 system-ui,
+    sans-serif;
+}
+.big-date span {
+  font-size: 0.94rem;
+  color: #e8ecdf;
+}
+.project-notes {
+  margin: 1.25rem 0;
+}
+.project-notes summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.project-notes p,
+.event-description {
+  white-space: pre-wrap;
+  max-width: 100%;
+}
+.planning .notice {
+  font-weight: 600;
+}
+.planner-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, 22rem);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  margin-top: 2.2rem;
+}
+.agenda-day h3 {
+  margin: 1.6rem 0 0.65rem;
+}
+.day-filter {
+  margin: 1.5rem 0 0;
+  padding: 0.2rem 1rem;
+  background: #e3e9dd;
+  border-radius: 0.7rem;
+}
+.empty-plan {
+  max-width: none;
+  border: 1px dashed #a3b5a5;
+  padding: 2rem;
+  text-align: center;
+  border-radius: 1rem;
+}
+.event-card {
+  display: grid;
+  grid-template-columns: 8rem 1fr auto;
+  padding: 1.25rem;
+  gap: 1.2rem;
+  margin-bottom: 0.8rem;
+  align-items: start;
+}
+.event-card .time {
+  display: grid;
+  gap: 0.22rem;
+  font-size: 0.94rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.time span {
+  font-size: 0.82rem;
+  color: #82562d;
+  font-weight: 550;
+}
+.event-card p {
+  margin: 0.3rem 0 0;
+  font-size: 0.94rem;
+}
+.event-description {
+  color: #56695e;
+}
+.event-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.event-actions .plain.remove {
+  color: #993c27;
+}
+.warning {
+  color: #8d4a10;
+  font-weight: 650;
+}
+.calendar,
+.essentials {
+  padding: 1.25rem;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+}
+.month-grid .weekday {
+  font-size: 0.8rem;
+  margin: 0.5rem 0;
+  color: #506458;
+}
+.month-grid button {
+  padding: 0;
+  background: transparent;
+  color: #294633;
+  min-height: 2.3rem;
+  position: relative;
+  border-radius: 0.55rem;
+  font-weight: 500;
+}
+.month-grid button[aria-current='date'] {
+  outline: 1px solid #789379;
+}
+.month-grid button.big-day {
+  background: #f2dfb9;
+  color: #65461b;
+  font-weight: 700;
+}
+.month-grid button[aria-pressed='true'],
+.month-grid button:hover {
+  background: #254c37;
+  color: white;
+}
+.month-grid button.has-event:after,
+.legend span:before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.month-grid button.has-event:after {
+  position: absolute;
+  bottom: 3px;
+  left: calc(50% - 2.5px);
+}
+.month-row .plain {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.legend {
+  display: flex;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 1rem;
+  font-size: 0.8rem;
+}
+.legend span:before {
+  margin-right: 0.45rem;
+  vertical-align: middle;
+}
+.legend span:first-child:before {
+  width: 0.72rem;
+  height: 0.72rem;
+  background: #f2dfb9;
+}
+.essentials {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+.essentials progress {
+  display: block;
+  accent-color: #37624a;
+  width: 100%;
+  height: 0.7rem;
+  margin: 0.75rem 0;
+}
+.essentials span {
+  display: inline-block;
+  width: 1.45rem;
+  color: #58715d;
+}
+.essentials .checked {
+  font-weight: 800;
+}
+@media (max-width: 980px) {
+  .planning.projects {
+    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 1fr);
+  }
+  .event-card {
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+  }
+  .event-actions {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .event-card .time {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 780px) {
+  .planning.projects,
+  .plan-banner,
+  .planner-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .big-date {
+    padding: 1.2rem 0 0;
+    border: 0;
+    border-top: 1px solid #ffffff38;
+    text-align: left;
+    justify-items: start;
+    gap: 0.3rem;
+  }
+  .big-date .rings {
+    display: none;
+  }
+  .plan-banner {
+    gap: 1.25rem;
+  }
+  .planner-layout {
+    margin-top: 1.7rem;
+  }
+  .planning .plan-top .plan-actions {
+    gap: 0.1rem;
+  }
+  .planning .plan-top button {
+    padding: 0.4rem 0.6rem;
+  }
+  .planning .project-filters button {
+    font-size: 0.85rem;
+    padding: 0.35rem 0.65rem;
+  }
+}
+@media (max-width: 580px) {
+  .plan-form .paired {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .event-card {
+    display: block;
+  }
+  .event-card .event-actions {
+    flex-direction: row;
+    margin-top: 0.6rem;
+  }
+  .event-card .time {
+    margin-bottom: 0.45rem;
+  }
+  .plan-form input[type='datetime-local'] {
+    appearance: none;
+  }
+}

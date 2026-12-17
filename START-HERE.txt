@@ -1,0 +1,17 @@
+Wedding Management   /   17 December 2026
+Read docs/sprint-9/README.md for the Khmer and English script.
+Open docs/sprint-9/Offline-demo.html directly for the recorded walkthrough.
+For a live round, use Docker Compose, Node 24.8+ in the 24 series, and Chrome.
+Extract the entire folder. In a terminal in this folder run
+  npm ci
+  npm run demo
+  npm run demo:check
+  npm run demo:open
+The first build needs network access. Keep the generated .defense directory private.
+The editable defense slides are saved separately in Spaces.
+
+សូមអាន docs/sprint-9/README.md សម្រាប់ជំហានបង្ហាញជាខ្មែរ និងអង់គ្លេស។
+បើក docs/sprint-9/Offline-demo.html ដើម្បីមើលការហាត់សមដោយគ្មានបណ្តាញ។
+សម្រាប់ការបង្ហាញផ្ទាល់ ពន្លាឯកសារទាំងមូល និងរត់បញ្ជាខាងលើពីថតនេះ។
+ប្រើ Docker Compose, Node 24.8 ឡើងទៅក្នុងស៊េរី 24 និង Chrome។
+កុំចែករំលែកថត .defense។ បទបង្ហាញស្ថិតនៅក្នុង Spaces ដោយឡែក។

@@ -1,0 +1,1 @@
+{"name":"@wedding/web","private":true,"scripts":{"build":"next build --webpack","start":"next start","dev":"next dev"},"dependencies":{"next":"16.4.6","react":"19.3.1","react-dom":"19.3.1"},"devDependencies":{"@types/react":"19.3.0","@types/react-dom":"19.3.0"}}

@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Wedding Management | User acceptance • ការធ្វើតេស្តទទួលយក</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#162f29;font:16px/1.6 system-ui,"Noto Sans Khmer",sans-serif;overflow-wrap:anywhere}
+main,header>div{width:min(1080px,92%);margin:auto}header{background:#153f34;color:white;padding:36px 0 28px}h1{font:normal clamp(34px,5vw,54px)/1.2 Georgia,serif;margin:7px 0}header h2{color:#f2d198;font-size:clamp(20px,4vw,28px);margin:6px 0 0}
+h2,h3,p{margin:0 0 10px}h2{font-size:22px;line-height:1.5}h3{font-size:17px}small,.ref{display:block;font-size:13px;font-weight:650;color:#825326;letter-spacing:.3px;margin-bottom:9px}
+[lang=km]{font-family:'Noto Sans Khmer','Khmer Sangam MN',sans-serif;line-height:1.9}section,article{margin:22px 0;padding:clamp(16px,3vw,31px);background:white;border:1px solid #d6dfd7;border-radius:10px}
+.grid,.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}label{display:block;font-size:14px;font-weight:600;line-height:1.75}
+input,select,textarea,button{font:inherit;max-width:100%;padding:9px;border-radius:5px;border:1px solid #9aaca1;background:white;color:#16362d}
+input,select,textarea{display:block;width:100%;margin-top:4px;font-weight:400}textarea{min-height:86px;resize:vertical}button{cursor:pointer;font-weight:600;font-size:14px}button:first-child{background:#194c3d;color:white}button:hover{box-shadow:0 0 0 2px #be8747}button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #ae6b20;outline-offset:2px}
+#bar{background:#e4eee7;position:sticky;top:0;padding:14px 17px;z-index:2;box-shadow:0 3px 9px #1e392111;border:1px solid #c4d6c9;border-radius:8px}
+#bar div{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}#summary{font-weight:650}#notice{color:#843e13;font-size:14px}
+.outcome{color:#245446;border-left:3px solid #b6cfc0;padding-left:12px}fieldset{margin:8px 0 0;border:1px solid #c7d6cb;background:#f8faf7;border-radius:6px;padding:14px;min-width:0}legend{font-weight:700;color:#214d3e}fieldset label+label{margin-top:9px}.small{font-size:14px;color:#52655f}article[data-issue=yes]{border-color:#a34721}
+#printOnly,.paper{display:none}#decision{margin:15px 0;font-weight:700;color:#7b401a}#restore{display:none}#notice:empty{display:none}#bar select{width:auto;font-size:14px}
+@media(max-width:750px){.grid,.duo,.trio{grid-template-columns:1fr}#bar{position:static}header{padding-top:24px}#bar div{justify-content:start}#summary{font-size:14px}}
+@page{size:A4;margin:13mm 15mm}
+@media print{body{font-size:10pt;background:#fff}main,header>div{width:100%}section,article{padding:3mm 0;margin:3mm 0;border:none}header{padding:0;color:#153f34;background:white}h1{font-size:23pt}header h2,h2{font-size:14pt;color:#153f34}.actions,button,input,select,textarea,#notice,.noprint{display:none!important}#bar{position:static;box-shadow:none;padding:3mm}article[hidden]{display:block!important}article,section:last-child{break-before:page}article{padding-top:0}article::before{content:"Wedding Management   /   UAT     •     V3.0";display:block;font-weight:600;color:#2a604d;border-bottom:1px solid #9eb7a9;padding-bottom:2mm;margin-bottom:6mm}.paper{display:block;border-bottom:1px solid #b6c5bc;font-weight:400;white-space:pre-wrap;min-height:7mm;overflow-wrap:anywhere}.paper.long{min-height:30mm}.duo,.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm}label,.small{font-size:9pt}fieldset{padding:3mm;background:white}#intro{margin-bottom:0}#intro p{margin-bottom:2mm}#intro label{break-inside:avoid}legend{font-size:12pt}}
+</style></head>
+<body><header><div>Wedding Management &nbsp; / &nbsp; V3.0 &nbsp; / &nbsp; Sprint 8<h1>User acceptance testing</h1><h2 lang="km">ការធ្វើតេស្តទទួលយកដោយអ្នកប្រើប្រាស់</h2></div></header>
+<main>
+<section id="intro"><h2>Run both language tracks &nbsp; / &nbsp; <span lang="km">សាកល្បងទាំងពីរភាសា</span></h2>
+<div class="duo"><div><p>Use a dedicated test database and fictional records. Follow the deployment guide, pages 2–5. Use separate profiles for customers A and B, administrator, manager and signed-out guest. Use a new dataset per language. Choose day D at least 14 days ahead in Phnom Penh. Record today’s report totals before starting.</p><p>Run 01–20 in order per language. W means the winner in 08. Mark dependent tests blocked if a prerequisite fails. Record actual outcomes and sanitized evidence IDs. Never enter secrets, invitation URLs or real guest details.</p></div>
+<div lang="km"><p>ប្រើមូលដ្ឋានទិន្នន័យដាច់ដោយឡែក និងទិន្នន័យសន្មត។ អនុវត្តតាមមគ្គុទ្ទេសក៍ទំព័រ ២–៥។ ប្រើគណនីដាច់ដោយឡែកសម្រាប់អតិថិជន A និង B អ្នកគ្រប់គ្រង អ្នកចាត់ការ និងភ្ញៀវមិនចូលគណនី។ ប្រើទិន្នន័យថ្មីតាមភាសា។ ជ្រើសថ្ងៃ D យ៉ាងតិច ១៤ ថ្ងៃខាងមុខតាមម៉ោងភ្នំពេញ។ កត់ចំនួនក្នុងរបាយការណ៍ថ្ងៃនេះមុនចាប់ផ្តើម។</p><p>ធ្វើតាមលំដាប់ ០១–២០ ក្នុងមួយភាសា។ W ជាអ្នកឈ្នះក្នុង ០៨។ បើតេស្តមុនបរាជ័យ សម្គាល់តេស្តពឹងផ្អែកថាជាប់គាំង។ កត់លទ្ធផល និងលេខយោងភស្តុតាង។ កុំកត់លេខសម្ងាត់ តំណអញ្ជើញ ឬទិន្នន័យភ្ញៀវពិត។</p></div></div>
+<div class="grid" id="metadata"></div>
+<p class="small noprint">Offline only. Export JSON before closing. Reloading loses unsaved edits. Import replaces the current form. Print includes all cases. / ទិន្នន័យនៅលើឧបករណ៍នេះប៉ុណ្ណោះ។ នាំចេញ JSON មុនបិទ។ ការផ្ទុកឡើងវិញបាត់ការកែដែលមិនបានរក្សា។ ការនាំចូលជំនួសទិន្នន័យបច្ចុប្បន្ន។ បោះពុម្ពគ្រប់ករណី។</p>
+</section>
+<div id="bar"><div><span id="summary" aria-live="polite"></span><select id="filter" aria-label="Filter cases / ត្រងករណី"><option value="all">All / ទាំងអស់</option><option value="open">Unfinished / មិនទាន់បញ្ចប់</option><option value="issue">Issues / បញ្ហា</option></select></div>
+<div class="actions"><button id="export">Save JSON / រក្សាទុក</button><button id="load">Import JSON / នាំចូល</button><input type="file" id="restore" accept=".json,application/json"><button id="print">Print all / បោះពុម្ពទាំងអស់</button><a href="#review">Review / ពិនិត្យ</a></div>
+<div role="status" id="notice"></div></div>
+<div id="cases"></div>
+<section id="review"><h2>Review and decision / <span lang="km">ការពិនិត្យ និងសេចក្តីសម្រេច</span></h2>
+<div class="duo"><div><p>The proposed rule requires all 40 results to pass with evidence and tester codes. Escalate privacy, data loss and double bookings as critical. Record severity, defect ID, owner, fix version and dated retest for failures. Retain the original export when retesting. A reviewer must decide separately.</p></div><div lang="km"><p>លក្ខខណ្ឌទទួលយកដែលស្នើឡើងគឺលទ្ធផលទាំង ៤០ ត្រូវជោគជ័យ មានភស្តុតាង និងកូដអ្នកធ្វើតេស្ត។ ចាត់ការបែកធ្លាយព័ត៌មាន ការបាត់ទិន្នន័យ និងការកក់ជាន់គ្នាជាបញ្ហាធ្ងន់បំផុត។ កត់កម្រិតបញ្ហា លេខយោង អ្នកទទួលខុសត្រូវ កំណែកែ និងថ្ងៃសាកឡើងវិញ។ រក្សាលទ្ធផលដើម។ អ្នកពិនិត្យសម្រេចដោយឡែក។</p></div></div>
+<div id="decision" role="status"></div><div id="signoff" class="grid"></div>
+<p class="small">This file records a review decision. Obtain any required institutional signatures separately. / ឯកសារនេះកត់ត្រាសេចក្តីសម្រេច។ ត្រូវសុំហត្ថលេខាផ្លូវការពីស្ថាប័នដោយឡែក។</p><a class="noprint" href="#intro">Back to start / ត្រឡប់ទៅដើម</a>
+</section></main>
+<script>
+"use strict";
+const cases=[
+ [
+  "NFR-01–03",
+  "Sign in and sign out",
+  "ការចូល និងចាកចេញ",
+  "Register A. Sign in, open My weddings, sign out, then reload the protected page.",
+  "ចុះឈ្មោះ A ចូលគណនី បើកគម្រោងរបស់ខ្ញុំ ចាកចេញ រួចផ្ទុកទំព័រឡើងវិញ។",
+  "A is a customer. Access ends after logout. Admin actions are unavailable.",
+  "A ជាអតិថិជន។ ក្រោយចាកចេញមិនអាចមើលគម្រោង ឬប្រើមុខងារអ្នកគ្រប់គ្រងបានទេ។"
+ ],
+ [
+  "FR-S01–08 · FR-P01–04",
+  "Publish a service",
+  "ផ្សព្វផ្សាយសេវា",
+  "As admin, create an active category, bilingual shop, team and $150 package. Check the public catalog before and after publishing and assigning the team.",
+  "អ្នកគ្រប់គ្រងបង្កើតប្រភេទសកម្ម ហាងពីរភាសា ក្រុម និងកញ្ចប់ ១៥០ ដុល្លារ។ ពិនិត្យបញ្ជីមុន និងក្រោយផ្សាយ និងភ្ជាប់ក្រុម។",
+  "The draft is hidden. The eligible published package appears with the correct title in each language.",
+  "សេចក្តីព្រាងមិនបង្ហាញ។ កញ្ចប់មានសិទ្ធិដែលបានផ្សាយបង្ហាញឈ្មោះត្រឹមត្រូវតាមភាសា។"
+ ],
+ [
+  "FR-P05–08 · FR-L01–05",
+  "Find the package",
+  "ស្វែងរកកញ្ចប់",
+  "As visitor, search the Khmer name, set category, location and $150–150 bounds. Switch languages, open the detail, then set a $149 maximum with the minimum cleared.",
+  "ភ្ញៀវស្វែងរកឈ្មោះខ្មែរ ជ្រើសប្រភេទ ទីតាំង និងចន្លោះ ១៥០–១៥០ ដុល្លារ។ ប្តូរភាសា បើកព័ត៌មាន រួចលុបតម្លៃអប្បបរមា និងកំណត់អតិបរមា ១៤៩។",
+  "The exact price matches and the filters survive switching. The lower maximum excludes the package.",
+  "តម្លៃត្រូវគ្នា និងតម្រងនៅដដែលពេលប្តូរភាសា។ តម្លៃអតិបរមាទាបជាងធ្វើឱ្យកញ្ចប់បាត់ពីលទ្ធផល។"
+ ],
+ [
+  "FR-W01–06",
+  "Plan two ceremonies",
+  "រៀបចំពិធីពីរ",
+  "A and B each create a private wedding on day D with partner names, a 09:00–12:00 event and a 23:00–01:00 overnight event. A changes the wedding date and switches language.",
+  "A និង B បង្កើតគម្រោងរៀងខ្លួននៅថ្ងៃ D បញ្ចូលឈ្មោះគូ ពិធី ០៩:០០–១២:០០ និងពិធី ២៣:០០–០១:០០ ឆ្លងអធ្រាត្រ។ A កែថ្ងៃរៀបការ និងប្តូរភាសា។",
+  "Both ceremonies retain their Phnom Penh times and original text. Changing the main date does not move them.",
+  "ពិធីទាំងពីររក្សាម៉ោងភ្នំពេញ និងអត្ថបទដើម។ ការប្តូរថ្ងៃរៀបការមិនផ្លាស់ប្តូរពេលពិធីទេ។"
+ ],
+ [
+  "NFR-03 · NFR-10",
+  "Protect private plans",
+  "ការពារផែនការឯកជន",
+  "A adds a fictional note. Open A’s project URL as B and as manager. Check their navigation too.",
+  "A បន្ថែមកំណត់ចំណាំសន្មត។ បើកអាសយដ្ឋានគម្រោង A ដោយប្រើគណនី B និងអ្នកចាត់ការ។ ពិនិត្យម៉ឺនុយ។",
+  "Neither can read the note, guest list or budget, or edit A’s wedding.",
+  "ទាំងពីរមិនអាចមើលកំណត់ចំណាំ បញ្ជីភ្ញៀវ ថវិកា ឬកែគម្រោង A បានទេ។"
+ ],
+ [
+  "FR-B01–02 · FR-B08",
+  "Withdraw before confirmation",
+  "ដកសំណើមុនបញ្ជាក់",
+  "A requests the package inside the morning ceremony. Try the same request again. Withdraw the original before it is confirmed.",
+  "A ស្នើសុំនៅក្នុងពិធីព្រឹក រួចដាក់សំណើដដែលម្ដងទៀត។ ដកសំណើដើមមុនបញ្ជាក់។",
+  "A duplicate live request is prevented. Withdrawal needs no admin decision and appears in history.",
+  "ប្រព័ន្ធទប់ស្កាត់សំណើស្ទួន។ ការដកមិនត្រូវការអនុម័ត និងបង្ហាញក្នុងប្រវត្តិ។"
+ ],
+ [
+  "FR-B03–05 · FR-B14",
+  "Verify availability",
+  "ផ្ទៀងផ្ទាត់ពេលទំនេរ",
+  "A and B request 09:00–11:30 on D. Admin starts verification, blocks this team for 10:00–11:00, checks availability, then removes the test block.",
+  "A និង B ស្នើពេល ០៩:០០–១១:៣០ ថ្ងៃ D។ អ្នកគ្រប់គ្រងចាប់ផ្តើមផ្ទៀងផ្ទាត់ បិទក្រុមពី ១០:០០–១១:០០ ពិនិត្យពេលទំនេរ រួចដកការបិទ។",
+  "The overlapping block excludes this team. Removing it restores availability. A request alone does not reserve it.",
+  "ការបិទជាន់ពេលធ្វើឱ្យក្រុមមិនទំនេរ។ ដកការបិទហើយក្រុមទំនេរវិញ។ សំណើតែឯងមិនកាន់ពេលទេ។"
+ ],
+ [
+  "FR-B05–07 · NFR-08",
+  "Compete for one team",
+  "កក់ក្រុមដូចគ្នា",
+  "Simulate a shop reply. Admin offers each couple $151.25 on the same team and interval. A and B accept nearly together in separate profiles. Reload both views.",
+  "សន្មតចម្លើយហាង។ អ្នកគ្រប់គ្រងផ្តល់តម្លៃ ១៥១.២៥ ដុល្លារដល់គូទាំងពីរសម្រាប់ក្រុម និងពេលដូចគ្នា។ A និង B យល់ព្រមស្ទើរដំណាលគ្នាតាមគណនីដាច់ដោយឡែក រួចផ្ទុកឡើងវិញ។",
+  "Exactly one confirmation survives. The other cannot reserve that slot. Record the winner as W. Check price and history.",
+  "មានការបញ្ជាក់តែមួយ។ គូផ្សេងមិនអាចកក់ពេលនោះបាន។ កត់អ្នកឈ្នះជា W ហើយពិនិត្យតម្លៃ និងប្រវត្តិ។"
+ ],
+ [
+  "FR-F01–09",
+  "Reconcile the budget",
+  "ផ្ទៀងផ្ទាត់ថវិកា",
+  "W sets a $1,000 budget, allocates $1,050 and records a $100.10 deposit linked to the confirmed service. Check the category and total.",
+  "W កំណត់ថវិកា ១,០០០ ដុល្លារ បែងចែក ១,០៥០ និងកត់ប្រាក់កក់ ១០០.១០ ភ្ជាប់នឹងសេវាដែលបានបញ្ជាក់។ ពិនិត្យប្រភេទ និងសរុប។",
+  "The allocation warning is $50. Remaining funds are $899.90. The $151.25 agreement is separate and no payment is collected.",
+  "មានការព្រមានលើស ៥០ ដុល្លារ។ ថវិកាសល់ ៨៩៩.៩០។ តម្លៃ ១៥១.២៥ បង្ហាញដាច់ដោយឡែក និងគ្មានការទូទាត់ក្នុងកម្មវិធី។"
+ ],
+ [
+  "FR-B09–10 · FR-N01–02",
+  "Reject a cancellation",
+  "បដិសេធការលុបចោល",
+  "W asks to cancel with a reason. Admin checks the inbox, verifies the slot is occupied and rejects with an explanation. W refreshes.",
+  "W សុំលុបចោលដោយផ្តល់ហេតុផល។ អ្នកគ្រប់គ្រងពិនិត្យដំណឹង និងពេលជាប់កក់ រួចបដិសេធដោយពន្យល់។ W ផ្ទុកឡើងវិញ។",
+  "The slot remains occupied while pending and after rejection. W sees the decision and explanation.",
+  "ពេលនៅជាប់កក់ទាំងពេលរង់ចាំ និងក្រោយបដិសេធ។ W ឃើញសេចក្តីសម្រេច និងការពន្យល់។"
+ ],
+ [
+  "FR-B09–10 · FR-F07",
+  "Approve a new request",
+  "អនុម័តសំណើថ្មី",
+  "W submits a second cancellation. Admin approves. Inspect availability, personal expenses and confirmed value before any new acceptance.",
+  "W ស្នើលុបចោលម្តងទៀត។ អ្នកគ្រប់គ្រងអនុម័ត។ ពិនិត្យពេលទំនេរ ចំណាយ និងតម្លៃបញ្ជាក់មុនទទួលការកក់ថ្មី។",
+  "The slot is free. The agreement no longer contributes to current value. The deposit remains and no refund is initiated.",
+  "ពេលទំនេរវិញ។ តម្លៃសេវាលែងរាប់ក្នុងសរុបបច្ចុប្បន្ន។ ប្រាក់កក់នៅដដែល និងគ្មានការសងប្រាក់ស្វ័យប្រវត្តិ។"
+ ],
+ [
+  "FR-G01–06 · FR-N03",
+  "Invite a guest",
+  "អញ្ជើញភ្ញៀវ",
+  "A adds one guest, creates a future-dated link and opens it signed out. Switch language, accept and then decline before expiry. Check A’s list and inbox.",
+  "A បន្ថែមភ្ញៀវម្នាក់ បង្កើតតំណមិនទាន់ផុតកំណត់ ហើយបើកដោយគ្មានគណនី។ ប្តូរភាសា យល់ព្រម រួចបដិសេធ។ ពិនិត្យបញ្ជី និងដំណឹង A។",
+  "Only the invitee’s details are available. There is one current reply, one declined guest and an updated notice.",
+  "បង្ហាញតែព័ត៌មានអ្នកទទួលការអញ្ជើញ។ មានចម្លើយបច្ចុប្បន្នមួយ ភ្ញៀវបដិសេធម្នាក់ និងដំណឹងបានកែប្រែ។"
+ ],
+ [
+  "FR-G05–09",
+  "Replace and revoke a link",
+  "ជំនួស និងដកហូតតំណ",
+  "A replaces the link. Try the first link, revoke the replacement and try again. Record an offline acceptance.",
+  "A ជំនួសតំណ។ សាកតំណដើម ដកហូតតំណថ្មី ហើយសាកម្តងទៀត។ កត់ចម្លើយចូលរួមដែលទទួលក្រៅប្រព័ន្ធ។",
+  "Both invalidated links fail. Revocation preserves the previous reply. The owner’s correction changes the count to one attending.",
+  "តំណទាំងពីរលែងដំណើរការ។ ការដកហូតរក្សាចម្លើយចាស់។ ការកែរបស់ម្ចាស់ប្តូរចំនួនចូលរួមទៅម្នាក់។"
+ ],
+ [
+  "FR-T01–07 · FR-N03–05",
+  "Follow a deadline",
+  "តាមដានកាលកំណត់",
+  "A creates one task due today with a same-day reminder and one undated task. Check the timeline and inbox, mark read, complete the dated task and reopen it.",
+  "A បង្កើតកិច្ចការមួយកំណត់ថ្ងៃនេះ និងរំឭកថ្ងៃនេះ ហើយមួយទៀតគ្មានកាលកំណត់។ ពិនិត្យកាលវិភាគ និងដំណឹង សម្គាល់ថាបានអាន បញ្ចប់កិច្ចការមានថ្ងៃ រួចបើកវិញ។",
+  "Only dated work enters the timeline. Completion shows 50% and clears the reminder. Reopening returns progress to 0%.",
+  "តែកិច្ចការមានថ្ងៃបង្ហាញក្នុងកាលវិភាគ។ ពេលបញ្ចប់បង្ហាញ ៥០% និងដកការរំឭក។ បើកវិញត្រឡប់ទៅ ០%។"
+ ],
+ [
+  "FR-W07 · FR-T06",
+  "Archive and restore",
+  "ដាក់ក្នុងបណ្ណសារ និងស្ដារ",
+  "Use a fresh project with a task and active invitation. Archive it, try to edit or reply, then restore and try again before expiry.",
+  "ប្រើគម្រោងថ្មីមានកិច្ចការ និងតំណសកម្ម។ ដាក់ក្នុងបណ្ណសារ សាកកែ ឬឆ្លើយ រួចស្ដារ និងសាកម្តងទៀតមុនផុតកំណត់។",
+  "Archived data is read-only and RSVP is unavailable. Restoring enables editing and the unexpired link.",
+  "ទិន្នន័យក្នុងបណ្ណសារអានបានតែប៉ុណ្ណោះ និងមិនអាចឆ្លើយតប។ ការស្ដារអនុញ្ញាតឱ្យកែ និងប្រើតំណនៅមានសុពលភាព។"
+ ],
+ [
+  "FR-A04–05 · NFR-02",
+  "Recover access",
+  "ស្ដារសិទ្ធិចូលប្រើ",
+  "A saves a Khmer display name and preferred language. Request two recovery messages. Privately try the older link, use the latest, retry it, and revisit the previous session.",
+  "A រក្សាឈ្មោះខ្មែរ និងភាសាពេញចិត្ត។ ស្នើស្ដារពីរដង។ សាកតំណចាស់ជាឯកជន ប្រើតំណថ្មី រួចសាកឡើងវិញ និងពិនិត្យវគ្គចាស់។",
+  "Only the newest link works once. Old sessions end. The new password signs in with saved language and name.",
+  "មានតែតំណថ្មីប្រើបានម្តង។ វគ្គចាស់ចប់។ ពាក្យសម្ងាត់ថ្មីអាចចូលជាមួយឈ្មោះ និងភាសាដែលរក្សាទុក។"
+ ],
+ [
+  "FR-A06–07 · NFR-13",
+  "Review account changes",
+  "ពិនិត្យការប្តូរគណនី",
+  "Admin suspends B, checks access, then reactivates B. Search the audit log by action. B tries the old session and a fresh sign-in.",
+  "អ្នកគ្រប់គ្រងផ្អាក B ពិនិត្យសិទ្ធិ រួចបើកឡើងវិញ។ ស្វែងរកសវនកម្មតាមសកម្មភាព។ B សាកវគ្គចាស់ និងចូលថ្មី។",
+  "Both actions are logged without secrets. B must sign in again. The wedding is intact.",
+  "សកម្មភាពទាំងពីរត្រូវបានកត់ដោយគ្មានព័ត៌មានសម្ងាត់។ B ត្រូវចូលថ្មី ហើយគម្រោងនៅដដែល។"
+ ],
+ [
+  "FR-D02–08 · NFR-10",
+  "Reconcile reports",
+  "ផ្ទៀងផ្ទាត់របាយការណ៍",
+  "Admin and manager filter by today’s Phnom Penh request date. Compare against the starting totals and the three requests from cases 06–11. Manager tries Customers and Audit.",
+  "អ្នកគ្រប់គ្រង និងអ្នកចាត់ការជ្រើសថ្ងៃបង្កើតសំណើថ្ងៃនេះតាមម៉ោងភ្នំពេញ។ ប្រៀបធៀបនឹងចំនួនដើម និងសំណើបីពីតេស្ត ០៦–១១។ អ្នកចាត់ការសាកមើលអតិថិជន និងសវនកម្ម។",
+  "With no other changes, add 3 requests, 1 ever confirmed, 2 cancelled, $0 current agreed value. Manager sees no workload, guest data, expenses or admin tools.",
+  "បើគ្មានការផ្លាស់ប្តូរផ្សេង កើនសំណើ ៣ ធ្លាប់បញ្ជាក់ ១ លុបចោល ២ តម្លៃព្រមព្រៀងបច្ចុប្បន្នកើន ០ ដុល្លារ។ អ្នកចាត់ការមិនឃើញការងាររង់ចាំ ភ្ញៀវ ចំណាយ ឬឧបករណ៍រដ្ឋបាល។"
+ ],
+ [
+  "NFR-06–07 · NFR-14",
+  "Read and navigate",
+  "អាន និងប្រើម៉ឺនុយ",
+  "On a narrow phone and desktop, navigate catalog, offer and RSVP. Use keyboard and screen reader on desktop. Ask a fluent reader to explain confirmation and cancellation in each language.",
+  "លើទូរសព្ទអេក្រង់តូច និងកុំព្យូទ័រ បើកបញ្ជី សំណើតម្លៃ និង RSVP។ ប្រើក្តារចុច និងឧបករណ៍អានអេក្រង់។ សុំអ្នកចេះភាសាពន្យល់ការបញ្ជាក់ និងការលុបចោលជាភាសានីមួយៗ។",
+  "Controls have intelligible labels and visible focus. Text is legible without clipping. The reader distinguishes an offer from a reservation in both languages.",
+  "ប៊ូតុងមានស្លាកច្បាស់ និងឃើញទីតាំងផ្តោត។ អត្ថបទអានបានដោយមិនកាត់។ អ្នកអានបែងចែកសំណើតម្លៃពីការកក់បានទាំងពីរភាសា។"
+ ],
+ [
+  "FR-B03–05 · FR-B11–15",
+  "Reject a service request",
+  "បដិសេធសំណើសេវា",
+  "After recording the report, submit a new request at another time. Admin starts verification and rejects it with a fictional reason. The owner opens history.",
+  "ក្រោយកត់របាយការណ៍ ស្នើសេវាថ្មីនៅម៉ោងផ្សេង។ អ្នកគ្រប់គ្រងចាប់ផ្តើមផ្ទៀងផ្ទាត់ និងបដិសេធជាមួយហេតុផលសន្មត។ ម្ចាស់បើកប្រវត្តិ។",
+  "The reason and status are visible to the owner. No reservation or agreed service value is created.",
+  "ម្ចាស់ឃើញហេតុផល និងស្ថានភាព។ គ្មានការកាន់ពេល ឬបង្កើតតម្លៃសេវាព្រមព្រៀង។"
+ ]
+];
+const $=id=>document.getElementById(id),fields=new Map(),tracks=[],meta=[],version="wm-uat-s8-v1";
+const node=(tag,parent,txt,cls)=>{const el=document.createElement(tag);if(txt)el.textContent=txt;if(cls)el.className=cls;parent.appendChild(el);return el};
+const choices={pending:"Not run / មិនទាន់សាក",pass:"Pass / ជោគជ័យ",fail:"Fail / បរាជ័យ",blocked:"Blocked / ជាប់គាំង"};
+function field(parent,key,label,type='text',options={}){
+ const wrap=node('label',parent,label), el=node(type==='area'?'textarea':type==='select'?'select':'input',wrap);
+ if(el.tagName==='INPUT')el.type=type;
+ if(type==='select')for(const [v,t] of Object.entries(options))el.add(new Option(t,v));
+ else el.maxLength=type==='area'?1500:180;
+ el.id=key;el.autocomplete='off';fields.set(key,el);
+ el.paper=node('span',wrap,'','paper'+(type==='area'?' long':''));return el;
+}
+for(const [k,l,t] of [['build','Build or source snapshot / កំណែកូដ'],['date','Test date / ថ្ងៃធ្វើតេស្ត','date'],['device','Devices and browsers / ឧបករណ៍ និងកម្មវិធីរុករក'],['environment','Environment and day D / បរិស្ថាន និងថ្ងៃ D'],['base-en','EN starting totals / ចំនួនដើមអង់គ្លេស'],['base-km','KM starting totals / ចំនួនដើមខ្មែរ']])meta.push(field($('metadata'),k,l,t));
+cases.forEach(([ref,en,km,step,ks,result,kr],i)=>{
+ const id=String(i+1).padStart(2,'0'),a=node('article',$('cases'));a.id='UAT-'+id;
+ node('small',a,'UAT-'+id+'    /    '+ref);const top=node('div',a,null,'duo'),row=node('div',a,null,'duo');
+ for(const lang of ['en','km']){
+  const kh=lang==='km',info=node('div',top);info.lang=lang;node('h2',info,kh?km:en);node('p',info,kh?ks:step);const outcome=node('p',info,null,'outcome');
+  node('strong',outcome,kh?'លទ្ធផលរំពឹងទុក  ':'Expected  ');outcome.append(document.createTextNode(kh?kr:result));
+  const f=node('fieldset',row),key='case-'+id+'-'+lang+'-';node('legend',f,kh?'ខ្មែរ · KM':'English · EN');
+  const t={a,status:field(f,key+'status',kh?'លទ្ធផល':'Result','select',choices),
+    tester:field(f,key+'tester',kh?'កូដអ្នកធ្វើតេស្ត និងឧបករណ៍':'Tester code and device'),
+    actual:field(f,key+'actual',kh?'អ្វីដែលបានឃើញ និងលេខយោងភស្តុតាង':'Observation and evidence ID','area'),
+    issue:field(f,key+'issue',kh?'កម្រិតបញ្ហា លេខយោង អ្នកកែ កំណែ និងលទ្ធផលសាកឡើងវិញ':'Severity, defect ID, owner, fix and dated retest','area')};
+  tracks.push(t);
+ }
+});
+const reviewer=field($('signoff'),'reviewer','Reviewer code / កូដអ្នកពិនិត្យ'),date=field($('signoff'),'review-date','Review date / ថ្ងៃពិនិត្យ','date'),
+comment=field($('signoff'),'review-note','Notes and outstanding actions / កំណត់ចំណាំ និងការងារនៅសល់','area'),
+decision=field($('signoff'),'approval','Reviewer decision / សេចក្តីសម្រេច','select',{pending:'Pending / រង់ចាំ',hold:'Hold / ផ្អាក',approved:'Accepted / ទទួលយក'});
+const complete=t=>t.status.value==='pass'&&t.actual.value.trim()&&t.tester.value.trim();
+function sync(filter=false){
+ const tally={pending:0,pass:0,fail:0,blocked:0};
+ let n=0;for(const t of tracks){tally[t.status.value]++;if(complete(t))n++}
+ $('summary').textContent='✓ '+tally.pass+'/40  ·  Fail / បរាជ័យ '+tally.fail+'  ·  Blocked / ជាប់គាំង '+tally.blocked+'  ·  Not run / មិនទាន់សាក '+tally.pending;
+ for(let i=0;i<tracks.length;i+=2){
+ const pair=tracks.slice(i,i+2),a=pair[0].a,issue=pair.some(t=>['fail','blocked'].includes(t.status.value));
+ a.dataset.issue=issue?'yes':'no';
+ if(filter)a.hidden=$('filter').value==='issue'?!issue:$('filter').value==='open'?pair.every(complete):false;
+ }
+ const ready=n===40&&meta.every(e=>e.value.trim())&&reviewer.value.trim()&&date.value&&date.value>=$('date').value;
+ decision.options[2].disabled=!ready;
+ if(!ready&&decision.value==='approved')decision.value='pending';
+ $('decision').textContent=decision.value==='approved'?'Accepted by reviewer / អ្នកពិនិត្យបានទទួលយក':decision.value==='hold'?'On hold / ផ្អាក':ready?'Awaiting reviewer decision / រង់ចាំសេចក្តីសម្រេច':n+'/40 documented passes. Complete the run and reviewer details before acceptance. / ចំនួនជោគជ័យមានភស្តុតាង។ បំពេញព័ត៌មានតេស្ត និងអ្នកពិនិត្យមុនទទួលយក។';
+}
+let dirty=false;
+document.addEventListener('input',e=>{if(!fields.has(e.target.id))return;dirty=true;$('notice').textContent='';if(e.target!==decision&&decision.value==='approved')decision.value='pending';sync()});
+$('filter').onchange=()=>sync(true);
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+$('export').onclick=()=>{
+ sync();const values=Object.fromEntries([...fields].map(([k,e])=>[k,e.value]));
+ const a=document.createElement('a'),stamp=new Date().toISOString().replace(/[:.]/g,'-');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({version,values},null,2)],{type:'application/json'}));
+ a.download='Wedding-UAT-'+stamp+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+ dirty=false;$('notice').textContent='Check your downloaded copy before closing. / ពិនិត្យឯកសារដែលទាញយកមុនបិទ។'
+};
+$('load').onclick=()=>$('restore').click();
+$('restore').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+  if(file.size>2000000)throw Error();
+  const data=JSON.parse(await file.text()),v=data.values;
+  if(data.version!==version||!v||typeof v!=='object'||Object.keys(v).length!==fields.size)throw Error();
+  for(const [k,el] of fields){
+   if(!Object.hasOwn(v,k)||typeof v[k]!=='string'||(el.maxLength>0&&v[k].length>el.maxLength))throw Error();
+   const copy=el.cloneNode(true);copy.value=v[k];if(copy.value!==v[k]||(el.tagName==='SELECT'&&copy.selectedIndex<0))throw Error();
+  }
+  if(dirty&&!confirm('Replace unsaved changes? / ជំនួសការកែដែលមិនទាន់បានរក្សាទុក?'))return;
+  for(const [k,el] of fields)el.value=v[k];dirty=false;$('filter').value='all';sync(true);
+  $('notice').textContent='Loaded. Check the test date and build. / បានផ្ទុក។ ពិនិត្យថ្ងៃ និងកំណែ។';
+ }catch{$('notice').textContent='Invalid file. No fields changed. / ឯកសារមិនត្រឹមត្រូវ។ គ្មានការកែប្រែ។'}
+};
+window.addEventListener('beforeprint',()=>{sync();for(const el of fields.values())el.paper.textContent=el.tagName==='SELECT'?el.selectedOptions[0].textContent:el.value;
+for(const t of tracks)if(t.status.value==='pending')t.status.paper.textContent=t.status.id.includes('-km-')?'[ ] មិនទាន់សាក   [ ] ជោគជ័យ   [ ] បរាជ័យ   [ ] ជាប់គាំង':'[ ] Not run    [ ] Pass    [ ] Fail    [ ] Blocked';});
+$('print').onclick=()=>window.print();sync(true);
+</script></body></html>

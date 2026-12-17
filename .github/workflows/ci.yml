@@ -1,0 +1,35 @@
+name: Sprint verification
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: wedding
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://postgres:ci@localhost:5432/wedding
+      WEB_ORIGIN: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24, cache: npm}
+      - run: npm ci
+      - run: npm run build
+      - run: npm run migrate && npm run seed && npm run seed
+      - run: |
+          npm run api > /tmp/api.log 2>&1 &
+          npm run web > /tmp/web.log 2>&1 &
+          curl --retry 30 --retry-delay 1 --retry-all-errors -fsS http://localhost:3000/api/health
+          curl -fsS http://localhost:3000/en -o /tmp/wedding-en.html
+          grep -q 'Your wedding starts here' /tmp/wedding-en.html
+          curl -fsS http://localhost:3000/km -o /tmp/wedding-km.html
+          grep -q 'lang="km"' /tmp/wedding-km.html
+          npm test
+          npx playwright install --with-deps chromium
+          TEST_API_URL=http://localhost:3000/api/ npm run test:browser

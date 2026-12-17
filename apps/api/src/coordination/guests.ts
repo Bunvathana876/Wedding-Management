@@ -1,0 +1,278 @@
+import {
+  BadRequestException,
+  Body,
+  ConflictException,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  NotFoundException,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { createHash, randomBytes } from 'node:crypto';
+import { AuthRequest, SessionGuard } from '../auth';
+import { fields, str } from '../catalog/input';
+import { Database } from '../database';
+import { instant } from '../planning/input';
+import { clock, edit, view, Tx } from './project';
+
+const digest = (token: string) => createHash('sha256').update(token).digest('hex');
+// Migration 002 allowed MAYBE. Keep it in storage until a definite reply arrives.
+function definiteReply(value: string | null | undefined) {
+  return value === 'ATTENDING' || value === 'DECLINED' ? value : null;
+}
+function answer(value: unknown) {
+  if (value !== 'ATTENDING' && value !== 'DECLINED') throw new BadRequestException('INVALID_RESPONSE');
+  return value;
+}
+function details(input: unknown, creating = false) {
+  const body = fields(input, ['name', 'email']);
+  if (!Object.keys(body).length) throw new BadRequestException();
+  const email =
+    body.email === undefined
+      ? undefined
+      : body.email === null || body.email === ''
+        ? null
+        : str(body.email, 254);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new BadRequestException('INVALID_EMAIL');
+  return { name: creating || body.name !== undefined ? str(body.name, 160) : undefined, email };
+}
+async function list(tx: Tx, id: string) {
+  const project = await tx.wedding.findUniqueOrThrow({
+    where: { id },
+    select: {
+      name: true,
+      status: true,
+      revision: true,
+      weddingDate: true,
+      partnerOne: true,
+      partnerTwo: true,
+      location: true,
+    },
+  });
+  const rows = await tx.guests.findMany({
+    where: { wedding_id: id },
+    orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    include: { invitations: true },
+  });
+  const now = await clock(tx);
+  const counts = { total: rows.length, ATTENDING: 0, DECLINED: 0, PENDING: 0 };
+  const guests = rows.map(({ id, name, email, invitations: i }) => {
+    const response = definiteReply(i?.response) ?? 'PENDING';
+    counts[response]++;
+    const link = i?.revoked_at
+      ? 'REVOKED'
+      : !i?.expires_at
+        ? 'NONE'
+        : i.expires_at <= now
+          ? 'EXPIRED'
+          : 'ACTIVE';
+    return {
+      id,
+      name,
+      email,
+      response,
+      respondedAt: response === 'PENDING' ? null : i?.responded_at ?? null,
+      source: response === 'PENDING' ? null : i?.response_source ?? null,
+      link,
+      expiresAt: i?.expires_at ?? null,
+    };
+  });
+  return { ...project, weddingDate: project.weddingDate?.toISOString().slice(0, 10) ?? null, counts, guests };
+}
+async function guest(tx: Tx, id: string, guestId: string) {
+  const row = await tx.guests.findFirst({ where: { id: guestId, wedding_id: id }, select: { id: true } });
+  if (!row) throw new NotFoundException();
+}
+
+@Controller('weddings/:id/guests')
+@UseGuards(SessionGuard)
+export class GuestsController {
+  constructor(private db: Database) {}
+  @Get()
+  list(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string) {
+    return view(this.db, req, id, list);
+  }
+  @Post()
+  create(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string, @Body() input: unknown) {
+    return edit(this.db, req, id, async (tx) => {
+      const data = details(input, true);
+      await tx.guests.create({ data: { ...data, name: data.name!, wedding_id: id } });
+      return list(tx, id);
+    });
+  }
+  @Patch(':guestId')
+  update(
+    @Req() req: AuthRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('guestId', ParseUUIDPipe) guestId: string,
+    @Body() input: unknown,
+  ) {
+    return edit(this.db, req, id, async (tx) => {
+      await guest(tx, id, guestId);
+      await tx.guests.update({ where: { id: guestId }, data: details(input) });
+      return list(tx, id);
+    });
+  }
+  @Delete(':guestId')
+  remove(
+    @Req() req: AuthRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('guestId', ParseUUIDPipe) guestId: string,
+  ) {
+    return edit(this.db, req, id, async (tx) => {
+      await guest(tx, id, guestId);
+      await tx.invitations.deleteMany({ where: { guest_id: guestId } });
+      await tx.guests.delete({ where: { id: guestId } });
+      return list(tx, id);
+    });
+  }
+  @Post(':guestId/invitation')
+  issue(
+    @Req() req: AuthRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('guestId', ParseUUIDPipe) guestId: string,
+    @Body() input: unknown,
+  ) {
+    return edit(this.db, req, id, async (tx) => {
+      await guest(tx, id, guestId);
+      const expires_at = instant(fields(input, ['expiresAt']).expiresAt);
+      if (expires_at <= (await clock(tx))) throw new BadRequestException('INVALID_DEADLINE');
+      const token = randomBytes(32).toString('hex');
+      const data = { token_digest: digest(token), expires_at, revoked_at: null };
+      await tx.invitations.upsert({
+        where: { guest_id: guestId },
+        create: { guest_id: guestId, ...data },
+        update: data,
+      });
+      return { ...(await list(tx, id)), token };
+    });
+  }
+  @Delete(':guestId/invitation')
+  revoke(
+    @Req() req: AuthRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('guestId', ParseUUIDPipe) guestId: string,
+  ) {
+    return edit(this.db, req, id, async (tx) => {
+      await guest(tx, id, guestId);
+      const result = await tx.invitations.updateMany({
+        where: { guest_id: guestId, token_digest: { not: null } },
+        data: { token_digest: null, revoked_at: await clock(tx) },
+      });
+      if (!result.count) throw new ConflictException('NO_LINK');
+      return list(tx, id);
+    });
+  }
+  @Patch(':guestId/response')
+  respond(
+    @Req() req: AuthRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('guestId', ParseUUIDPipe) guestId: string,
+    @Body() input: unknown,
+  ) {
+    return edit(this.db, req, id, async (tx) => {
+      await guest(tx, id, guestId);
+      const body = fields(input, ['response']);
+      const response = body.response === null ? null : answer(body.response);
+      const data = {
+        response,
+        responded_at: response ? await clock(tx) : null,
+        response_source: response ? 'OWNER' : null,
+      };
+      await tx.invitations.upsert({
+        where: { guest_id: guestId },
+        create: { guest_id: guestId, ...data },
+        update: data,
+      });
+      await tx.notifications.deleteMany({ where: { guest_id: guestId } });
+      return list(tx, id);
+    });
+  }
+}
+
+// The link secret is carried in the URL fragment and sent only in POST bodies.
+// Neither the guest list nor any API read returns a token or its digest.
+@Controller('rsvp')
+export class RsvpController {
+  constructor(private db: Database) {}
+  @Post('preview')
+  @HttpCode(200)
+  preview(@Body() input: unknown) {
+    return this.access(input, false);
+  }
+  @Post('respond')
+  @HttpCode(200)
+  respond(@Body() input: unknown) {
+    return this.access(input, true);
+  }
+  private access(input: unknown, write: boolean) {
+    const body = fields(input, write ? ['token', 'response'] : ['token']);
+    if (typeof body.token !== 'string' || !/^[0-9a-f]{64}$/.test(body.token)) throw new NotFoundException();
+    const token_digest = digest(body.token);
+    const reply = write ? answer(body.response) : null;
+    return this.db.$transaction(async (tx) => {
+      // Serialize with guest deletion, rotation, owner corrections and archival.
+      // Re-read the digest and clock AFTER acquiring the project lock.
+      const [project] = await tx.$queryRaw<{ id: string }[]>`
+        SELECT w.id FROM weddings w JOIN guests g ON g.wedding_id=w.id
+          JOIN invitations i ON i.guest_id=g.id JOIN users u ON u.id=w.owner_id AND u.active
+        WHERE i.token_digest=${token_digest} AND w.status='PLANNING' FOR UPDATE OF w`;
+      if (!project) throw new NotFoundException();
+      const invite = await tx.invitations.findUnique({
+        where: { token_digest },
+        include: {
+          guests: {
+            select: {
+              name: true,
+              weddings: {
+                select: {
+                  ownerId: true,
+                  partnerOne: true,
+                  partnerTwo: true,
+                  weddingDate: true,
+                  location: true,
+                },
+              },
+            },
+          },
+        },
+      });
+      const now = await clock(tx);
+      if (!invite?.expires_at || invite.revoked_at || invite.expires_at <= now) throw new NotFoundException();
+      const wedding = invite.guests.weddings;
+      if (reply && reply !== invite.response) {
+        await tx.invitations.update({
+          where: { id: invite.id },
+          data: { response: reply, responded_at: now, response_source: 'GUEST' },
+        });
+        const notice = {
+          message_key: 'RSVP_' + reply,
+          user_id: wedding.ownerId,
+          read_at: null,
+          created_at: now,
+        };
+        await tx.notifications.upsert({
+          where: { guest_id: invite.guest_id },
+          create: { guest_id: invite.guest_id, ...notice },
+          update: notice,
+        });
+        await tx.wedding.update({ where: { id: project.id }, data: { revision: { increment: 1 } } });
+      }
+      return {
+        guest: invite.guests.name,
+        partnerOne: wedding.partnerOne,
+        partnerTwo: wedding.partnerTwo,
+        weddingDate: wedding.weddingDate?.toISOString().slice(0, 10) ?? null,
+        location: wedding.location,
+        expiresAt: invite.expires_at,
+        response: reply ?? definiteReply(invite.response),
+      };
+    });
+  }
+}

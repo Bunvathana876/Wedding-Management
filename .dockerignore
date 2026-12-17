@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+node_modules
+**/node_modules
+**/.next
+**/dist
+docs/sprint-8/
+docs/Wedding-Management-Sprint-8.zip
+**/Wedding-UAT-*.json
+.defense
+docs/sprint-9
+docs/Wedding-Management-Defense.zip

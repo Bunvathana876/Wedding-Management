@@ -1,0 +1,219 @@
+.budget-link {
+  display: inline-block;
+  background: #254c37;
+  color: #fff;
+  padding: 0.65rem 1.15rem;
+  border-radius: 0.55rem;
+  text-decoration: none;
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+.budget-link:hover {
+  background: #163629;
+}
+.budget-page {
+  font-variant-numeric: tabular-nums;
+}
+.budget-line,
+.budget-page dl div,
+.budget-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.budget-page .budget-title {
+  margin: 1.2rem 0 1.7rem;
+  align-items: flex-end;
+}
+.budget-title h1 {
+  margin-top: 0.25rem;
+}
+.budget-summary {
+  background: #204532;
+  color: #fffefa;
+  border-radius: 1.05rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 2.6rem);
+}
+.budget-summary.start-budget {
+  display: block;
+}
+.budget-summary.start-budget .rings {
+  font-size: 2rem;
+  color: #e6c692;
+  margin: 0 0 0.8rem 0.2rem;
+}
+.budget-summary.start-budget button {
+  color: #254c37;
+  background: #fffefa;
+}
+.budget-balance > strong {
+  font:
+    normal clamp(2.3rem, 4.2vw, 3.6rem) / 1.2 Georgia,
+    serif;
+  display: block;
+  margin: 0.4rem 0 1rem;
+}
+.budget-balance .budget-line {
+  font-size: 0.9rem;
+  color: #e2eadf;
+}
+.budget-meter {
+  height: 0.45rem;
+  background: #e3e9df;
+  border-radius: 1rem;
+  overflow: hidden;
+  margin: 0.75rem 0;
+}
+.budget-meter span {
+  display: block;
+  height: 100%;
+  background: #547761;
+  border-radius: inherit;
+}
+.budget-summary .budget-meter {
+  background: #ffffff36;
+  height: 0.6rem;
+}
+.budget-summary .budget-meter span {
+  background: #e4bf83;
+}
+.budget-summary.over .budget-meter span {
+  background: #f0b59d;
+}
+.budget-page dl {
+  margin: 0;
+}
+.budget-page dl div {
+  padding: 0.65rem 0;
+}
+.budget-page dl div + div {
+  border-top: 1px solid #c1c7b95c;
+}
+.budget-page dd {
+  margin: 0;
+  font-weight: 650;
+}
+.budget-summary dl {
+  border-left: 1px solid #ffffff40;
+  padding-left: clamp(1.5rem, 3vw, 3rem);
+}
+.budget-warning {
+  background: #fae9da;
+  border-left: 4px solid #b77142;
+  color: #7b3c1e;
+  border-radius: 0.5rem;
+  margin-top: 1.1rem;
+  padding: 0.7rem 1rem;
+}
+.budget-warning p,
+.budget-row p {
+  margin: 0.3rem 0;
+  max-width: none;
+}
+.budget-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1.35rem;
+  align-items: start;
+  margin: 1.4rem 0;
+}
+.budget-columns .sheet {
+  padding: clamp(1.2rem, 2.5vw, 1.8rem);
+}
+.budget-columns .sheet + .sheet {
+  margin-top: 1.35rem;
+}
+.budget-columns h2 {
+  font-size: 1.7rem;
+}
+.budget-row {
+  border-top: 1px solid #dce1d7;
+  padding-top: 1.15rem;
+  margin-top: 1rem;
+}
+.budget-page .budget-row h3 {
+  font-size: 1.05rem;
+  max-width: 100%;
+}
+.budget-row.over .budget-meter span {
+  background: #b86442;
+}
+.budget-row.over .category-balance {
+  color: #913e25;
+  font-weight: 650;
+}
+.budget-controls {
+  justify-content: flex-start;
+  gap: 0.15rem;
+  margin: 0.25rem 0 -0.25rem -0.65rem;
+}
+.budget-controls button.plain {
+  font-weight: 550;
+  font-size: 0.87rem;
+  min-height: 2.5rem;
+}
+.budget-expenses select {
+  display: block;
+  margin: 1rem 0;
+  max-width: 100%;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #bdc9bd;
+  padding: 0.55rem;
+  border-radius: 0.4rem;
+}
+.expense-link {
+  font-size: 0.88rem;
+  padding: 0.5rem 0.75rem;
+  background: #eff2e9;
+  border-radius: 0.45rem;
+}
+.budget-saved {
+  color: #28533b;
+  font-weight: 600;
+}
+.budget-dialog {
+  overflow-wrap: anywhere;
+}
+.budget-dialog select,
+.budget-dialog input {
+  max-width: 100%;
+}
+@media (max-width: 850px) {
+  .budget-columns,
+  .budget-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+  }
+  .budget-summary dl {
+    border-left: none;
+    border-top: 1px solid #ffffff40;
+    padding: 0.45rem 0 0;
+  }
+}
+@media (max-width: 480px) {
+  .budget-line,
+  .budget-page dl div {
+    gap: 0.4rem;
+  }
+  .budget-page .sheet > .budget-line {
+    gap: 1rem;
+  }
+  .budget-page .budget-title {
+    align-items: flex-start;
+  }
+  .budget-title button.plain {
+    padding-left: 0;
+  }
+  .budget-dialog input[type='date'] {
+    width: 100%;
+    min-width: 0;
+  }
+}

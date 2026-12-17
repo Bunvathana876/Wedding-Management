@@ -1,0 +1,32 @@
+{
+  "name": "wedding-management",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24.8 <25"
+  },
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate": "prisma migrate deploy",
+    "seed": "node prisma/seed.cjs",
+    "grant-admin": "node prisma/grant-admin.cjs",
+    "build": "npm run generate && npm run build -w apps/api && npm run build -w apps/web",
+    "api": "npm start -w apps/api",
+    "web": "npm start -w apps/web",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/catalog-browser.mjs && node tests/planning-browser.mjs && node tests/booking-browser.mjs && node tests/sprint5-browser.mjs && node tests/sprint6-browser.mjs && node tests/sprint7-browser.mjs && node tests/defense-browser.mjs",
+    "demo": "node scripts/defense/stack.mjs",
+    "demo:check": "node scripts/defense/present.mjs --check",
+    "demo:rehearse": "node scripts/defense/present.mjs --rehearse",
+    "demo:open": "node scripts/defense/present.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.2",
+    "playwright": "1.66.0",
+    "prisma": "6.19.0",
+    "typescript": "5.9.3"
+  }
+}
