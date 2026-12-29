@@ -12,6 +12,7 @@ import {
   CircleX,
   Download,
   ListFilter,
+  UserRound,
 } from 'lucide-react';
 import { Meter, Notice } from '../ui/primitives';
 import { Modal } from '../coordination/common';
@@ -395,6 +396,7 @@ export function Directory({ locale, audit }: { locale: Locale; audit: boolean })
               'email' in row ? (
                 <article key={row.id} className="gov-person">
                   <div>
+                    <UserRound aria-hidden />
                     <h3>{row.displayName || row.email}</h3>
                     {row.displayName && <div>{row.email}</div>}
                     <div className="meta">{row.id}</div>

@@ -657,13 +657,15 @@ body:has(dialog[open]) {
 }
 /* Decisions and costs */
 .booking-card {
-  border-top: 3px solid var(--sage);
+  border-left: 4px solid var(--sage);
 }
+.booking-card[data-state='REQUESTED'],
+.booking-card[data-state='VERIFYING'],
 .booking-card[data-state='OFFERED'] {
-  border-top-color: var(--gold);
+  border-left-color: var(--gold);
 }
 .booking-card[data-state='CONFIRMED'] {
-  border-top-color: var(--pine);
+  border-left-color: var(--pine);
 }
 .booking-status {
   display: inline-flex;

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CalendarClock, RefreshCw, Search } from 'lucide-react';
+import { CalendarClock, Mail, Heart, Phone, RefreshCw, Search, Users } from 'lucide-react';
 import { BackLink, Notice } from '../ui/primitives';
 import { money, type Locale } from '../catalog-types';
 import { copy } from '../copy';
@@ -64,23 +64,35 @@ function BookingCard({
         <p className="booking-time">
           <CalendarClock size={18} /> {interval(row.startsAt, row.endsAt, locale)}
         </p>
-        <p>
-          {row.event}
-          {row.location && ' · ' + row.location}
+        <p className="booking-info">
+          <Heart size={16} aria-hidden />
+          <span>
+            {row.event}
+            {row.location && ' · ' + row.location}
+          </span>
         </p>
         {row.customerEmail && (
-          <p>
-            {copy[locale].email} · {row.customerEmail}
+          <p className="booking-info">
+            <Mail size={16} aria-hidden />
+            <span>
+              {copy[locale].email} · {row.customerEmail}
+            </span>
           </p>
         )}
         {row.phone && (
-          <p>
-            {nameOf(row.shop, locale)} · <a href={'tel:' + row.phone}>{row.phone}</a>
+          <p className="booking-info">
+            <Phone size={16} aria-hidden />
+            <span>
+              {nameOf(row.shop, locale)} · <a href={'tel:' + row.phone}>{row.phone}</a>
+            </span>
           </p>
         )}
         {row.resource && (
-          <p>
-            {t.team} · {row.resource}
+          <p className="booking-info">
+            <Users size={16} aria-hidden />
+            <span>
+              {t.team} · {row.resource}
+            </span>
           </p>
         )}
         {row.reason && (

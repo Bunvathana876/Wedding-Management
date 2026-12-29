@@ -165,9 +165,11 @@ export default function CatalogAdmin({ locale }: { locale: Locale }) {
       text?.toLowerCase().includes(term),
     );
   });
+  const RecordIcon = icons[section];
   function status(item: Catalog[Section][number]) {
-    if (!item.active) return t('Inactive', 'អសកម្ម');
-    if ('published' in item && !item.published) return t('Draft', 'សេចក្ដីព្រាង');
+    if (!item.active) return <span className="unavailable">{t('Inactive', 'អសកម្ម')}</span>;
+    if ('published' in item && !item.published)
+      return <span className="unavailable">{t('Draft', 'សេចក្ដីព្រាង')}</span>;
     const shop =
       'shop_id' in item
         ? catalog!.shops.find((s) => s.id === item.shop_id)
@@ -183,15 +185,15 @@ export default function CatalogAdmin({ locale }: { locale: Locale }) {
           catalog!.categories.some((c) => c.id === link.category_id && c.active),
         ))
     )
-      return t('Shop hidden', 'ហាងត្រូវបានលាក់');
+      return <span className="unavailable">{t('Shop hidden', 'ហាងត្រូវបានលាក់')}</span>;
     if (
       'package_resources' in item &&
       !item.package_resources.some((link) =>
         catalog!.resources.some((r) => r.active && r.id === link.resource_id),
       )
     )
-      return t('No active resource', 'គ្មានធនធានសកម្ម');
-    return 'published' in item ? t('Published', 'បានផ្សព្វផ្សាយ') : t('Active', 'សកម្ម');
+      return <span className="unavailable">{t('No active resource', 'គ្មានធនធានសកម្ម')}</span>;
+    return <span>{'published' in item ? t('Published', 'បានផ្សព្វផ្សាយ') : t('Active', 'សកម្ម')}</span>;
   }
   return (
     <main className="catalog manager">
@@ -254,6 +256,7 @@ export default function CatalogAdmin({ locale }: { locale: Locale }) {
           {records.map((item) => (
             <div className="admin-row" key={item.id}>
               <div>
+                <RecordIcon aria-hidden />
                 <strong>{displayName(item, locale)}</strong>
                 {'shop_id' in item && (
                   <div>
@@ -262,7 +265,7 @@ export default function CatalogAdmin({ locale }: { locale: Locale }) {
                 )}
                 {'location' in item && <div>{(locale === 'km' && item.location_km) || item.location}</div>}
               </div>
-              <span>{status(item)}</span>
+              {status(item)}
               <button className="secondary" disabled={busy} onClick={() => open(item.id)}>
                 <Pencil size={16} /> {t('Edit', 'កែសម្រួល')}
               </button>

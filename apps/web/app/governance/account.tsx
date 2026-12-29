@@ -54,6 +54,7 @@ export function Profile({
             <UserRound size={30} />
           </span>
           <h1>{t.account}</h1>
+          {user.displayName && <strong>{user.displayName}</strong>}
           <p>{user.email}</p>
           <p>{t.pref}</p>
         </section>

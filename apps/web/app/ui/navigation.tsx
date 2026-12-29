@@ -120,6 +120,11 @@ export function AppShell({
     t = copy[locale];
   const admin = user.role === 'ADMIN',
     customer = user.role === 'CUSTOMER';
+  const workspace = {
+    CUSTOMER: t.weddings,
+    ADMIN: en ? 'Administrator' : 'អ្នកគ្រប់គ្រង',
+    MANAGER: en ? 'Manager' : 'អ្នកមើលរបាយការណ៍',
+  }[user.role];
   const route = path.split('?')[0];
   const links = customer
     ? [
@@ -162,7 +167,7 @@ export function AppShell({
         </div>
       </header>
       <div className={'workspace ' + (customer ? 'customer' : 'staff')}>
-        <nav className="workspace-links">
+        <nav className="workspace-links" aria-label={workspace}>
           {links.map(({ to, title, Icon }) => {
             const active =
               route === to || (to === '' && route.startsWith('/weddings/')) || (to === '/reports' && !route);
