@@ -1,12 +1,15 @@
 # Wedding Management · Sprint 13
 
-A Khmer and English wedding planner and service directory. Couples can plan events, manage RSVPs, track expenses and book services. Administrators manage the directory and review bookings. Managers can review aggregate reports.
+A Khmer and English wedding planner and service directory. Couples can share a checklist, schedule events, seat guests, compare vendors, book services and track payments. Administrators manage the directory and review bookings. Managers can review aggregate reports.
 
-**[Latest updates and roadmap](docs/UPDATE.md)** · [Docker setup](#start-with-docker-compose) · [Source setup](#run-from-source) · [Testing](#verify) · [HTTP API](#http-contract)
+**[Latest updates and verification](docs/UPDATE.md)** · [Docker setup](#start-with-docker-compose) · [Source setup](#run-from-source) · [Testing](#verify) · [HTTP API](#http-contract)
 
 ## New in December 2026
 
-- **Guests & RSVP** — Combine attendance and invitation filters, then print a check-in list for the guests currently shown.
+- **Shared checklist** — Invite a partner to view the timeline or help manage tasks.
+- **Service packages** — Compare up to three vendors’ offers side by side.
+- **Budget & expenses** — Track deposits, spending and the amount due for each booking.
+- **Guests & RSVP** — Assign tables to attending guests. Combine attendance and invitation filters, then print a check-in list for the guests currently shown.
 - **Wedding plan** — Export the whole schedule or one selected day as an iCalendar file.
 - **GitHub Actions** — Check English and Khmer layouts at nine screen widths and run automated accessibility scans.
 
@@ -17,6 +20,10 @@ A Khmer and English wedding planner and service directory. Couples can plan even
 | Existing macOS build with `npm start` | [Khmer](http://localhost:3013/km) · [English](http://localhost:3013/en) | Configured by `DATABASE_URL` |
 | Docker Compose with the included override | [Khmer](http://localhost:3001/km) · [English](http://localhost:3001/en) | `127.0.0.1:5435` |
 | Separate API and web processes | [Khmer](http://localhost:3000/km) · [English](http://localhost:3000/en) | Configured by `DATABASE_URL` |
+
+### Upgrade an existing installation
+
+Back up PostgreSQL first. With the intended database running and its `DATABASE_URL` exported in your shell, run `npm ci`, rebuild for your web port, then run `npm run migrate` before restarting. Prisma deploys pending migrations. The macOS launcher reads `.env.local` at startup, while the migration command needs the URL in the shell or `.env`. Check the database target before migrating. Existing installations need no sample data.
 
 ### Restart an existing macOS build
 
@@ -38,7 +45,7 @@ The links in the usage guide below use the Compose port. If you chose another se
 
 Open [Wedding Management in Khmer](http://localhost:3001/km) or [English](http://localhost:3001/en). Create an account, sign in, create a named wedding, switch languages, then sign out. The same account and projects work in both languages. Run `docker compose logs api web migrate` to troubleshoot and `docker compose down` to stop. The database uses a named volume.
 
-The migration service waits for PostgreSQL, deploys all eight migrations and seeds the language codes. For local development the sample password is intentionally public. Choose a private URL-safe database password before using real data and keep the connection URL consistent. Serve the app over HTTPS and set WEB_ORIGIN to its exact public origin before external use. The web server proxies /api to NestJS. API_INTERNAL_URL configures Next.js rewrites at build time and server-rendered catalog reads at runtime. Only the web port and the loopback database port are published.
+The migration service waits for PostgreSQL, deploys all eleven migrations and seeds the language codes. For local development the sample password is intentionally public. Choose a private URL-safe database password before using real data and keep the connection URL consistent. Serve the app over HTTPS and set WEB_ORIGIN to its exact public origin before external use. The web server proxies /api to NestJS. API_INTERNAL_URL configures Next.js rewrites at build time and server-rendered catalog reads at runtime. Only the web port and the loopback database port are published.
 
 ## Manage an account and recover access
 
@@ -89,7 +96,9 @@ The setup indicator counts the couple’s names, the wedding date and the first 
 3. Try the link in a private browser window. Switch between Khmer and English, accept or decline, and return to the owner’s guest list to check the totals. The guest needs no account. The owner can record a reply received offline or reset it to pending.
 4. Use **Replace link** if the link was lost or shared by mistake. Both replacement and revocation invalidate the old link while preserving attendance. Removing the guest deletes the invitation and reply. Completing or archiving a wedding suspends access. Reopening it restores links that are still valid.
 
-For follow-up, choose **Pending** and **No active link** to find guests who still need a way to respond. Choose **Clear filters** to reset the list. For the reception, select **Attending** and choose **Print check-in list**. The printout includes guest names, attendance responses and blank checkboxes. It omits email addresses and invitation links.
+Open **Seating plan** and add a named table with 1–50 seats. Choose an attending guest at the destination table to seat or move them. The occupancy diagram shows how many seats are free. A declined or cleared RSVP releases the seat. Move or unseat everyone before removing a table.
+
+For follow-up, choose **Pending** and **No active link** to find guests who still need a way to respond. Choose **Clear filters** to reset the list. For the reception, select **Attending** and choose **Print check-in list**. The printout includes guest names, table assignments, attendance responses and blank checkboxes. It omits email addresses and invitation links.
 
 Links use the origin displayed in your browser. A localhost link works only on this computer. For other devices, serve the web app through a reachable HTTPS origin, set `WEB_ORIGIN` to that exact origin, restart the stack and create invitations there. The default Compose ports are bound to loopback. Keep the database private. The secret follows the URL fragment marker and is submitted in a POST body. Keep invitation links and request bodies out of logs and screenshots.
 
@@ -101,9 +110,18 @@ Choose a reminder on the due date or 1, 3, 7 or 14 days before it. Seven days is
 
 Customers also see guest replies and booking updates. Administrators see incoming booking and cancellation requests. Mark one notification or all as read.
 
+### Share a checklist
+
+1. In **Checklist & timeline**, open **Share planning**. Choose **View only** or **Edit tasks**, then **Create invitation code**.
+2. Send the code privately. The first other signed-in customer to enter it under **Join a checklist** on their dashboard receives access. The code appears once, works once and expires after seven days.
+3. After the partner joins, assign tasks to either person. An editor can create, change, complete and delete tasks. Both roles can see event names, times, types and locations. Only the owner can change the schedule, manage sharing or open the wedding’s guests, budget, bookings and private notes.
+4. The owner can change access or revoke it in **Share planning**. Revocation clears partner assignments and keeps the tasks. Reminders go to the owner.
+
 ## Browse and manage the catalog
 
 Open the [English directory](http://localhost:3001/en/catalog) or [Khmer directory](http://localhost:3001/km/catalog). Both are public. Select Shops or Service packages, search in either language and combine category, location and inclusive USD filters. Switching languages or opening a detail page preserves the query. Prices are advertised amounts. Customers arrange payment directly with the shop.
+
+Under **Service packages**, choose **Compare** on up to three packages. Compare shops, locations, advertised prices and included services. Filtering, changing pages and switching languages preserve selections in the URL. On small screens, scroll the comparison table horizontally.
 
 The normal seed creates the two languages. To populate a local demonstration with three fictional shops, sample packages and placeholder phone numbers, run the following once. Repeating it skips previously created shops and preserves edits.
 
@@ -151,7 +169,9 @@ Open a wedding from the [English workspace](http://localhost:3001/en) or [Khmer 
 1. Set a total in USD and add named categories with planned amounts. Edit the total or rename and adjust individual categories. To remove a category, first move or remove its expenses.
 2. Choose **Add expense**, enter a description, category, amount and date paid, and optionally select a confirmed or fulfilled booking for this wedding. Use the category filter to review entries. You can edit, move, unlink or remove them.
 3. The remaining balance equals the total minus recorded expenses. Unallocated funds equal the total minus category plans. Each category shows its own spending and balance. Warnings flag excess allocations and spending without blocking an accurate record.
-4. Confirmed and fulfilled prices appear separately. For example, a USD 1,000 budget, a USD 300 confirmed service and a USD 100 deposit recorded as an expense leave USD 900. Cancelling the service removes USD 300 from the confirmed total. The recorded deposit and USD 900 balance stay unchanged. No payment, commission or refund is processed.
+4. For a deposit, tick **Deposit** and link the expense to its booking. **Payment tracker** subtracts all linked payments from each confirmed or fulfilled booking. An overpayment stops at zero due for that booking. Unlinked expenses still count toward spending. To classify an older deposit, edit its existing expense instead of adding a second entry.
+
+For example, recording a USD 100 deposit against a USD 300 booking leaves USD 200 due and USD 900 of a USD 1,000 budget. Cancelling removes that booking from outstanding payments and keeps the USD 100 expense. Record payments manually. The app does not transfer funds or issue refunds.
 
 Completed and archived weddings keep their budget in read-only mode. Reopen or restore the wedding to make changes. The app checks the project revision on edits to prevent conflicting saves from overwriting each other.
 
@@ -217,10 +237,15 @@ All paths below start with /api. Send JSON and the configured Origin on mutation
 | PATCH or DELETE /weddings/:id/guests/:guestId | Owner | Update or remove a guest |
 | POST or DELETE /weddings/:id/guests/:guestId/invitation | Owner, future expiresAt on POST | Issue or replace with a one-time display of the token, or revoke |
 | PATCH /weddings/:id/guests/:guestId/response | Owner, response or null | Record attendance or reset to pending |
+| POST /weddings/:id/guests/tables | Owner, name and capacity (1–50) | Add a table |
+| DELETE /weddings/:id/guests/tables/:tableId | Owner | Remove an empty table |
+| PATCH /weddings/:id/guests/:guestId/seat | Owner, tableId or null | Seat, move or unseat a guest |
 | POST /rsvp/preview | Invitation token | One guest’s invitation and current response |
 | POST /rsvp/respond | Invitation token and response | Record or change an answer before expiry |
-| GET or POST /weddings/:id/tasks | Owner, title required on create | Checklist, progress and chronological events |
-| PATCH or DELETE /weddings/:id/tasks/:taskId | Owner | Change, complete, reopen or delete a task |
+| GET or POST /shared-plans | Customer, code on POST | List shared checklists or accept an invitation |
+| POST, PATCH or DELETE /weddings/:id/tasks/share | Owner, canEdit on POST or PATCH | Invite one partner, change permission or revoke |
+| GET or POST /weddings/:id/tasks | Owner or partner, editing access and title required on create | Checklist, progress and chronological events |
+| PATCH or DELETE /weddings/:id/tasks/:taskId | Owner or editing partner | Change, complete, reopen or delete a task |
 | GET /notifications | Customer or admin | Refresh reminders and return personal notices |
 | POST /notifications/:id/read or /notifications/read | Customer or admin | Mark one or all visible notices read, 204 |
 | GET or POST /weddings/:id/events | Owner | Read schedule or create an event |
@@ -233,7 +258,7 @@ All paths below start with /api. Send JSON and the configured Origin on mutation
 | GET or PATCH /weddings/:id/budget | Owner, totalUsd on write | Private totals, category breakdown, bookings, expenses and revision |
 | POST /weddings/:id/budget/allocations | Owner, category and amountUsd | 201 with updated budget |
 | PATCH or DELETE /weddings/:id/budget/allocations/:allocationId | Owner | Edit category and planned amount or remove an empty category |
-| POST /weddings/:id/budget/expenses | Owner, allocationId, note, amountUsd, spentOn and optional bookingId | 201 with updated budget |
+| POST /weddings/:id/budget/expenses | Owner, allocationId, note, amountUsd, spentOn and optional bookingId and deposit flag | 201 with updated budget |
 | PATCH or DELETE /weddings/:id/budget/expenses/:expenseId | Owner | Edit or delete entry and return updated budget |
 | GET /admin/bookings | Admin | Operational queue and history |
 | POST /admin/bookings/:id/verify | Admin | Begin verification |
@@ -260,7 +285,7 @@ Missing or invalid sessions return 401 on protected routes. Disallowed roles and
 
 Guest and task writes support the same quoted `If-Match` revision as the planner. Guest names have a 160-character limit. Set `expiresAt` to a future instant with an explicit offset or Z. Anonymous preview and response requests use a JSON `token` field. The two answers are `ATTENDING` and `DECLINED`. Only owners can reset with null. Invalid, expired, replaced and revoked links return 404. An actual change of answer advances the wedding revision. Refresh before retrying a conflicting edit.
 
-Tasks accept `title` (up to 180 characters), `priority` (LOW, MEDIUM or HIGH), `dueOn` (YYYY-MM-DD or null), `completed` (boolean) and `remindDays` (0, 1, 3, 7, 14 or null to disable). See the [interactive API reference](http://localhost:3000/api/docs).
+Tasks accept `assignedTo` (OWNER, PARTNER after joining, or null), `title` (up to 180 characters), `priority` (LOW, MEDIUM or HIGH), `dueOn` (YYYY-MM-DD or null), `completed` (boolean) and `remindDays` (0, 1, 3, 7, 14 or null to disable). See the [interactive API reference](http://localhost:3000/api/docs).
 
 ### Budget and cancellation inputs
 
@@ -274,7 +299,7 @@ The editor sends the quoted project revision in the If-Match header when changin
 
 ## Migration and verification evidence
 
-Migration 001 creates identity and owner-scoped projects. Migration 002 stages the other domains. Migration 003 adds catalog visibility, bilingual fields, media storage and indexes. Migration 004 adds project details, status, event kinds and schedule indexes. Migration 005 adds booking timestamps, a rejection reason, duplicate protection, queue and history indexes, and agreed price protection. Resolve any pre-existing duplicate live requests before deploying 005. Migration 006 adds cancellation review metadata, expense links and category constraints. Review category names that differ only in case or surrounding spaces before upgrading a populated database. Migration 007 extends invitations for manual replies and revocation, adds task priority and reminder settings, and connects notifications to guests, tasks and bookings. Migration 008 adds profile fields, recovery safeguards, booking audit triggers and report indexes. Apply with `prisma migrate deploy` and keep the SQL history under version control. Database checks, exclusion constraints and partial unique indexes must survive future migrations. The database seed is repeatable. It contains no sample users or default staff passwords.
+Migration 001 creates identity and owner-scoped projects. Migration 002 stages the other domains. Migration 003 adds catalog visibility, bilingual fields, media storage and indexes. Migration 004 adds project details, status, event kinds and schedule indexes. Migration 005 adds booking timestamps, a rejection reason, duplicate protection, queue and history indexes, and agreed price protection. Resolve any pre-existing duplicate live requests before deploying 005. Migration 006 adds cancellation review metadata, expense links and category constraints. Review category names that differ only in case or surrounding spaces before upgrading a populated database. Migration 007 extends invitations for manual replies and revocation, adds task priority and reminder settings, and connects notifications to guests, tasks and bookings. Migration 008 adds profile fields, recovery safeguards, booking audit triggers and report indexes. Migration 009 adds tables and guest seating. Migration 010 marks existing expenses as non-deposits by default. Migration 011 adds partner invitations and task assignments. Apply with `prisma migrate deploy` and keep the SQL history under version control. Database checks, exclusion constraints and partial unique indexes must survive future migrations. The database seed is repeatable. It contains no sample users or default staff passwords.
 
 Further reading for the thesis project includes the [validation guide](docs/thesis-validation.md), [requirements and backlog](docs/baseline.md) and [logical database design](docs/database.md).
 
