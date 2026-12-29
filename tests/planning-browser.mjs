@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { catalogFixtures } from './catalog-fixtures.mjs';
@@ -17,6 +18,16 @@ const button = (name) => page.getByRole('button', { name, exact: true });
 const dialog = page.getByRole('dialog');
 const field = (name) => page.locator('form [name="' + name + '"]');
 const events = page.getByRole('article');
+async function calendar(label) {
+  const downloaded = page.waitForEvent('download');
+  await button(label).click();
+  const file = await downloaded;
+  assert.match(file.suggestedFilename(), /\.ics$/);
+  const data = await readFile(await file.path(), 'utf8');
+  for (const line of data.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75);
+  assert.doesNotMatch(data, /Ask the family|Family and friends|DESCRIPTION:/);
+  return data.replaceAll('\r\n ', '');
+}
 async function fits() {
   assert.ok(
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -35,6 +46,7 @@ async function add(name, start, end, kind = 'CEREMONY') {
   await field('startsAt').fill(start);
   await field('endsAt').fill(end);
   await field('description').fill('Family and friends');
+  await field('location').fill('Kampot, សាលមង្គលការ សាលមង្គលការ សាលមង្គលការ');
   await save();
 }
 try {
@@ -51,6 +63,7 @@ try {
   await field('location').fill('Phnom Penh');
   await field('notes').fill('Ask the family about flowers');
   await save();
+  assert.equal(await button('Export schedule').count(), 0);
   await add('Evening reception', '2032-02-29T19:00', '2032-03-01T00:30', 'RECEPTION');
   await add('Tea ceremony', '2032-02-29T08:00', '2032-02-29T09:00');
   await add('Family portraits', '2032-02-29T08:45', '2032-02-29T10:00', 'PHOTO_SESSION');
@@ -70,10 +83,20 @@ try {
   await page.reload();
   await page.getByText('08:00 – 09:00', { exact: true }).waitFor();
   await fits();
+  const all = await calendar('Export schedule');
+  assert.equal(all.match(/BEGIN:VEVENT/g).length, 3);
+  assert.equal(new Set(all.match(/^UID:.+/gm)).size, 3);
+  assert.ok(all.includes('DTSTART:20320229T010000Z\r\nDTEND:20320229T020000Z'));
+  assert.ok(all.includes('LOCATION:Kampot\\, សាលមង្គលការ សាលមង្គលការ សាលមង្គលការ'));
   await button('Next month').click();
   await page.locator('[data-day="2032-03-01"]').click();
   assert.equal(await events.count(), 1);
   await page.getByRole('heading', { name: 'Evening reception' }).waitFor();
+  const overnight = await calendar('Export this day');
+  assert.equal(overnight.match(/BEGIN:VEVENT/g).length, 1);
+  assert.ok(overnight.includes('SUMMARY:Evening reception'));
+  assert.ok(overnight.includes('DTSTART:20320229T120000Z\r\nDTEND:20320229T173000Z'));
+  assert.ok(all.includes(overnight.match(/^UID:.+/m)[0]));
   await button('Show all events').click();
   await page.getByRole('link', { name: 'ខ្មែរ' }).click();
   await page.setViewportSize({ width: 375, height: 812 });
@@ -88,6 +111,8 @@ try {
   assert.ok(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth));
   await save('រក្សាទុកការផ្លាស់ប្ដូរ');
   await page.getByRole('heading', { name: 'ពិធីសែនតែ' }).waitFor();
+  const khmer = await calendar('នាំចេញកាលវិភាគ');
+  assert.ok(khmer.includes('SUMMARY:ពិធីសែនតែ'));
   await page.getByRole('link', { name: 'English' }).click();
   await events.first().getByRole('button', { name: 'Remove' }).click();
   await save('Remove event');

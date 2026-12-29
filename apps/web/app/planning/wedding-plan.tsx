@@ -1,6 +1,7 @@
 import { BackLink } from '../ui/primitives';
 import { useEffect, useState } from 'react';
-import { Plus, MapPin, Pencil } from 'lucide-react';
+import { downloadCalendar } from '../ui/save-date';
+import { CalendarArrowDown, Plus, MapPin, Pencil } from 'lucide-react';
 import { WeddingNav } from './wedding-nav';
 import { copy } from '../copy';
 import { labels } from './labels';
@@ -169,11 +170,24 @@ export function WeddingPlan({ id, locale }: { id: string; locale: Locale }) {
               </h2>
               <span className="meta">{t.timeZone}</span>
             </div>
-            {editable && (
-              <button onClick={() => setAction({ type: 'event' })}>
-                <Plus size={18} /> {t.add}
-              </button>
-            )}
+            <div className="plan-actions">
+              {visible.length > 0 && (
+                <button
+                  className="plain"
+                  onClick={() =>
+                    downloadCalendar(selected ? 'schedule-' + selected : 'wedding-schedule', visible)
+                  }
+                >
+                  <CalendarArrowDown size={18} aria-hidden />
+                  {selected ? t.exportDay : t.exportSchedule}
+                </button>
+              )}
+              {editable && (
+                <button onClick={() => setAction({ type: 'event' })}>
+                  <Plus size={18} /> {t.add}
+                </button>
+              )}
+            </div>
           </div>
           {selected && (
             <div className="day-filter">

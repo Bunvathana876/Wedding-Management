@@ -1,5 +1,5 @@
 import { CalendarPlus } from 'lucide-react';
-import type { Locale } from '../planning/model';
+import type { Ceremony, Locale } from '../planning/model';
 
 // Fold at 75 UTF-8 bytes without splitting Khmer characters.
 function calendarText(field: string, text: string) {
@@ -19,32 +19,44 @@ function calendarText(field: string, text: string) {
   return line;
 }
 
+function utc(date: Date) {
+  return date
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d{3}Z$/, 'Z');
+}
+
+type CalendarItem = { name: string; location: string | null } & (
+  { date: string } | Pick<Ceremony, 'id' | 'startsAt' | 'endsAt'>
+);
+
+export function downloadCalendar(filename: string, items: CalendarItem[]) {
+  const stamp = utc(new Date());
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wedding Management//Wedding Calendar//EN'];
+  for (const item of items) {
+    lines.push('BEGIN:VEVENT', 'UID:' + ('date' in item ? crypto.randomUUID() : item.id), 'DTSTAMP:' + stamp);
+    if ('date' in item) {
+      lines.push('DTSTART;VALUE=DATE:' + item.date.replaceAll('-', ''));
+    } else {
+      lines.push('DTSTART:' + utc(new Date(item.startsAt)), 'DTEND:' + utc(new Date(item.endsAt)));
+    }
+    lines.push(calendarText('SUMMARY', item.name));
+    if (item.location) lines.push(calendarText('LOCATION', item.location));
+    lines.push('END:VEVENT');
+  }
+  lines.push('END:VCALENDAR', '');
+  const link = document.createElement('a');
+  link.download = filename + '.ics';
+  link.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
 type Props = { locale: Locale; date: string; title: string; location: string | null };
 
 export function SaveDate({ locale, date, title, location }: Props) {
   function download() {
-    const lines = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Wedding Management//Wedding Date//EN',
-      'BEGIN:VEVENT',
-      'UID:' + crypto.randomUUID(),
-      'DTSTAMP:' +
-        new Date()
-          .toISOString()
-          .replace(/[-:]/g, '')
-          .replace(/\.\d{3}Z$/, 'Z'),
-      'DTSTART;VALUE=DATE:' + date.replaceAll('-', ''),
-      calendarText('SUMMARY', title),
-      ...(location ? [calendarText('LOCATION', location)] : []),
-      'END:VEVENT',
-      'END:VCALENDAR',
-      '',
-    ];
-    const link = document.createElement('a');
-    link.download = 'wedding-' + date + '.ics';
-    link.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
-    link.click();
+    downloadCalendar('wedding-' + date, [{ date, name: title, location }]);
   }
   return (
     <button className="save-date" type="button" onClick={download}>
