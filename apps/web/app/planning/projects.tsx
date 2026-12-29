@@ -1,3 +1,4 @@
+import { SharedPlans } from '../coordination/sharing';
 import { Overview } from './overview';
 import { ArrowUpRight, CalendarPlus } from 'lucide-react';
 import { office } from '../governance/labels';
@@ -93,6 +94,7 @@ export function Projects({ locale, initial, name }: { locale: Locale; initial: S
   return (
     <main className="planning projects">
       <Overview locale={locale} items={items} name={name} />
+      <SharedPlans locale={locale} />
       <section className="all-projects">
         <h2>{c.weddings}</h2>
         {items.length > 0 && (

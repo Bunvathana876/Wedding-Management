@@ -1,4 +1,5 @@
 import { Bell, Check, Plus, RefreshCw } from 'lucide-react';
+import { ShareChecklist } from './sharing';
 import { Notice } from '../ui/primitives';
 import { useState } from 'react';
 import { coordination } from './labels';
@@ -13,6 +14,7 @@ type Filter = (typeof filters)[number];
 type Task = {
   id: string;
   title: string;
+  assignedTo: 'OWNER' | 'PARTNER' | null;
   priority: 'HIGH' | 'MEDIUM' | 'LOW';
   status: 'UPCOMING' | 'TODAY' | 'OVERDUE' | 'LATER' | 'UNDATED' | 'COMPLETED';
   dueOn: string | null;
@@ -21,6 +23,7 @@ type Task = {
 };
 type Event = Pick<Ceremony, 'id' | 'kind' | 'name' | 'startsAt' | 'endsAt' | 'location'>;
 export type ChecklistData = ProjectView & {
+  share: { joined: boolean; partnerName: string | null; canEdit: boolean; expiresAt: string | null } | null;
   tasks: Task[];
   total: number;
   completed: number;
@@ -56,6 +59,7 @@ export function Checklist({ locale, id }: Props) {
         : await send(task ? '/' + task.id : '', task ? 'PATCH' : 'POST', {
             title: form.get('title'),
             priority: form.get('priority'),
+            assignedTo: form.get('assignedTo') || null,
             dueOn: date || null,
             remindDays: !date || reminder === 'off' ? null : Number(reminder),
           });
@@ -83,6 +87,7 @@ export function Checklist({ locale, id }: Props) {
           <h3>{item.title}</h3>
           <div className="coord-actions">
             <span className={'coord-badge ' + item.priority}>{t[item.priority]}</span>
+            {item.assignedTo && <span className="coord-badge">{t[item.assignedTo]}</span>}
             <span className="task-status">{t[item.status]}</span>
             {item.dueOn && item.remindDays !== null && !item.completedAt && (
               <span className="task-reminder">
@@ -140,6 +145,7 @@ export function Checklist({ locale, id }: Props) {
       {notice && <Notice>{notice}</Notice>}
       {row ? (
         <>
+          <ShareChecklist row={row} locale={locale} busy={busy} send={send} />
           <section className="task-progress">
             <div className="coord-line">
               <div>
@@ -207,7 +213,7 @@ export function Checklist({ locale, id }: Props) {
                     </section>
                   );
                 })}
-              <a href={'/' + locale + '/weddings/' + id}>{t.schedule} →</a>
+              {row.access === 'OWNER' && <a href={'/' + locale + '/weddings/' + id}>{t.schedule} →</a>}
             </div>
           )}
           {action && (
@@ -226,6 +232,14 @@ export function Checklist({ locale, id }: Props) {
                     <label>
                       {t.title}
                       <input name="title" required maxLength={180} defaultValue={task?.title} />
+                    </label>
+                    <label>
+                      {t.assignment}
+                      <select name="assignedTo" defaultValue={task?.assignedTo || ''}>
+                        <option value="">{t.unassigned}</option>
+                        <option value="OWNER">{t.OWNER}</option>
+                        {row.share?.joined && <option value="PARTNER">{t.PARTNER}</option>}
+                      </select>
                     </label>
                     <div className="paired">
                       <label>

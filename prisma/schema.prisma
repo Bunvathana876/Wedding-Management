@@ -23,6 +23,7 @@ model User {
   password_reset_tokens   password_reset_tokens[]
   sessions                Session[]
   weddings                Wedding[]
+  sharedPlans             wedding_shares[]
 
   @@map("users")
 }
@@ -65,6 +66,7 @@ model Wedding {
   events      events[]
   guests      guests[]
   tables      seating_tables[]
+  share       wedding_shares?
   tasks       tasks[]
   owner       User          @relation(fields: [ownerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
@@ -397,7 +399,20 @@ model shops {
   @@index([published, active, id], map: "catalog_shop_visibility")
 }
 
+model wedding_shares {
+  wedding_id   String    @id @db.Uuid
+  partner_id   String?   @db.Uuid
+  can_edit     Boolean
+  token_digest String?   @unique
+  expires_at   DateTime? @db.Timestamptz(6)
+  wedding      Wedding   @relation(fields: [wedding_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  partner      User?     @relation(fields: [partner_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([partner_id], map: "shared_plans_partner")
+}
+
 model tasks {
+  assigned_to  String?
   priority     String         @default("MEDIUM")
   remind_days  Int?           @default(7)
   notification notifications?

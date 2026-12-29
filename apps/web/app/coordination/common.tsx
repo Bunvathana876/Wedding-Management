@@ -6,7 +6,12 @@ import { coordination } from './labels';
 
 export type Section = 'guests' | 'checklist';
 export type Props = { id: string; locale: Locale };
-export type ProjectView = { name: string; status: Status; revision: number };
+export type ProjectView = {
+  access?: 'OWNER' | 'VIEW' | 'EDIT';
+  name: string;
+  status: Status;
+  revision: number;
+};
 export function updatedInbox() {
   window.dispatchEvent(new Event('wm-inbox'));
 }
@@ -92,7 +97,17 @@ export function useSection<T extends ProjectView>({ id, locale }: Props, part: S
       )}
     </>
   );
-  return { row, busy, feedback, error, editable: row?.status === 'PLANNING', send, notice, clear, stale };
+  return {
+    row,
+    busy,
+    feedback,
+    error,
+    editable: row?.status === 'PLANNING' && row.access !== 'VIEW',
+    send,
+    notice,
+    clear,
+    stale,
+  };
 }
 export function ProjectHead({
   locale,
@@ -105,7 +120,13 @@ export function ProjectHead({
     p = labels[locale];
   return (
     <>
-      <WeddingNav id={id} locale={locale} current={part} />
+      {part === 'checklist' && row?.access !== 'OWNER' ? (
+        <a className="plan-back" href={'/' + locale}>
+          ← {t.sharedWithMe}
+        </a>
+      ) : (
+        <WeddingNav id={id} locale={locale} current={part} />
+      )}
       <div className="coord-line coord-title">
         <div>
           <span className="small-label">{row?.name}</span>

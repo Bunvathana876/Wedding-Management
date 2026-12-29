@@ -12,6 +12,7 @@ const task = {
   priority: { type: 'string', enum: ['LOW', 'MEDIUM', 'HIGH'] },
   dueOn: { type: 'string', format: 'date', nullable: true },
   remindDays: { type: 'integer', enum: [0, 1, 3, 7, 14, null], nullable: true },
+  assignedTo: { type: 'string', enum: ['OWNER', 'PARTNER', null], nullable: true },
   completed: { type: 'boolean' },
 };
 function op(summary: string, properties?: object, required?: string[], status = 200, guestLink = false) {
@@ -95,6 +96,26 @@ export const coordinationPaths = {
     parameters: params(),
     get: op('Task progress and chronological ceremonies'),
     post: op('Add a task', task, ['title'], 201),
+  },
+  '/shared-plans': {
+    get: op('List checklists shared with me'),
+    post: op(
+      'Accept a private invitation code',
+      { code: { type: 'string', pattern: '^[a-f0-9]{32}$' } },
+      undefined,
+      201,
+    ),
+  },
+  [tasks + '/share']: {
+    parameters: params(),
+    post: op(
+      'Invite a partner for seven days. Code returned once.',
+      { canEdit: { type: 'boolean' } },
+      undefined,
+      201,
+    ),
+    patch: op('Change partner access', { canEdit: { type: 'boolean' } }),
+    delete: op('Revoke access and clear partner task assignments'),
   },
   [tasks + '/{taskId}']: {
     parameters: params('taskId'),

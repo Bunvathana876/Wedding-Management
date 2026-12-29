@@ -1,5 +1,6 @@
 import { GovernanceController } from './governance/staff';
 import { GuestsController, RsvpController } from './coordination/guests';
+import { SharedPlansController } from './coordination/sharing';
 import { ChecklistController } from './coordination/checklist';
 import { NotificationsController } from './coordination/notifications';
 import { BudgetController } from './budget/budget';
@@ -39,6 +40,7 @@ class StaffController {
     GuestsController,
     RsvpController,
     ChecklistController,
+    SharedPlansController,
     NotificationsController,
   ],
 })

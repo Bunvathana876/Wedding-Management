@@ -293,3 +293,62 @@ test('seating is isolated, honors the last seat and releases it after a declined
   assert.equal((await get(base)).guests[0].tableId, null);
   await del(base + '/tables/' + table.id);
 });
+
+test('one-time sharing grants checklist-only access, enforces permissions and revokes assignments', async () => {
+  const base = await pathFor(25);
+  const tasks = base + '/tasks',
+    share = tasks + '/share';
+  const join = (token, code, status = 201) => call(token, 'shared-plans', 'POST', { code }, status);
+  await create(tasks, { title: 'Pick flowers', assignedTo: 'PARTNER' }, 409);
+  await create(share, { canEdit: 'false' }, 400);
+  const { token } = await create(share, { canEdit: false });
+  assert.equal(token.length, 32);
+  assert.ok(!JSON.stringify(await get(tasks)).includes(token));
+  await create(share, { canEdit: true }, 409);
+  await join(customer, token, 404);
+  await join(admin, token, 403);
+  await join(other, token);
+  await join(other, token, 404);
+  const shared = await call(other, 'shared-plans');
+  assert.equal(shared[0].id, base.split('/')[1]);
+  assert.deepEqual(Object.keys(shared[0]).sort(), ['id', 'name']);
+  const data = await call(other, tasks);
+  assert.equal(data.access, 'VIEW');
+  assert.doesNotMatch(
+    JSON.stringify(data),
+    /Private note|Private schedule|Private name|token_digest|@example/,
+  );
+  await call(other, tasks, 'POST', { title: 'Unauthorized' }, 403);
+  for (const path of [base, base + '/budget', base + '/guests'])
+    await call(other, path, 'GET', undefined, 404);
+  await call(other, base + '/guests', 'POST', { name: 'Hidden' }, 404);
+  await call(other, share, 'PATCH', { canEdit: true }, 404);
+  await patch(share, { canEdit: true });
+  await call(other, tasks, 'POST', { title: 'Stale' }, 409, data.revision);
+  const plan = await call(other, tasks, 'POST', { title: 'Choose flowers', assignedTo: 'PARTNER' }, 201);
+  assert.equal(plan.access, 'EDIT');
+  const task = plan.tasks[0];
+  assert.equal(task.assignedTo, 'PARTNER');
+  await call(other, tasks + '/' + task.id, 'PATCH', { completed: true });
+  assert.equal((await get(tasks)).completed, 1);
+  await patch(share, { canEdit: false });
+  await call(other, tasks + '/' + task.id, 'DELETE', undefined, 403);
+  await call(other, share, 'DELETE', undefined, 404);
+  await del(share);
+  assert.equal((await get(tasks)).tasks[0].assignedTo, null);
+  await call(other, tasks, 'GET', undefined, 404);
+  assert.deepEqual(await call(other, 'shared-plans'), []);
+});
+test('expired codes cannot be claimed, concurrent joins have one winner', async () => {
+  const { id } = await wedding(26);
+  const share = 'weddings/' + id + '/tasks/share';
+  const expired = await create(share, { canEdit: false });
+  await db.wedding_shares.update({ where: { wedding_id: id }, data: { expires_at: new Date(0) } });
+  await call(other, 'shared-plans', 'POST', { code: expired.token }, 404);
+  const invite = await create(share, { canEdit: true });
+  const race = await Promise.all(
+    [1, 2].map(() => call(other, 'shared-plans', 'POST', { code: invite.token }, null)),
+  );
+  assert.deepEqual(race.map((r) => r.status).sort(), [201, 404]);
+  await del(share);
+});
