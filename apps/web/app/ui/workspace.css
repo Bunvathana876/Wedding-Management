@@ -54,7 +54,7 @@ html[lang='km'] .work-area .planning h2 {
 body:has(dialog[open]) {
   overflow: hidden;
 }
-.planning :is(.plan-back, .budget-link),
+.planning .plan-back,
 .coord-line > a,
 .gov > a:first-child,
 .back,
@@ -183,7 +183,7 @@ body:has(dialog[open]) {
   max-width: min(20rem, 100%);
 }
 .pending-bookings {
-  margin-bottom: 1.5rem;
+  margin: 1.5rem 0;
   padding: 1rem clamp(1rem, 2vw, 1.5rem) 0;
   background: white;
   border: 1px solid var(--line);
@@ -253,12 +253,12 @@ body:has(dialog[open]) {
 }
 .countdown {
   background:
-    linear-gradient(90deg, #10382bf5 12%, #10382baa 74%, #10382b66),
+    linear-gradient(95deg, #0c352aed 15%, #09241975 60%, #092419ce),
     url(/wedding/venue.webp) center 51% / cover;
   color: white;
   border-radius: 1.25rem;
   padding: clamp(1.5rem, 3vw, 2.75rem);
-  min-height: 12rem;
+  min-height: 15rem;
 }
 .countdown h2,
 .countdown a {
@@ -283,6 +283,7 @@ body:has(dialog[open]) {
   color: #ffdf9e;
   text-shadow: 0 1px 5px #0a281f;
 }
+.date-details,
 .date-actions,
 .save-date {
   display: flex;
@@ -348,7 +349,23 @@ body:has(dialog[open]) {
   font-variant-numeric: tabular-nums;
 }
 .overview-metrics svg {
-  width: 21px;
+  width: 2.35rem;
+  height: 2.35rem;
+  padding: 0.5rem;
+  border-radius: 0.8rem;
+  background: #e5f1ea;
+  flex: none;
+}
+.overview-metrics a:nth-child(2) svg {
+  background: #faf0da;
+  color: var(--brass);
+}
+.overview-metrics a:nth-child(3) svg {
+  background: #f9ebe3;
+  color: var(--clay);
+}
+.overview-metrics a:nth-child(3) .budget-meter span {
+  background: var(--clay);
 }
 .overview-metrics a:nth-child(2) .budget-meter span {
   background: #b78b49;
@@ -424,6 +441,50 @@ body:has(dialog[open]) {
   font-size: 0.8rem;
 }
 /* Schedule, invitations and coordination */
+.wedding-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.3rem;
+  margin-bottom: 1.5rem;
+  background: #edece3;
+  border-radius: var(--radius);
+  padding: 0.35rem;
+}
+.wedding-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.45rem;
+  border-radius: 0.75rem;
+  text-decoration: none;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.wedding-nav a:hover {
+  background: #fff;
+}
+.wedding-nav a[aria-current] {
+  background: var(--pine);
+  color: white;
+}
+.wedding-nav svg {
+  flex: none;
+}
+@media (max-width: 880px) {
+  .wedding-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 460px) {
+  .wedding-nav a {
+    flex-direction: column;
+    font-size: 0.84rem;
+    gap: 0.2rem;
+  }
+}
 .planning .plan-banner {
   background:
     linear-gradient(100deg, #10382bf5, #10382bd9 50%, #10382baf),
@@ -435,14 +496,6 @@ body:has(dialog[open]) {
 }
 .plan-top .plan-actions {
   gap: 1rem;
-}
-.plan-top .budget-link {
-  background: transparent;
-  color: var(--pine);
-  padding: 0;
-}
-.plan-top .budget-link:hover {
-  text-decoration: underline;
 }
 .plan-top .plan-actions .plain {
   border: 1px solid var(--line);
@@ -503,14 +556,19 @@ body:has(dialog[open]) {
 .task-row {
   align-items: center;
 }
-.guest-row h3::before {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  background: var(--gold);
+.guest-row h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.guest-row h3 svg {
+  color: var(--pine);
+  background: #edf4ee;
+  padding: 0.45rem;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
   border-radius: 50%;
-  margin-right: 0.6rem;
 }
 .task-reminder {
   color: var(--muted);
@@ -570,7 +628,16 @@ body:has(dialog[open]) {
   align-items: center;
 }
 .rsvp-mark {
-  margin: 1.65rem 0 0.5rem;
+  position: relative;
+  margin: -2.25rem auto 0.65rem;
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: var(--paper);
+  outline: 1px solid var(--gold);
+  outline-offset: -6px;
 }
 .rsvp-paper h2 {
   font-weight: 600;
@@ -750,9 +817,6 @@ body:has(dialog[open]) {
   }
   .planning .plan-top .plan-actions {
     gap: 0.4rem 0.8rem;
-  }
-  .plan-top .plan-actions a {
-    min-height: 40px;
   }
   .countdown {
     gap: 0.25rem;

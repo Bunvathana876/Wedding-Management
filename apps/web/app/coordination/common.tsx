@@ -1,4 +1,4 @@
-import { BackLink } from '../ui/primitives';
+import { WeddingNav } from '../planning/wedding-nav';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError, errorText, type Locale, type Status } from '../planning/model';
 import { labels } from '../planning/labels';
@@ -103,15 +103,9 @@ export function ProjectHead({
 }: { part: Section; row?: ProjectView; children?: ReactNode } & Props) {
   const t = coordination[locale],
     p = labels[locale];
-  const path = '/' + locale + '/weddings/' + id;
   return (
     <>
-      <div className="coord-line">
-        <BackLink href={path}>{t.back}</BackLink>
-        <a href={path + (part === 'guests' ? '/checklist' : '/guests')}>
-          {part === 'guests' ? t.checklist : t.guests} →
-        </a>
-      </div>
+      <WeddingNav id={id} locale={locale} current={part} />
       <div className="coord-line coord-title">
         <div>
           <span className="small-label">{row?.name}</span>

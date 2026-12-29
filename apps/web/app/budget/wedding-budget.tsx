@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, dateLabel, type Locale } from '../planning/model';
+import { WeddingNav } from '../planning/wedding-nav';
 import { labels } from '../planning/labels';
 import { copy } from '../copy';
 import { budgetLabels } from './labels';
@@ -106,14 +107,12 @@ export function WeddingBudget({ id, locale }: { id: string; locale: Locale }) {
   }
   return (
     <main className="planning budget-page">
-      <div className="budget-line">
-        {back}
-        <span className="meta">{t.private}</span>
-      </div>
+      <WeddingNav id={id} locale={locale} current="budget" />
       <div className="budget-line budget-title">
         <div>
           <span className="small-label">{budget.name}</span>
           <h1>{t.title}</h1>
+          <span className="meta">{t.private}</span>
         </div>
         {editable && hasTotal && (
           <button className="plain" onClick={() => open({ type: 'total' })}>

@@ -1,4 +1,4 @@
-import { UserPlus, Search, RefreshCw } from 'lucide-react';
+import { UserRound, UserPlus, Search, RefreshCw } from 'lucide-react';
 import { Notice } from '../ui/primitives';
 import { useRef, useState } from 'react';
 import { copy } from '../copy';
@@ -154,7 +154,10 @@ export function Guests({ locale, id }: Props) {
             {visible?.map((g) => (
               <article className="guest-row" key={g.id}>
                 <div>
-                  <h3>{g.name}</h3>
+                  <h3>
+                    <UserRound size={18} aria-hidden />
+                    {g.name}
+                  </h3>
                   {g.email && <div className="meta">{g.email}</div>}
                   {editable && (
                     <div className="coord-actions">

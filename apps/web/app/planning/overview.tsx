@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   ArrowRight,
   CalendarDays,
   CalendarClock,
   ChevronRight,
   ListChecks,
+  MapPin,
   Users,
   Wallet,
   Clock3,
@@ -26,7 +27,15 @@ import { SaveDate } from '../ui/save-date';
 
 type OverviewData = { budget: Budget; guests: GuestList; plan: ChecklistData };
 
-function WeddingSummary({ locale, project }: { locale: Locale; project: Summary }) {
+function WeddingSummary({
+  locale,
+  project,
+  children,
+}: {
+  locale: Locale;
+  project: Summary;
+  children: ReactNode;
+}) {
   const [data, setData] = useState<OverviewData>();
   const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(Date.now);
@@ -69,9 +78,17 @@ function WeddingSummary({ locale, project }: { locale: Locale; project: Summary 
     <>
       <div className="countdown">
         <div>
-          <span>
-            <CalendarDays size={18} /> {date ? dateLabel(date, locale) : p.undated}
-          </span>
+          <div className="date-details">
+            <span>
+              <CalendarDays size={18} /> {date ? dateLabel(date, locale) : p.undated}
+            </span>
+            {project.location && (
+              <span>
+                <MapPin size={18} />
+                {project.location}
+              </span>
+            )}
+          </div>
           <h2>{project.name}</h2>
           <div className="date-actions">
             <a href={base}>
@@ -84,6 +101,7 @@ function WeddingSummary({ locale, project }: { locale: Locale; project: Summary 
         </div>
         {date && project.status === 'PLANNING' && <strong>{dayCount(date, today, locale)}</strong>}
       </div>
+      {children}
       {failed ? (
         <p role="alert">{copy[locale].failed}</p>
       ) : data && budget && counts ? (
@@ -224,6 +242,9 @@ export function Overview({ locale, items, name }: { locale: Locale; items: Summa
     b = bookingLabels[locale];
   const pending = bookings?.filter(isPending);
   const cancellations = bookings?.filter(hasCancellation);
+  const pendingList = !!pending?.length && (
+    <PendingBookings locale={locale} rows={pending} multiple={items.length > 1} />
+  );
   return (
     <section className="overview">
       <div className="welcome">
@@ -242,8 +263,13 @@ export function Overview({ locale, items, name }: { locale: Locale; items: Summa
         )}
       </div>
       {error && <p role="alert">{error}</p>}
-      {!!pending?.length && <PendingBookings locale={locale} rows={pending} multiple={items.length > 1} />}
-      {project && <WeddingSummary locale={locale} key={project.id} project={project} />}
+      {project ? (
+        <WeddingSummary locale={locale} key={project.id} project={project}>
+          {pendingList}
+        </WeddingSummary>
+      ) : (
+        pendingList
+      )}
       <div className="shortcuts">
         {pending?.length === 0 && (
           <a href={'/' + locale + '/bookings?view=pending'}>

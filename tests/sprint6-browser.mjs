@@ -76,6 +76,9 @@ try {
   await button(owner, 'Add to calendar').waitFor();
   await owner.goto(origin + '/en/weddings/' + id);
   await link(owner, /Guests & RSVP/).click();
+  const navigation = owner.getByRole('navigation', { name: 'Wedding plan' });
+  await navigation.locator('[aria-current="page"]').filter({ hasText: 'Guests & RSVP' }).waitFor();
+  assert.equal(await navigation.getByRole('link').count(), 4);
   await addGuest('Sophea', 'sophea@example.test');
   await addGuest('វិសាល');
   const person = owner.locator('article.guest-row').filter({ hasText: 'Sophea' });
@@ -127,7 +130,8 @@ try {
   await text(person, 'បានដកហូតតំណ').waitFor();
   await fits(owner, 'guests-km');
   await link(owner, 'English').click();
-  await link(owner, /Checklist & timeline/).click();
+  await navigation.getByRole('link', { name: 'Checklist & timeline' }).click();
+  await navigation.locator('[aria-current="page"]').filter({ hasText: 'Checklist & timeline' }).waitFor();
   async function addTask(title, due, priority, lead) {
     await button(owner, 'Add task').click();
     await field('title').fill(title);

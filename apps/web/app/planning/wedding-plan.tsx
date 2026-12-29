@@ -1,7 +1,7 @@
 import { BackLink } from '../ui/primitives';
 import { useEffect, useState } from 'react';
-import { Plus, Users, Wallet, ListChecks, MapPin, Pencil } from 'lucide-react';
-import { coordination } from '../coordination/labels';
+import { Plus, MapPin, Pencil } from 'lucide-react';
+import { WeddingNav } from './wedding-nav';
 import { copy } from '../copy';
 import { labels } from './labels';
 import {
@@ -109,15 +109,6 @@ export function WeddingPlan({ id, locale }: { id: string; locale: Locale }) {
       <div className="plan-top">
         {back}
         <div className="plan-actions">
-          <a className="plan-back" href={'/' + locale + '/weddings/' + id + '/guests'}>
-            <Users size={17} /> {coordination[locale].guests}
-          </a>
-          <a className="plan-back" href={'/' + locale + '/weddings/' + id + '/checklist'}>
-            <ListChecks size={17} /> {coordination[locale].checklist}
-          </a>
-          <a className="budget-link" href={'/' + locale + '/weddings/' + id + '/budget'}>
-            <Wallet size={17} /> {locale === 'en' ? 'Budget & expenses' : 'ថវិកា និងចំណាយ'}
-          </a>
           {editable && (
             <button className="plain" onClick={() => setAction({ type: 'complete' })}>
               {t.complete}
@@ -135,6 +126,7 @@ export function WeddingPlan({ id, locale }: { id: string; locale: Locale }) {
           )}
         </div>
       </div>
+      <WeddingNav id={id} locale={locale} current="plan" />
       <section className="plan-banner">
         <div>
           <div className="small-label">{t[project.status]}</div>
