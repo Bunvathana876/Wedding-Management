@@ -212,6 +212,27 @@ try {
           await page.screenshot({ path: join(screenshots, label + '.png'), fullPage: true });
         }
         await verify(page, label);
+        if (name === 'services' && locale === 'en') {
+          for (let i = 1; i <= 3; i++) {
+            await page.getByRole('link', { name: 'Compare', exact: true }).first().click();
+            await page.getByRole('heading', { name: 'Compare packages · ' + i + '/3' }).waitFor();
+          }
+          const table = page.locator('.compare table');
+          assert.equal(await table.locator('thead th').count(), 4);
+          assert.match(await table.innerText(), /USD/);
+          await page.locator('[name=q]').fill('unknown-service');
+          await page.locator('form.filters button').last().click();
+          await table.waitFor();
+          assert.equal(await table.locator('thead th').count(), 4);
+          await page.getByRole('link', { name: 'ខ្មែរ' }).click();
+          await table.waitFor();
+          await page.setViewportSize({ width: 320, height: 900 });
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          await page.locator('.compare-remove').first().click();
+          await page.getByRole('heading', { name: /2\/3/ }).waitFor();
+          await page.locator('.compare-heading a').click();
+          await page.locator('.compare table').waitFor({ state: 'detached' });
+        }
       }
     }
     await page.close();

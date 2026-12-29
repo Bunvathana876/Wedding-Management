@@ -4,17 +4,18 @@ import { translated, categoryName, locationName, caption, money } from '../../..
 import { PublicHeader } from '../../../ui/navigation';
 import { FilterDrawer, Gallery, OrderSelect } from '../../../ui/directory';
 import { BookingLink, Listing, PackageActions } from '../../../listing';
-import { ArrowUpRight, Search as SearchIcon } from 'lucide-react';
+import { GitCompareArrows, X, ArrowUpRight, Search as SearchIcon } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 type Search = Record<string, string | string[] | undefined>;
 type Results<T> = { items: T[]; total: number; page: number; size: number };
-async function read<T>(path: string): Promise<T | null> {
+async function read<T>(path: string, optional = false): Promise<T | null> {
   const res = await fetch(
     (process.env.API_INTERNAL_URL || 'http://127.0.0.1:4000') + '/api/catalog/' + path,
     { cache: 'no-store' },
   );
-  if (res.status === 404) notFound();
+  if (res.status === 404 && !optional) notFound();
+  if (res.status === 404) return null;
   if (res.status === 400) return null;
   if (!res.ok) throw new Error('Catalog unavailable');
   return res.json();
@@ -56,8 +57,20 @@ export default async function CatalogPage({
     if (typeof v === 'string' && v.trim()) filters.set(key, v.trim());
   }
   const order = typeof raw.order === 'string' && ['name', 'low', 'high'].includes(raw.order) ? raw.order : '';
-  function link(path = '', mode = view, page = filters.get('page')) {
+  const selected =
+    typeof raw.compare === 'string'
+      ? Array.from(
+          new Set(
+            raw.compare
+              .toLowerCase()
+              .split(',')
+              .filter((id) => /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)),
+          ),
+        ).slice(0, 3)
+      : [];
+  function link(path = '', mode = view, page = filters.get('page'), compare = selected) {
     const next = new URLSearchParams(filters);
+    if (compare.length) next.set('compare', compare.join(','));
     if (order) next.set('order', order);
     if (mode === 'packages') next.set('view', mode);
     if (page) next.set('page', page);
@@ -154,9 +167,12 @@ export default async function CatalogPage({
       );
     }
   } else {
-    const [result, categories] = await Promise.all([
+    const [result, categories, comparisons] = await Promise.all([
       read<Results<ShopDetail | PackageDetail>>(view + '?' + filters),
       read<Category[]>('categories'),
+      Promise.all(
+        (view === 'packages' ? selected : []).map((id) => read<PackageDetail>('packages/' + id, true)),
+      ),
     ]);
     const services = view === 'packages';
     type Entry = ShopDetail | PackageDetail;
@@ -173,7 +189,19 @@ export default async function CatalogPage({
           return Number.isFinite(right) ? 1 : Number.isFinite(left) ? -1 : 0;
         return order === 'low' ? left - right : right - left;
       });
-    const reset = base + (services ? '?view=packages' : '');
+    const reset =
+      base +
+      (services ? '?view=packages' : '') +
+      (selected.length ? (services ? '&' : '?') + 'compare=' + selected.join(',') : '');
+    const toggle = (id: string) =>
+      link(
+        '',
+        view,
+        filters.get('page'),
+        selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id],
+      ) + '#compare';
+    const compareTitle = t('Compare packages', 'ប្រៀបធៀបកញ្ចប់សេវា');
+    const remove = t('Remove', 'ដកចេញ');
     content = (
       <>
         <div className="directory-top">
@@ -187,6 +215,7 @@ export default async function CatalogPage({
           </nav>
         </div>
         <form className="filters" action={base}>
+          {!!selected.length && <input type="hidden" name="compare" value={selected.join(',')} />}
           {services && <input type="hidden" name="view" value="packages" />}
           <label>
             {t('Search', 'ស្វែងរក')}
@@ -242,6 +271,83 @@ export default async function CatalogPage({
             <SearchIcon size={18} /> {t('Search', 'ស្វែងរក')}
           </button>
         </form>
+        {services && (
+          <section id="compare" className="compare">
+            <div className="compare-heading">
+              <h2>
+                <GitCompareArrows size={20} aria-hidden /> {compareTitle} · {selected.length}/3
+              </h2>
+              {selected.length > 0 && (
+                <a href={link('', view, filters.get('page'), [])}>
+                  {t('Clear comparison', 'សម្អាតការប្រៀបធៀប')}
+                </a>
+              )}
+            </div>
+            {selected.length < 2 && (
+              <p>
+                {t(
+                  'Select up to three packages. Your choices stay here as you search.',
+                  'ជ្រើសរើសកញ្ចប់សេវារហូតដល់បី។ ជម្រើសរបស់អ្នកនៅដដែលពេលស្វែងរក។',
+                )}
+              </p>
+            )}
+            {selected.length > 0 && (
+              <div className="compare-scroll" tabIndex={0} role="region" aria-label={compareTitle}>
+                <table aria-label={compareTitle}>
+                  <thead>
+                    <tr>
+                      <th>{t('Package', 'កញ្ចប់សេវា')}</th>
+                      {comparisons.map((p, i) => (
+                        <th scope="col" key={selected[i]}>
+                          {p ? <a href={packagePath(p.id)}>{title(p)}</a> : t('Unavailable', 'មិនមានសេវា')}
+                          <a
+                            className="compare-remove"
+                            href={toggle(selected[i])}
+                            aria-label={remove + ' · ' + (p ? title(p) : i + 1)}
+                          >
+                            <X size={16} />
+                            {remove}
+                          </a>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      {
+                        label: t('Price', 'តម្លៃ'),
+                        value: (p: PackageDetail) => <strong>{money(p.advertised_usd)}</strong>,
+                      },
+                      {
+                        label: t('Shop', 'ហាង'),
+                        value: (p: PackageDetail) => (
+                          <a href={shopPath(p.shops.id)}>
+                            {translated(p.shops.shop_translations, locale)?.name}
+                          </a>
+                        ),
+                      },
+                      {
+                        label: t('Location', 'ទីតាំង'),
+                        value: (p: PackageDetail) => locationName(p.shops, locale),
+                      },
+                      {
+                        label: t('Included services', 'សេវាដែលរួមបញ្ចូល'),
+                        value: (p: PackageDetail) => translated(p.package_translations, locale)?.inclusions,
+                      },
+                    ].map(({ label, value }) => (
+                      <tr key={label}>
+                        <th scope="row">{label}</th>
+                        {comparisons.map((p, i) => (
+                          <td key={selected[i]}>{p ? value(p) || '—' : '—'}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
         <div className="summary">
           {result ? (
             <span>
@@ -260,6 +366,21 @@ export default async function CatalogPage({
                   key={item.id}
                   locale={locale}
                   item={item}
+                  compare={
+                    services &&
+                    (selected.length < 3 || selected.includes(item.id)) && (
+                      <a
+                        className="compare-choice"
+                        href={toggle(item.id)}
+                        aria-current={selected.includes(item.id) ? 'true' : undefined}
+                      >
+                        <GitCompareArrows size={17} aria-hidden />
+                        {selected.includes(item.id)
+                          ? t('Remove from comparison', 'ដកចេញពីការប្រៀបធៀប')
+                          : t('Compare', 'ប្រៀបធៀប')}
+                      </a>
+                    )
+                  }
                   href={services ? packagePath(item.id) : shopPath(item.id)}
                 />
               ))}

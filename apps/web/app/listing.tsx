@@ -40,10 +40,12 @@ export function Listing({
   item,
   locale,
   href,
+  compare,
 }: {
   item: ShopDetail | PackageDetail;
   locale: Locale;
   href: string;
+  compare?: React.ReactNode;
 }) {
   const service = 'shops' in item;
   const shop = service ? item.shops : item;
@@ -92,6 +94,7 @@ export function Listing({
           </a>
         </div>
       )}
+      {compare}
     </article>
   );
 }
