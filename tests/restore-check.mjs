@@ -18,9 +18,9 @@ const cmd = (program, args, input) =>
 const sql = (db, query) =>
   cmd('psql', ['-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-d', db], query).toString().trim();
 const migrations = readdirSync('prisma/migrations')
-  .filter((n) => /^00[1-8]_/.test(n))
+  .filter((n) => /^[0-9]{3}_/.test(n))
   .sort();
-assert.equal(migrations.length, 8);
+assert.equal(migrations.length, 11);
 const migrate = (name) => sql(source, readFileSync('prisma/migrations/' + name + '/migration.sql'));
 const tables = (db) =>
   sql(db, "SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY 1").split('\n');
@@ -68,7 +68,7 @@ try {
   const names = tables(source);
   assert.equal(names.length, 27);
   const counts = sql(source, names.map((n) => 'SELECT count(*) FROM "' + n + '";').join('\n'));
-  migrate(migrations[7]);
+  migrations.slice(7).forEach(migrate);
   assert.equal(sql(source, names.map((n) => 'SELECT count(*) FROM "' + n + '";').join('\n')), counts);
   assert.equal(
     sql(
@@ -83,10 +83,29 @@ try {
     `UPDATE users SET display_name='សុភា',preferred_locale='km';
  INSERT INTO booking_history(actor_id,booking_id,to_status) SELECT users.id,bookings.id,'CONFIRMED' FROM users CROSS JOIN bookings;`,
   );
+  assert.equal(
+    sql(
+      source,
+      'SELECT deposit, table_id IS NULL, assigned_to IS NULL FROM expenses CROSS JOIN guests CROSS JOIN tasks',
+    ),
+    'f|t|t',
+  );
+  sql(
+    source,
+    `INSERT INTO seating_tables(wedding_id,name,capacity) SELECT id,'Family',6 FROM weddings;
+ UPDATE guests SET table_id=(SELECT id FROM seating_tables);
+ UPDATE expenses SET deposit=true;
+ INSERT INTO users(email,password_hash) VALUES('partner@example.test','no-login');
+ INSERT INTO wedding_shares(wedding_id,partner_id,can_edit)
+ SELECT weddings.id,users.id,true FROM weddings CROSS JOIN users WHERE email='partner@example.test';
+ UPDATE tasks SET assigned_to='PARTNER';`,
+  );
+  const upgraded = tables(source);
+  assert.equal(upgraded.length, 29);
   const dump = cmd('pg_dump', ['-Fc', '--no-owner', '--no-privileges', '-d', source]);
   cmd('pg_restore', ['--exit-on-error', '--no-owner', '--no-privileges', '-d', restored], dump);
-  assert.deepEqual(tables(restored), names);
-  assert.equal(signature(restored, names), signature(source, names));
+  assert.deepEqual(tables(restored), upgraded);
+  assert.equal(signature(restored, upgraded), signature(source, upgraded));
   assert.equal(sql(restored, "SELECT count(*) FROM audit_logs WHERE action='booking.confirmed'"), '1');
   assert.equal(
     sql(
@@ -104,7 +123,7 @@ try {
     '1',
   );
   console.log(
-    'Passed populated 007 → 008 upgrade, custom-format backup, 27 restored table checksums, booking audit trigger and reservation exclusion.',
+    'Passed populated 007 → 011 upgrade, custom-format backup, 29 restored table checksums, booking audit trigger and reservation exclusion.',
   );
 } finally {
   for (const db of created) cmd('dropdb', [db]);
