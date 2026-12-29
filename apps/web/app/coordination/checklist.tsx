@@ -1,3 +1,5 @@
+import { Bell, Check, Plus, RefreshCw } from 'lucide-react';
+import { Notice } from '../ui/primitives';
 import { useState } from 'react';
 import { coordination } from './labels';
 import { Modal, ProjectHead, useSection, type Props, type ProjectView } from './common';
@@ -18,7 +20,7 @@ type Task = {
   remindDays: number | null;
 };
 type Event = Pick<Ceremony, 'id' | 'kind' | 'name' | 'startsAt' | 'endsAt' | 'location'>;
-type Data = ProjectView & {
+export type ChecklistData = ProjectView & {
   tasks: Task[];
   total: number;
   completed: number;
@@ -30,7 +32,7 @@ export function Checklist({ locale, id }: Props) {
   const t = coordination[locale],
     p = labels[locale];
   const [action, setAction] = useState<Action>();
-  const { row, busy, feedback, error, send, editable, notice, clear, stale } = useSection<Data>(
+  const { row, busy, feedback, error, send, editable, notice, clear, stale } = useSection<ChecklistData>(
     { locale, id },
     'checklist',
     !!action,
@@ -74,7 +76,7 @@ export function Checklist({ locale, id }: Props) {
             disabled={busy}
             onClick={() => send('/' + item.id, 'PATCH', { completed: !item.completedAt })}
           >
-            {item.completedAt ? '✓' : ''}
+            {item.completedAt && <Check size={19} />}
           </button>
         )}
         <div>
@@ -82,6 +84,16 @@ export function Checklist({ locale, id }: Props) {
           <div className="coord-actions">
             <span className={'coord-badge ' + item.priority}>{t[item.priority]}</span>
             <span className="task-status">{t[item.status]}</span>
+            {item.dueOn && item.remindDays !== null && !item.completedAt && (
+              <span className="task-reminder">
+                <Bell size={14} />{' '}
+                {item.remindDays === 0
+                  ? t.onDay
+                  : item.remindDays === 1
+                    ? t.oneDay
+                    : n(item.remindDays) + ' ' + t.before}
+              </span>
+            )}
             {item.dueOn && !timeline && <time dateTime={item.dueOn}>{dateLabel(item.dueOn, locale)}</time>}
           </div>
         </div>
@@ -116,16 +128,16 @@ export function Checklist({ locale, id }: Props) {
     <main className="planning coord">
       <ProjectHead {...{ locale, id, row }} part="checklist">
         <button className="plain" onClick={() => window.location.reload()}>
-          ↻ {t.refresh}
+          <RefreshCw size={16} /> {t.refresh}
         </button>
         {editable && (
           <button disabled={busy} onClick={() => open({ type: 'addTask' })}>
-            {t.addTask}
+            <Plus size={18} /> {t.addTask}
           </button>
         )}
       </ProjectHead>
       {!action && feedback}
-      {notice && <p role="status">{notice}</p>}
+      {notice && <Notice>{notice}</Notice>}
       {row ? (
         <>
           <section className="task-progress">

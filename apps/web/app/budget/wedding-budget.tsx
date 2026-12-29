@@ -6,13 +6,50 @@ import { budgetLabels } from './labels';
 import { bookingName, currency, failure, type Budget, type Action } from './model';
 import { BudgetEditor } from './editor';
 
-function Meter({ spent, limit }: { spent: string; limit: string }) {
-  const percent =
-    Number(limit) > 0 ? Math.min(100, (Number(spent) * 100) / Number(limit)) : Number(spent) > 0 ? 100 : 0;
+import { BackLink, Meter, Notice } from '../ui/primitives';
+import { ChartPie, Wallet } from 'lucide-react';
+
+function Spending({ budget, locale }: { budget: Budget; locale: Locale }) {
+  const spent = Number(budget.spentUsd);
+  if (!spent) return null;
+  const rows = budget.allocations.filter((a) => Number(a.spentUsd) > 0);
+  const colors = ['#164e3b', '#c6a76b', '#7e9c90', '#a65639', '#465f78'];
+  const label = locale === 'en' ? 'Spending by category' : 'ចំណាយតាមប្រភេទ';
+  let offset = 0;
+  const slices = rows.map((row, i) => {
+    const start = offset;
+    offset += (Number(row.spentUsd) * 100) / spent;
+    return colors[i % colors.length] + ' ' + start + '% ' + offset + '%';
+  });
   return (
-    <div aria-hidden className="budget-meter">
-      <span style={{ width: percent + '%' }} />
-    </div>
+    <section className="spending">
+      <h3>
+        <ChartPie size={18} /> {label}
+      </h3>
+      <div>
+        <span
+          className="donut"
+          aria-hidden
+          style={{ background: 'conic-gradient(' + slices.join(',') + ')' }}
+        />
+        <ul>
+          {rows.map((row, i) => (
+            <li key={row.id}>
+              <span>
+                <i style={{ background: colors[i % colors.length] }} />
+                {row.category}
+              </span>
+              <strong>
+                {((Number(row.spentUsd) * 100) / spent).toLocaleString(locale === 'km' ? 'km-KH' : 'en-US', {
+                  maximumFractionDigits: 1,
+                })}
+                %
+              </strong>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 export function WeddingBudget({ id, locale }: { id: string; locale: Locale }) {
@@ -37,11 +74,7 @@ export function WeddingBudget({ id, locale }: { id: string; locale: Locale }) {
       current = false;
     };
   }, [path, locale]);
-  const back = (
-    <a className="plan-back" href={'/' + locale + '/weddings/' + encodeURIComponent(id)}>
-      ← {t.back}
-    </a>
-  );
+  const back = <BackLink href={'/' + locale + '/weddings/' + encodeURIComponent(id)}>{t.back}</BackLink>;
   if (!budget)
     return (
       <main className="planning">
@@ -89,14 +122,10 @@ export function WeddingBudget({ id, locale }: { id: string; locale: Locale }) {
         )}
       </div>
       {!editable && <p>{budget.status === 'ARCHIVED' ? p.archived : p.readOnly}</p>}
-      {notice && (
-        <p role="status" className="budget-saved">
-          {notice}
-        </p>
-      )}
+      {notice && <Notice className="budget-saved">{notice}</Notice>}
       {!hasTotal ? (
         <section className="budget-summary start-budget">
-          <span className="rings" aria-hidden />
+          <Wallet size={36} aria-hidden />
           <h2>{editable ? t.set : t.unset}</h2>
           {editable && <p>{t.intro}</p>}
           {editable && <button onClick={() => open({ type: 'total' })}>{t.set}</button>}
@@ -107,7 +136,7 @@ export function WeddingBudget({ id, locale }: { id: string; locale: Locale }) {
             <div className="budget-balance">
               <span>{budget.overSpent ? t.over : t.remaining}</span>
               <strong>{currency(budget.remainingUsd.replace(/^-/, ''))}</strong>
-              <Meter spent={budget.spentUsd} limit={budget.totalUsd!} />
+              <Meter value={Number(budget.spentUsd)} total={Number(budget.totalUsd)} />
               <div className="budget-line">
                 <span>
                   {t.spent} · {currency(budget.spentUsd)}
@@ -153,7 +182,7 @@ export function WeddingBudget({ id, locale }: { id: string; locale: Locale }) {
                       {t.planned} · {currency(row.amountUsd)}
                     </span>
                   </div>
-                  <Meter spent={row.spentUsd} limit={row.amountUsd} />
+                  <Meter value={Number(row.spentUsd)} total={Number(row.amountUsd)} />
                   <div className="budget-line meta">
                     <span>
                       {t.spent} · {currency(row.spentUsd)}
@@ -202,6 +231,7 @@ export function WeddingBudget({ id, locale }: { id: string; locale: Locale }) {
                 <button onClick={() => open({ type: 'expense' })}>{t.addExpense}</button>
               )}
             </div>
+            <Spending budget={budget} locale={locale} />
             {budget.allocations.length > 0 && (
               <select aria-label={t.all} value={filter} onChange={(e) => setFilter(e.target.value)}>
                 <option value="">{t.all}</option>

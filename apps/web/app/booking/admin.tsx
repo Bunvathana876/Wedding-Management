@@ -1,3 +1,4 @@
+import { SearchCheck, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { api, type Locale } from '../planning/model';
 import { labels } from '../planning/labels';
@@ -43,12 +44,12 @@ export function Review({ row, locale, busy, submit }: { row: Booking } & Props) 
     <div className="review-panel">
       {row.status === 'REQUESTED' ? (
         <button disabled={busy} onClick={() => submit(path + 'verify', {}, t.checking)}>
-          {t.verify}
+          <ShieldCheck size={17} /> {t.verify}
         </button>
       ) : (
         <>
           <button disabled={busy || checking} onClick={check}>
-            {choices ? t.recheck : t.check}
+            <SearchCheck size={17} /> {choices ? t.recheck : t.check}
           </button>
           {error && <p role="alert">{error}</p>}
           {choices && (

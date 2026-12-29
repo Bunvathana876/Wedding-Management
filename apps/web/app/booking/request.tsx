@@ -1,3 +1,4 @@
+import { CatalogPhoto } from '../catalog-photo';
 import { useEffect, useState } from 'react';
 import { type PackageDetail, money } from '../catalog-types';
 import { copy } from '../copy';
@@ -80,6 +81,7 @@ export function RequestForm({ locale, packageId }: { locale: Locale; packageId: 
   return (
     <div className="request-layout">
       <section className="service-summary">
+        {pkg.shops.shop_media[0] && <CatalogPhoto locale={locale} item={pkg.shops.shop_media[0]} />}
         <span className="small-label">{nameOf(pkg.shops.shop_translations, locale)}</span>
         <h2>{nameOf(pkg.package_translations, locale)}</h2>
         <p>
@@ -106,7 +108,7 @@ export function RequestForm({ locale, packageId }: { locale: Locale; packageId: 
               setError('');
               try {
                 await api('bookings', 'POST', { eventId, packageId, ...times(data) });
-                window.location.replace('/' + locale + '/bookings');
+                window.location.replace('/' + locale + '/bookings?view=pending');
               } catch (e) {
                 setBusy(false);
                 setError(message(e, locale));

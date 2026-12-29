@@ -1,0 +1,868 @@
+/* All private screens share the same page and panel hierarchy. */
+.workspace {
+  font-size: 0.96rem;
+}
+.work-area :is(.planning, .catalog) {
+  padding: clamp(1.5rem, 3vw, 3rem) clamp(1.25rem, 3.5vw, 3rem) 5rem;
+  max-width: 82rem;
+}
+.work-area .planning h1 {
+  font: 600 clamp(2.15rem, 3.4vw, 3.5rem)/1.24 var(--display);
+  letter-spacing: -0.025em;
+}
+.work-area .planning h2,
+.planner-dialog h2 {
+  font: 600 clamp(1.5rem, 2.1vw, 2.15rem)/1.32 var(--display);
+  letter-spacing: -0.02em;
+}
+.work-area .planning h4 {
+  font: 600 1.32rem/1.4 var(--display);
+}
+html[lang='km'] :is(.work-area, .planner-dialog) :is(h1, h2, h4),
+html[lang='km'] .planner-dialog h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.7;
+  letter-spacing: normal;
+}
+html[lang='km'] .work-area .planning h1 {
+  font-size: clamp(1.65rem, 3vw, 2.65rem);
+}
+html[lang='km'] .work-area .planning h2 {
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+}
+.planning .meta,
+.plan-form .hint,
+.planning .account {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.sheet,
+.editor,
+.planner-dialog,
+.projects-list a,
+.event-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.planner-dialog {
+  box-shadow: 0 18px 64px #07281d30;
+  overscroll-behavior: contain;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.planning :is(.plan-back, .budget-link),
+.coord-line > a,
+.gov > a:first-child,
+.back,
+.pagination a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.91rem;
+  min-height: 44px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.planning button,
+.planner-dialog button,
+.booking-button {
+  min-height: 2.75rem;
+}
+.planning .plain svg,
+.sheet h2 svg,
+.booking-time svg,
+.coord-title button svg {
+  margin-right: 0.25rem;
+}
+.plan-form :is(input, textarea, select),
+.gov-filter :is(input, select),
+.catalog :is(input:not([type='checkbox']), textarea, select) {
+  font-family: var(--body);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+  background: white;
+  border-color: #7f9389;
+}
+.planning select,
+.catalog select {
+  max-width: 100%;
+  min-width: 0;
+  border-color: #7f9389;
+}
+.gov-filter :is(input, select),
+.filters :is(input, select) {
+  height: auto;
+  min-height: 3rem;
+}
+:is(.planning, .catalog, .planner-dialog) :focus-visible {
+  outline: 3px solid #936328;
+  outline-offset: 3px;
+}
+:is(.plan-banner, .task-progress, .service-summary, .budget-summary) :focus-visible {
+  outline-color: #ffe2ac;
+}
+.planning .project-filters button {
+  border-radius: 0.6rem;
+  min-height: 44px;
+}
+.planning .project-filters button:hover:not([aria-pressed='true']) {
+  background: var(--sage);
+  color: var(--deep);
+}
+.planning .small-label,
+.category-line {
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--brass);
+}
+:is(.plan-banner, .service-summary, .task-progress, .budget-summary)
+  :is(h1, h2, .small-label, strong, a, .meta) {
+  color: inherit;
+}
+:is(.plan-banner, .service-summary) .small-label {
+  color: #ffe2a8;
+}
+.service-summary .meta {
+  color: #ebf3ed;
+}
+.planning .notice {
+  max-width: none;
+}
+.planning .empty-plan,
+.booking-empty,
+.empty {
+  background: #ffffffa8;
+  border-color: #b0c6ba;
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+.planning .sheet > h2 {
+  margin-bottom: 0.625rem;
+}
+.planning .sheet progress {
+  accent-color: var(--pine);
+}
+/* Customer overview */
+.work-area .planning.projects {
+  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1.4fr) minmax(20rem, 1fr);
+}
+.overview {
+  grid-column: 1/-1;
+}
+.welcome,
+.shortcuts,
+.countdown,
+.countdown span,
+.countdown a,
+.overview-metrics a > span:first-child,
+.shortcuts a,
+.overview-next h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.welcome,
+.shortcuts,
+.countdown {
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.welcome {
+  margin-bottom: 1.5rem;
+}
+.welcome select {
+  width: auto;
+  margin: 0;
+  max-width: min(20rem, 100%);
+}
+.pending-bookings {
+  margin-bottom: 1.5rem;
+  padding: 1rem clamp(1rem, 2vw, 1.5rem) 0;
+  background: white;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.pending-header,
+.pending-header h2,
+.pending-header a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pending-header {
+  padding-bottom: 0.75rem;
+}
+.pending-header h2 span {
+  background: #f9ebcf;
+  color: #794914;
+  border-radius: 2rem;
+  padding: 0.125rem 0.625rem;
+  font: 650 0.95rem/1.65 var(--body);
+}
+.pending-header a {
+  margin-left: auto;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.pending-bookings ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pending-service {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+.pending-service .meta {
+  display: block;
+}
+.pending-header a:hover,
+.pending-service:hover strong {
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .pending-service {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+  .pending-service > span {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .pending-service > svg {
+    grid-column: 2;
+    grid-row: 1 / 4;
+  }
+}
+.countdown {
+  background:
+    linear-gradient(90deg, #10382bf5 12%, #10382baa 74%, #10382b66),
+    url(/wedding/venue.webp) center 51% / cover;
+  color: white;
+  border-radius: 1.25rem;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+  min-height: 12rem;
+}
+.countdown h2,
+.countdown a {
+  color: white;
+}
+.countdown span {
+  font-weight: 550;
+}
+.planning .countdown h2 {
+  font-size: clamp(1.8rem, 3.4vw, 3rem);
+  margin: 0.4rem 0;
+}
+.countdown a {
+  width: fit-content;
+  font-size: 0.94rem;
+  text-decoration: none;
+  min-height: 44px;
+  font-weight: 600;
+}
+.countdown strong {
+  font: 600 clamp(1.5rem, 2.8vw, 2.65rem)/1.55 var(--display);
+  color: #ffdf9e;
+  text-shadow: 0 1px 5px #0a281f;
+}
+.date-actions,
+.save-date {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+.date-actions {
+  margin-top: 0.75rem;
+}
+.save-date {
+  gap: 0.5rem;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid currentColor;
+  color: var(--pine);
+}
+.countdown .save-date {
+  color: #fff;
+  border-color: #ffffffa3;
+  background: #10382b80;
+}
+.countdown .save-date:hover {
+  background: var(--surface);
+  color: var(--deep);
+}
+.countdown :focus-visible {
+  outline-color: white;
+}
+.overview-metrics,
+.overview-next {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+}
+.overview-metrics a {
+  display: block;
+  background: white;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-decoration: none;
+}
+.overview-metrics a:hover,
+.projects-list a:hover {
+  border-color: #7a9c8e;
+  transform: translateY(-2px);
+}
+.overview-metrics a > span:first-child {
+  font-weight: 600;
+}
+.overview-metrics a > span:last-child {
+  font-size: 0.87rem;
+  color: var(--muted);
+}
+.overview-metrics strong {
+  display: block;
+  font-size: clamp(1.32rem, 2vw, 1.9rem);
+  margin: 0.65rem 0;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.overview-metrics svg {
+  width: 21px;
+}
+.overview-metrics a:nth-child(2) .budget-meter span {
+  background: #b78b49;
+}
+.overview-next {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: white;
+}
+.overview-next section {
+  overflow-wrap: anywhere;
+}
+.overview-next h3 svg {
+  color: var(--brass);
+}
+.next-item + .next-item {
+  border-top: 1px solid var(--line);
+}
+.next-item span.warning {
+  color: var(--danger);
+  font-weight: 600;
+}
+.overview-next p,
+.next-item span {
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.overview-next h3 {
+  margin-bottom: 0.6rem;
+}
+.next-item {
+  text-decoration: none;
+  padding: 0.5rem 0;
+  display: grid;
+  font-size: 0.94rem;
+}
+.next-item:hover strong,
+.countdown a:hover {
+  text-decoration: underline;
+}
+.shortcuts {
+  justify-content: start;
+  gap: 0.5rem 1.75rem;
+}
+.shortcuts a {
+  font-weight: 600;
+  min-height: 44px;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.shortcuts a:hover {
+  text-decoration: underline;
+}
+.all-projects > h2 {
+  margin-bottom: 1.25rem;
+}
+.planning .projects-list h3 {
+  font: 600 1.55rem/1.6 var(--display);
+  margin-top: 0.45rem;
+}
+.projects-list a > div {
+  flex: 1;
+  min-width: 0;
+}
+.projects-list .small-label,
+.admin-row > span {
+  display: inline-block;
+  background: #e6f1e9;
+  color: var(--pine);
+  border-radius: 2rem;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.8rem;
+}
+/* Schedule, invitations and coordination */
+.planning .plan-banner {
+  background:
+    linear-gradient(100deg, #10382bf5, #10382bd9 50%, #10382baf),
+    url(/wedding/flowers.webp) center 55% / cover;
+}
+.plan-banner .big-date strong {
+  font-family: var(--display);
+  line-height: 1.65;
+}
+.plan-top .plan-actions {
+  gap: 1rem;
+}
+.plan-top .budget-link {
+  background: transparent;
+  color: var(--pine);
+  padding: 0;
+}
+.plan-top .budget-link:hover {
+  text-decoration: underline;
+}
+.plan-top .plan-actions .plain {
+  border: 1px solid var(--line);
+  background: white;
+}
+.plan-top .plan-actions .plain:hover {
+  background: var(--sage);
+}
+.planning .agenda-day h3 {
+  margin-bottom: 1rem;
+  color: var(--muted);
+}
+.event-card {
+  border-left: 4px solid var(--gold);
+  padding: 1.25rem;
+}
+.event-card:has(.warning) {
+  border-left-color: #ac5a35;
+}
+.event-card .time {
+  color: var(--pine);
+}
+.month-row .plain {
+  padding: 0.4rem;
+}
+.month-grid button {
+  border-radius: 50%;
+  min-height: 2.45rem;
+}
+.calendar {
+  box-shadow: var(--shadow);
+}
+.guest-search {
+  position: relative;
+  max-width: 26rem;
+}
+.guest-search svg {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  color: var(--pine);
+}
+.guest-list .guest-search input[type='search'] {
+  background: white;
+  padding-left: 2.8rem;
+  border-color: #85968e;
+}
+.guest-counts button {
+  box-shadow: var(--shadow);
+}
+.guest-counts strong,
+.task-progress strong {
+  font-family: var(--body);
+  font-weight: 600;
+  line-height: 1.6;
+}
+.guest-row,
+.task-row {
+  align-items: center;
+}
+.guest-row h3::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--gold);
+  border-radius: 50%;
+  margin-right: 0.6rem;
+}
+.task-reminder {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.time-day {
+  position: relative;
+  margin-left: 0.5rem;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--sage);
+}
+.time-day:before {
+  content: '';
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--pine);
+  position: absolute;
+  top: 0.4rem;
+  left: -0.46rem;
+}
+.coord .task-row .task-check {
+  width: 2rem;
+  height: 2rem;
+}
+.inbox-item.unread {
+  background: #eef6ef;
+  border-left: 4px solid var(--pine);
+}
+.rsvp-page {
+  align-items: center;
+  background:
+    linear-gradient(#07271db5, #07271dc9),
+    url(/wedding/venue.webp) center/cover;
+}
+.rsvp-paper {
+  background: var(--paper);
+  padding-top: 0;
+  box-shadow: 0 20px 72px #041e1b60;
+  overflow: hidden;
+  border-radius: 1rem;
+  outline-offset: -0.7rem;
+}
+.rsvp-paper:before {
+  display: block;
+  content: '';
+  height: clamp(8rem, 17vw, 13rem);
+  margin-inline: -3rem;
+  background: url(/wedding/flowers.webp) center 40% / cover;
+}
+.rsvp-paper .switch-language {
+  color: var(--deep);
+  background: white;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.rsvp-mark {
+  margin: 1.65rem 0 0.5rem;
+}
+.rsvp-paper h2 {
+  font-weight: 600;
+  line-height: 1.65;
+}
+.rsvp-paper .small-label {
+  color: var(--brass);
+}
+.rsvp-paper .save-date {
+  margin: 1rem auto;
+}
+.rsvp-paper .rsvp-reply {
+  background: #e5efe8;
+  color: var(--deep);
+  border-radius: var(--unit);
+  padding: 0.7rem;
+}
+/* Decisions and costs */
+.booking-card {
+  border-top: 3px solid var(--sage);
+}
+.booking-card[data-state='OFFERED'] {
+  border-top-color: var(--gold);
+}
+.booking-card[data-state='CONFIRMED'] {
+  border-top-color: var(--pine);
+}
+.booking-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.booking-status.CANCELLED,
+.booking-status.REJECTED,
+.booking-status.EXPIRED {
+  background: #fae7df;
+  color: #8a391e;
+}
+.bookings .booking-price {
+  padding: 1.5rem;
+  border-radius: 0.9rem;
+  background: #f3f7f4;
+  border: none;
+}
+.booking-price strong,
+.budget-balance > strong {
+  font: 600 1.75rem/1.55 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.budget-balance > strong {
+  font-size: clamp(1.75rem, 3.25vw, 3.25rem);
+}
+.offer-note,
+.cancel-review {
+  background: #fff4db;
+  color: #694912;
+  padding: 0.9rem;
+  border-radius: 0.75rem;
+}
+.booking-history ol {
+  list-style: none;
+  margin-left: 0.45rem;
+  border-left: 2px solid var(--sage);
+}
+.booking-history li {
+  position: relative;
+  margin-bottom: 0.6rem;
+}
+.booking-history li:before {
+  position: absolute;
+  content: '';
+  left: -1.58rem;
+  top: 0.48rem;
+  background: var(--pine);
+  border-radius: 50%;
+  width: 0.65rem;
+  height: 0.65rem;
+}
+.service-summary .cover {
+  margin-bottom: 1.25rem;
+  aspect-ratio: 1.9;
+}
+.spending {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+}
+.spending > div {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.spending ul {
+  padding: 0;
+  margin: 0;
+  flex: 1 1 11rem;
+  list-style: none;
+}
+.spending li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.91rem;
+  padding: 0.25rem 0;
+}
+.spending i {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  margin-right: 0.5rem;
+}
+.donut {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+}
+.donut::before {
+  content: '';
+  background: white;
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+}
+.budget-row.over .budget-meter span,
+.overview-metrics a:has(.warning) .budget-meter span {
+  background: #9f4120;
+}
+@media (max-width: 960px) {
+  .work-area .planning.projects {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .overview-metrics a {
+    padding: 1rem;
+  }
+  .overview-next,
+  .overview-metrics {
+    gap: 0.75rem;
+  }
+  .countdown strong {
+    font-size: 1.4rem;
+  }
+}
+@media (max-width: 760px) {
+  .overview-next,
+  .overview-metrics {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 1rem 0;
+  }
+  .overview-next section + section {
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+  }
+  .overview-metrics a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.3rem;
+    align-items: center;
+  }
+  .overview-metrics strong {
+    font-size: 1rem;
+    margin: 0;
+    max-width: 9rem;
+    text-align: right;
+  }
+  .overview-metrics .budget-meter,
+  .overview-metrics a > span:last-child {
+    grid-column: 1/-1;
+  }
+  .overview-metrics .budget-meter {
+    margin: 0.4rem 0;
+  }
+  .planning .plan-top .plan-actions {
+    gap: 0.4rem 0.8rem;
+  }
+  .plan-top .plan-actions a {
+    min-height: 40px;
+  }
+  .countdown {
+    gap: 0.25rem;
+  }
+  .shortcuts {
+    gap: 0 1rem;
+  }
+  .bookings .booking-price,
+  .work-area .sheet,
+  .event-card,
+  .projects-list a,
+  .planner-dialog {
+    padding: 1.1rem;
+  }
+  .booking-price .paired {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .booking-price .shop-check {
+    display: flex;
+  }
+  .work-area .planning {
+    padding-inline: 4vw;
+  }
+  .guest-row {
+    align-items: start;
+  }
+  .calendar .month-row {
+    gap: 0.25rem;
+  }
+  .month-row button.plain {
+    padding: 0.4rem;
+  }
+  .planning .guest-row button {
+    min-height: 44px;
+  }
+  .rsvp-paper h1 {
+    font-size: 2rem;
+  }
+}
+
+.overview-metrics strong small {
+  display: inline;
+  font-size: 0.88rem;
+  font-weight: 550;
+}
+.overview-metrics .budget-unset {
+  display: block;
+  margin-top: 0.75rem;
+  text-decoration: underline;
+}
+.all-projects .empty-plan {
+  padding: 0;
+  overflow: hidden;
+}
+.all-projects .empty-plan img {
+  display: block;
+  width: 100%;
+  height: clamp(9rem, 18vw, 15rem);
+  object-fit: cover;
+}
+.all-projects .empty-plan p {
+  margin: 1.25rem auto;
+  padding-inline: 1rem;
+}
+.planning .booking-tools select {
+  min-height: 44px;
+}
+.planning .booking-line select,
+.coord-tabs select {
+  background: white;
+}
+.booking-tools .booking-line {
+  flex: 0 1 auto;
+}
+.planning .guest-search input {
+  font-size: 1rem;
+}
+.directory-header .utilities .inbox-link {
+  font-size: 0.9rem;
+}
+.app-bar .utilities .inbox-link span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.6rem;
+  padding: 0.1rem 0.45rem;
+}
+.access .tabs button {
+  scroll-margin-block: 35vh;
+}
+@media (max-width: 600px) {
+  .app-bar .utilities .inbox-link {
+    font-size: 0;
+  }
+  .planning .booking-tools .booking-line {
+    width: 100%;
+  }
+  .planning .booking-tools .booking-line select {
+    flex: 1;
+    min-width: 8rem;
+  }
+  .overview-metrics strong small {
+    display: block;
+    margin: 0;
+  }
+  .work-area .sheet.calendar {
+    padding: 0.85rem;
+  }
+  .plan-top .plan-actions {
+    justify-content: start;
+  }
+}

@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { labels } from './labels';
 import { dateLabel, localDay, shortDays, numberLabel, type Locale, type Plan, type Ceremony } from './model';
@@ -35,11 +36,11 @@ export function Calendar({ project, locale, today, selected, choose }: CalendarP
           aria-label={t.previous}
           onClick={() => shift(-1)}
         >
-          ‹
+          <ChevronLeft size={20} />
         </button>
         <h3 aria-live="polite">{dateLabel(month + '-01', locale, 'month')}</h3>
         <button className="plain" disabled={month === '9999-12'} aria-label={t.next} onClick={() => shift(1)}>
-          ›
+          <ChevronRight size={20} />
         </button>
       </div>
       <div className="month-grid">

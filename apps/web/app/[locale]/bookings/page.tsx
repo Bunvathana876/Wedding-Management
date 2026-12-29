@@ -4,14 +4,18 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ package?: string }>;
+  searchParams: Promise<{ package?: string; view?: string }>;
 }) {
   const { locale } = await params;
-  const selected = (await searchParams).package;
+  const { package: selected, view } = await searchParams;
   return (
     <Workspace
       locale={locale === 'en' ? 'en' : 'km'}
-      booking={{ admin: false, packageId: typeof selected === 'string' ? selected : undefined }}
+      booking={{
+        admin: false,
+        packageId: typeof selected === 'string' ? selected : undefined,
+        view: view === 'pending' || view === 'history' ? view : 'active',
+      }}
     />
   );
 }

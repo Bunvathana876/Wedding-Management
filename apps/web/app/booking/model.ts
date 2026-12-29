@@ -1,7 +1,8 @@
 import { ApiError, dateLabel, errorText, localTime, type Locale } from '../planning/model';
 import { bookingLabels } from './labels';
 
-export const live = ['REQUESTED', 'VERIFYING', 'OFFERED', 'CONFIRMED'] as const;
+export const pendingStatuses = ['REQUESTED', 'VERIFYING', 'OFFERED'] as const;
+export const live = [...pendingStatuses, 'CONFIRMED'] as const;
 export const closed = ['COMPLETED', 'EXPIRED', 'CANCELLED', 'REJECTED'] as const;
 export type Status = (typeof live)[number] | (typeof closed)[number];
 type Names = { locale: string; name: string }[];
@@ -39,6 +40,12 @@ export type Blocks = {
   blocks: { id: string; resources: Resource; starts_at: string; ends_at: string; block_reason: string }[];
 };
 export type Submit = (path: string, data: object, message: string, method?: 'DELETE') => Promise<boolean>;
+export function isPending(row: Booking) {
+  return pendingStatuses.some((status) => status === row.status);
+}
+export function hasCancellation(row: Booking) {
+  return row.cancellations.some((c) => c.decision === null);
+}
 export function nameOf(rows: Names, locale: Locale) {
   return rows.find((r) => r.locale === locale)?.name ?? rows[0]?.name;
 }

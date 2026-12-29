@@ -1,4 +1,6 @@
+import { BackLink } from '../ui/primitives';
 import { useEffect, useState } from 'react';
+import { Plus, Users, Wallet, ListChecks, MapPin, Pencil } from 'lucide-react';
 import { coordination } from '../coordination/labels';
 import { copy } from '../copy';
 import { labels } from './labels';
@@ -78,11 +80,7 @@ export function WeddingPlan({ id, locale }: { id: string; locale: Locale }) {
       document.getElementById('agenda-title')?.focus();
     }
   }
-  const back = (
-    <a className="plan-back" href={'/' + locale}>
-      ← {t.back}
-    </a>
-  );
+  const back = <BackLink href={'/' + locale}>{t.back}</BackLink>;
   if (error)
     return (
       <main className="planning">
@@ -112,13 +110,13 @@ export function WeddingPlan({ id, locale }: { id: string; locale: Locale }) {
         {back}
         <div className="plan-actions">
           <a className="plan-back" href={'/' + locale + '/weddings/' + id + '/guests'}>
-            {coordination[locale].guests} →
+            <Users size={17} /> {coordination[locale].guests}
           </a>
           <a className="plan-back" href={'/' + locale + '/weddings/' + id + '/checklist'}>
-            {coordination[locale].checklist} →
+            <ListChecks size={17} /> {coordination[locale].checklist}
           </a>
           <a className="budget-link" href={'/' + locale + '/weddings/' + id + '/budget'}>
-            {locale === 'en' ? 'Budget & expenses' : 'ថវិកា និងចំណាយ'} →
+            <Wallet size={17} /> {locale === 'en' ? 'Budget & expenses' : 'ថវិកា និងចំណាយ'}
           </a>
           {editable && (
             <button className="plain" onClick={() => setAction({ type: 'complete' })}>
@@ -142,10 +140,14 @@ export function WeddingPlan({ id, locale }: { id: string; locale: Locale }) {
           <div className="small-label">{t[project.status]}</div>
           <h1>{project.name}</h1>
           {couple(project) && <p className="couple">{couple(project)}</p>}
-          {project.location && <p>{project.location}</p>}
+          {project.location && (
+            <p>
+              <MapPin size={17} /> {project.location}
+            </p>
+          )}
           {editable && (
             <button className="light-button" onClick={() => setAction({ type: 'project' })}>
-              {t.editProject}
+              <Pencil size={16} /> {t.editProject}
             </button>
           )}
         </div>
@@ -175,7 +177,11 @@ export function WeddingPlan({ id, locale }: { id: string; locale: Locale }) {
               </h2>
               <span className="meta">{t.timeZone}</span>
             </div>
-            {editable && <button onClick={() => setAction({ type: 'event' })}>＋ {t.add}</button>}
+            {editable && (
+              <button onClick={() => setAction({ type: 'event' })}>
+                <Plus size={18} /> {t.add}
+              </button>
+            )}
           </div>
           {selected && (
             <div className="day-filter">

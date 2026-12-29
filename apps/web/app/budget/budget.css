@@ -1,6 +1,6 @@
 .budget-link {
   display: inline-block;
-  background: #254c37;
+  background: var(--pine);
   color: #fff;
   padding: 0.65rem 1.15rem;
   border-radius: 0.55rem;
@@ -9,7 +9,7 @@
   font-weight: 650;
 }
 .budget-link:hover {
-  background: #163629;
+  background: var(--deep);
 }
 .budget-page {
   font-variant-numeric: tabular-nums;
@@ -31,8 +31,8 @@
   margin-top: 0.25rem;
 }
 .budget-summary {
-  background: #204532;
-  color: #fffefa;
+  background: var(--pine);
+  color: var(--surface);
   border-radius: 1.05rem;
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr);
@@ -49,13 +49,11 @@
   margin: 0 0 0.8rem 0.2rem;
 }
 .budget-summary.start-budget button {
-  color: #254c37;
-  background: #fffefa;
+  color: var(--pine);
+  background: var(--surface);
 }
 .budget-balance > strong {
-  font:
-    normal clamp(2.3rem, 4.2vw, 3.6rem) / 1.2 Georgia,
-    serif;
+  font: normal clamp(2.3rem, 4.2vw, 3.6rem) / 1.2 var(--display);
   display: block;
   margin: 0.4rem 0 1rem;
 }

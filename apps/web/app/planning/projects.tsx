@@ -1,3 +1,5 @@
+import { Overview } from './overview';
+import { ArrowUpRight, CalendarPlus } from 'lucide-react';
 import { office } from '../governance/labels';
 import { useState, type FormEvent } from 'react';
 import { copy } from '../copy';
@@ -63,7 +65,7 @@ export function projectFields(form: HTMLFormElement) {
   return { ...data, weddingDate: data.weddingDate || null };
 }
 
-export function Projects({ locale, initial, email }: { locale: Locale; initial: Summary[]; email: string }) {
+export function Projects({ locale, initial, name }: { locale: Locale; initial: Summary[]; name: string }) {
   const [items, setItems] = useState(initial);
   const [status, setStatus] = useState<'all' | Project['status']>('all');
   const [saving, setSaving] = useState(false);
@@ -90,9 +92,9 @@ export function Projects({ locale, initial, email }: { locale: Locale; initial: 
   }
   return (
     <main className="planning projects">
-      <section>
-        <h1>{c.weddings}</h1>
-        <p className="account">{email}</p>
+      <Overview locale={locale} items={items} name={name} />
+      <section className="all-projects">
+        <h2>{c.weddings}</h2>
         {items.length > 0 && (
           <nav aria-label={t.filters} className="project-filters">
             {(['all', 'PLANNING', 'COMPLETED', 'ARCHIVED'] as const).map((key) => (
@@ -108,7 +110,7 @@ export function Projects({ locale, initial, email }: { locale: Locale; initial: 
               <a href={'/' + locale + '/weddings/' + item.id}>
                 <div>
                   <span className="small-label">{t[item.status]}</span>
-                  <h2>{item.name}</h2>
+                  <h3>{item.name}</h3>
                   {couple(item) && <p>{couple(item)}</p>}
                   <div className="meta">
                     {item.weddingDate ? dateLabel(item.weddingDate, locale) : t.undated} ·{' '}
@@ -135,16 +137,23 @@ export function Projects({ locale, initial, email }: { locale: Locale; initial: 
                   )}
                 </div>
                 <span className="open-arrow" aria-hidden>
-                  →
+                  <ArrowUpRight />
                 </span>
               </a>
             </li>
           ))}
         </ul>
-        {!shown.length && <p className="empty-plan">{items.length ? t.none : c.empty}</p>}
+        {!shown.length && (
+          <div className="empty-plan">
+            {!items.length && <img alt="" src="/wedding/rings.webp" />}
+            <p>{items.length ? t.none : c.empty}</p>
+          </div>
+        )}
       </section>
-      <form className="plan-form sheet create-project" onSubmit={create}>
-        <h2>{t.newWedding}</h2>
+      <form id="new-wedding" className="plan-form sheet create-project" onSubmit={create}>
+        <h2>
+          <CalendarPlus size={24} /> {t.newWedding}
+        </h2>
         <ProjectFields locale={locale} />
         <button disabled={saving}>{c.create}</button>
         {error && <p role="alert">{error}</p>}

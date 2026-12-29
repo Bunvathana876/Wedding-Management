@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { CalendarClock, RefreshCw, Search } from 'lucide-react';
+import { BackLink, Notice } from '../ui/primitives';
 import { money, type Locale } from '../catalog-types';
 import { copy } from '../copy';
 import { labels } from '../planning/labels';
@@ -6,10 +9,13 @@ import { api, ApiError, numberLabel } from '../planning/model';
 import { bookingLabels } from './labels';
 import {
   closed,
+  hasCancellation,
   interval,
+  isPending,
   live,
   message,
   nameOf,
+  pendingStatuses,
   stamp,
   type Blocks,
   type Booking,
@@ -18,11 +24,13 @@ import {
 import { Cancellations } from './cancellations';
 import { RequestForm } from './request';
 import { BlockEditor, Review } from './admin';
+import { BookingStatus, useCustomerBookingUpdates } from './status';
 
-export type BookingPage = { admin: boolean; packageId?: string };
-type Tab = 'active' | 'history' | 'blocks' | 'cancellations';
-const hasCancellation = (row: Booking) => row.cancellations.some((c) => c.decision === null);
+type CustomerTab = 'active' | 'pending' | 'history';
+export type BookingPage = { admin: boolean; packageId?: string; view?: CustomerTab };
+type Tab = CustomerTab | 'blocks' | 'cancellations';
 function matchesTab(row: Booking, tab: Tab) {
+  if (tab === 'pending') return isPending(row);
   if (tab === 'cancellations') return hasCancellation(row);
   return (tab === 'active' ? live : closed).some((s) => s === row.status);
 }
@@ -46,16 +54,16 @@ function BookingCard({
   const confirmed = row.status === 'CONFIRMED' || row.status === 'COMPLETED';
   const path = 'bookings/' + row.id + '/';
   return (
-    <article className="sheet booking-card">
+    <article id={'booking-' + row.id} tabIndex={-1} className="sheet booking-card" data-state={row.status}>
       <section>
         <div className="booking-line">
           <span className="small-label">{nameOf(row.shop, locale)}</span>
-          <span className={'booking-status ' + row.status}>
-            {row.slotOccupied ? t.occupied : t[row.status]}
-          </span>
+          <BookingStatus row={row} locale={locale} />
         </div>
         <h2>{nameOf(row.service, locale)}</h2>
-        <p className="booking-time">{interval(row.startsAt, row.endsAt, locale)}</p>
+        <p className="booking-time">
+          <CalendarClock size={18} /> {interval(row.startsAt, row.endsAt, locale)}
+        </p>
         <p>
           {row.event}
           {row.location && ' · ' + row.location}
@@ -108,11 +116,11 @@ function BookingCard({
           !hasCancellation(row) && <Review {...{ row, locale, busy, submit }} />
         ) : (
           <>
-            {pending && <p className="meta">{t.waiting}</p>}
+            {pending && <p className="meta">{row.status === 'REQUESTED' ? t.awaitingAdmin : t.waiting}</p>}
             {offered && row.slotOccupied && <p className="meta">{t.retrySlot}</p>}
             {offered && !row.slotOccupied && (
               <>
-                <p className="meta">{t.pending}</p>
+                <p className="offer-note">{t.offerNote}</p>
                 <button disabled={busy} onClick={() => submit(path + 'accept', {}, t.confirmed)}>
                   {t.accept}
                 </button>
@@ -139,19 +147,36 @@ function BookingCard({
 }
 
 export function BookingDesk({ locale, page }: { locale: Locale; page: BookingPage }) {
+  const router = useRouter();
   const t = bookingLabels[locale],
     admin = page.admin;
   const [rows, setRows] = useState<Booking[]>();
   const [blocks, setBlocks] = useState<Blocks>();
-  const [tab, setTab] = useState<Tab>('active');
+  const [adminTab, setAdminTab] = useState<Tab>('active');
+  const tab = admin ? adminTab : (page.view ?? 'active');
+  const focused = useRef(false);
   const [filter, setFilter] = useState('');
+  const [search, setSearch] = useState('');
+  const [soonest, setSoonest] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const updateError = useCustomerBookingUpdates(locale, setRows, !admin && tab === 'pending' && !busy);
+  useEffect(() => {
+    if (tab !== 'pending' || !rows || focused.current) return;
+    focused.current = true;
+    const target = rows.find((row) => window.location.hash === '#booking-' + row.id);
+    if (target) document.getElementById('booking-' + target.id)?.focus();
+  }, [rows, tab]);
+  function openCustomerTab(view: CustomerTab) {
+    router.replace('/' + locale + '/bookings' + (view === 'active' ? '' : '?view=' + view), {
+      scroll: false,
+    });
+  }
   const reload = useCallback(async () => {
-    if (tab === 'blocks' && admin) setBlocks(await api<Blocks>('admin/bookings/blocks'));
+    if (adminTab === 'blocks' && admin) setBlocks(await api<Blocks>('admin/bookings/blocks'));
     else setRows(await api<Booking[]>(admin ? 'admin/bookings' : 'bookings'));
-  }, [admin, tab]);
+  }, [admin, adminTab]);
   const refresh = useCallback(async () => {
     setBusy(true);
     setError('');
@@ -168,7 +193,7 @@ export function BookingDesk({ locale, page }: { locale: Locale; page: BookingPag
     if (!page.packageId) void refresh();
   }, [refresh, page.packageId]);
   useEffect(() => {
-    if (!rows || tab !== 'active' || busy) return;
+    if (!rows || (tab !== 'active' && tab !== 'pending') || busy) return;
     const deadlines = rows
       .flatMap((row) => {
         if (row.status === 'OFFERED' && row.offerExpiresAt) return [Date.parse(row.offerExpiresAt)];
@@ -197,28 +222,50 @@ export function BookingDesk({ locale, page }: { locale: Locale; page: BookingPag
       await reload();
       setNotice(success);
       setFilter('');
+      setSearch('');
+      if (tab === 'pending' && path.endsWith('/accept')) openCustomerTab('active');
     } catch (e) {
       setError(saved ? t.savedRefresh : message(e, locale));
       if (e instanceof ApiError && e.status === 409) await reload().catch(() => {});
     } finally {
       setBusy(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
     }
     return saved;
   };
-  const selected = tab === 'history' ? closed : live;
-  const visible = rows?.filter((row) => matchesTab(row, tab) && (!filter || row.status === filter));
-  const tabs: Tab[] = admin ? ['active', 'cancellations', 'history', 'blocks'] : ['active', 'history'];
+  const selected = tab === 'history' ? closed : tab === 'pending' ? pendingStatuses : live;
+  const en = locale === 'en';
+  const term = search.trim().toLowerCase();
+  const visible = rows?.filter((row) => {
+    if (!matchesTab(row, tab) || (filter && row.status !== filter)) return false;
+    if (!term) return true;
+    return [
+      row.id,
+      row.event,
+      row.location,
+      row.resource,
+      row.customerEmail,
+      ...row.service.map((s) => s.name),
+      ...row.shop.map((s) => s.name),
+    ].some((value) => value?.toLowerCase().includes(term));
+  });
+  if (soonest) visible?.sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  const tabs: Tab[] = admin
+    ? ['active', 'cancellations', 'history', 'blocks']
+    : ['active', 'pending', 'history'];
   return (
     <main className="planning bookings">
-      <a className="plan-back" href={'/' + locale + (page.packageId ? '/bookings' : '')}>
-        ← {page.packageId ? t.mine : t.home}
-      </a>
+      <BackLink href={'/' + locale + (page.packageId ? '/bookings' : '')}>
+        {page.packageId ? t.mine : t.home}
+      </BackLink>
       <div className="booking-line booking-heading">
         <h1>{page.packageId ? t.request : admin ? t.queue : t.mine}</h1>
         {!admin && !page.packageId && (
           <a className="booking-button" href={'/' + locale + '/catalog?view=packages'}>
-            {t.browse} →
+            {t.book} →
           </a>
         )}
       </div>
@@ -227,7 +274,13 @@ export function BookingDesk({ locale, page }: { locale: Locale; page: BookingPag
       ) : (
         <>
           <p className="meta">
-            {tab === 'cancellations' ? t.reviewCancellation : admin ? t.review : t.pay}{' '}
+            {tab === 'cancellations'
+              ? t.reviewCancellation
+              : admin
+                ? t.review
+                : tab === 'pending'
+                  ? t.note
+                  : t.pay}{' '}
             {labels[locale].timeZone}
           </p>
           <div className="booking-line booking-tools">
@@ -238,8 +291,14 @@ export function BookingDesk({ locale, page }: { locale: Locale; page: BookingPag
                   disabled={busy}
                   aria-pressed={tab === key}
                   onClick={() => {
-                    setTab(key);
                     setFilter('');
+                    setSearch('');
+                    setSoonest(false);
+                    if (admin) setAdminTab(key);
+                    else if (key !== 'blocks' && key !== 'cancellations') {
+                      openCustomerTab(key);
+                      void refresh();
+                    }
                   }}
                 >
                   {t[key]}{' '}
@@ -249,43 +308,83 @@ export function BookingDesk({ locale, page }: { locale: Locale; page: BookingPag
                 </button>
               ))}
             </div>
-            <div className="booking-line">
-              {tab !== 'blocks' && tab !== 'cancellations' && (
-                <select aria-label={t.all} value={filter} onChange={(e) => setFilter(e.target.value)}>
-                  <option value="">{t.all}</option>
-                  {selected.map((status) => (
-                    <option key={status} value={status}>
-                      {t[status]}
-                    </option>
-                  ))}
+            <button className="plain" disabled={busy} onClick={refresh}>
+              <RefreshCw size={16} /> {t.refresh}
+            </button>
+            {tab !== 'blocks' && !!rows?.length && (
+              <div className="booking-line booking-search">
+                <label>
+                  <Search size={18} />
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    aria-label={en ? 'Search bookings' : 'ស្វែងរកការកក់'}
+                    placeholder={
+                      admin
+                        ? en
+                          ? 'Service, shop, event or email'
+                          : 'សេវា ហាង កម្មវិធី ឬអ៊ីមែល'
+                        : en
+                          ? 'Service, shop or event'
+                          : 'សេវា ហាង ឬកម្មវិធី'
+                    }
+                  />
+                </label>
+                {tab !== 'cancellations' && (
+                  <select aria-label={t.all} value={filter} onChange={(e) => setFilter(e.target.value)}>
+                    <option value="">{t.all}</option>
+                    {selected.map((status) => (
+                      <option key={status} value={status}>
+                        {t[status]}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <select
+                  aria-label={en ? 'Booking order' : 'លំដាប់ការកក់'}
+                  value={soonest ? 'time' : ''}
+                  onChange={(e) => setSoonest(e.target.value === 'time')}
+                >
+                  <option value="">{en ? 'Default order' : 'លំដាប់ដើម'}</option>
+                  <option value="time">{en ? 'Earliest service first' : 'ពេលចាប់ផ្តើមមុនគេ'}</option>
                 </select>
-              )}
-              <button className="plain" disabled={busy} onClick={refresh}>
-                ↻ {t.refresh}
+              </div>
+            )}
+          </div>
+          {tab !== 'blocks' && visible && (term || filter) && (
+            <div className="booking-line booking-results">
+              <span role="status">
+                {en ? 'Matching bookings' : 'ការកក់ដែលត្រូវគ្នា'} · {numberLabel(visible.length, locale)}
+              </span>
+              <button
+                className="plain"
+                onClick={() => {
+                  setSearch('');
+                  setFilter('');
+                }}
+              >
+                {en ? 'Clear filters' : 'សម្អាតតម្រង'}
               </button>
             </div>
-          </div>
-          {notice && (
-            <p role="status" className="booking-notice">
-              {notice}
-            </p>
           )}
-          {error && (
-            <p role="alert" className="booking-notice">
-              {error}
-            </p>
+          {notice && <Notice className="booking-notice">{notice}</Notice>}
+          {(error || updateError) && (
+            <Notice error className="booking-notice">
+              {error || updateError}
+            </Notice>
           )}
           {busy && <p role="status">{copy[locale].loading}</p>}
           {tab === 'blocks' ? (
             blocks && <BlockEditor {...{ blocks, locale, busy, submit }} />
-          ) : !rows?.length && rows && !admin ? (
+          ) : !rows?.length && rows && !admin && tab !== 'pending' ? (
             <section className="sheet booking-empty">
               <span className="rings" aria-hidden />
               <h2>{t.emptyTitle}</h2>
               <p>{t.emptyBody}</p>
             </section>
           ) : visible?.length === 0 ? (
-            <p>{t.empty}</p>
+            <p>{tab === 'pending' && !filter && !term ? t.noPending : t.empty}</p>
           ) : (
             visible?.map((row) => (
               <BookingCard key={row.id + row.status} {...{ row, locale, busy, submit, admin }} />

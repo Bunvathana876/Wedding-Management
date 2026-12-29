@@ -1,3 +1,4 @@
+import { Clock3 } from 'lucide-react';
 import type { Locale } from '../catalog-types';
 import { bookingLabels } from './labels';
 import { stamp, type Booking, type Submit } from './model';
@@ -24,7 +25,9 @@ export function Cancellations({
     <>
       {pending ? (
         <div className="cancel-review">
-          <h3>{t.awaitingReview}</h3>
+          <h3>
+            <Clock3 size={18} /> {t.awaitingReview}
+          </h3>
           {pending.requestedAt && <span className="meta">{stamp(pending.requestedAt, locale)}</span>}
           <p>{pending.reason}</p>
           <p className="meta">{t.hold}</p>

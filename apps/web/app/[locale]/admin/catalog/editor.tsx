@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState, type FormEvent } from 'react';
+import { Building2, ImageIcon, Layers3, Package, Pencil, Plus, Search, Users } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import {
   translated,
   categoryName,
@@ -13,6 +14,13 @@ import { CatalogPhoto } from '../../../catalog-photo';
 
 const api = '/api/admin/catalog';
 const sections: Section[] = ['categories', 'shops', 'resources', 'packages', 'media'];
+const icons = {
+  categories: Layers3,
+  shops: Building2,
+  packages: Package,
+  resources: Users,
+  media: ImageIcon,
+};
 const names = {
   en: {
     categories: 'Categories',
@@ -68,6 +76,7 @@ export default function CatalogAdmin({ locale }: { locale: Locale }) {
   const t = (en: string, km: string) => (locale === 'en' ? en : km);
   const [catalog, setCatalog] = useState<Catalog>();
   const [section, setSection] = useState<Section>('categories');
+  const [query, setQuery] = useState('');
   const [selected, setSelected] = useState('');
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -112,17 +121,13 @@ export default function CatalogAdmin({ locale }: { locale: Locale }) {
       const path = '/' + section + (selected ? '/' + selected : '');
       await request(path, { method: selected ? 'PUT' : 'POST', ...prepare(event.currentTarget, section) });
       setEditing(false);
+      setQuery('');
       try {
         setCatalog(await request());
       } catch (refreshError) {
         if (refreshError === 401 || refreshError === 403) throw refreshError;
         setCatalog(undefined);
-        setMessage(
-          t(
-            'Saved. Reload to view the updated catalog.',
-            'បានរក្សាទុក។ សូមផ្ទុកទំព័រឡើងវិញដើម្បីមើលបញ្ជីថ្មី។',
-          ),
-        );
+        setMessage(t('Saved. Reload to view the updated catalog.', 'បានរក្សាទុក។ សូមផ្ទុកទំព័រឡើងវិញដើម្បីមើលបញ្ជីថ្មី។'));
         return;
       }
       setMessage(t('Changes saved.', 'បានរក្សាទុកការផ្លាស់ប្ដូរ។'));
@@ -139,10 +144,7 @@ export default function CatalogAdmin({ locale }: { locale: Locale }) {
         <p role="alert">
           {access === 401
             ? t('Sign in with an administrator account.', 'សូមចូលដោយប្រើគណនីអ្នកគ្រប់គ្រង។')
-            : t(
-                'Only administrators can manage the catalog.',
-                'មានតែអ្នកគ្រប់គ្រងប៉ុណ្ណោះដែលអាចគ្រប់គ្រងបញ្ជីនេះ។',
-              )}
+            : t('Only administrators can manage the catalog.', 'មានតែអ្នកគ្រប់គ្រងប៉ុណ្ណោះដែលអាចគ្រប់គ្រងបញ្ជីនេះ។')}
         </p>
         <a href={'/' + locale}>{t('My workspace', 'គម្រោងរបស់ខ្ញុំ')}</a>
       </main>
@@ -153,9 +155,16 @@ export default function CatalogAdmin({ locale }: { locale: Locale }) {
         {message || t('Loading…', 'កំពុងផ្ទុក…')}
       </main>
     );
-  const records = catalog[section];
+
   const shopName = (id: string) =>
     translated(catalog.shops.find((s) => s.id === id)?.shop_translations ?? [], locale)?.name;
+  const term = query.trim().toLowerCase();
+  const records = catalog[section].filter((item) => {
+    const parent = 'shop_id' in item ? shopName(item.shop_id) : '';
+    return [displayName(item, 'en'), displayName(item, 'km'), parent].some((text) =>
+      text?.toLowerCase().includes(term),
+    );
+  });
   function status(item: Catalog[Section][number]) {
     if (!item.active) return t('Inactive', 'អសកម្ម');
     if ('published' in item && !item.published) return t('Draft', 'សេចក្ដីព្រាង');
@@ -188,20 +197,24 @@ export default function CatalogAdmin({ locale }: { locale: Locale }) {
     <main className="catalog manager">
       <h1>{t('Manage catalog', 'គ្រប់គ្រងបញ្ជីសេវា')}</h1>
       <nav className="sections">
-        {sections.map((key) => (
-          <button
-            key={key}
-            aria-pressed={key === section}
-            disabled={busy}
-            onClick={() => {
-              setSection(key);
-              setEditing(false);
-              setMessage('');
-            }}
-          >
-            {names[locale][key]}
-          </button>
-        ))}
+        {sections.map((key) => {
+          const Icon = icons[key];
+          return (
+            <button
+              key={key}
+              aria-pressed={key === section}
+              disabled={busy}
+              onClick={() => {
+                setSection(key);
+                setQuery('');
+                setEditing(false);
+                setMessage('');
+              }}
+            >
+              <Icon size={17} /> {names[locale][key]}
+            </button>
+          );
+        })}
       </nav>
       {editing ? (
         <RecordForm
@@ -218,11 +231,26 @@ export default function CatalogAdmin({ locale }: { locale: Locale }) {
             <h2>
               {names[locale][section]} ({records.length})
             </h2>
+            <label className="record-search">
+              <Search size={17} />
+              <input
+                type="search"
+                aria-label={t('Search records', 'ស្វែងរកទិន្នន័យ')}
+                placeholder={t('Search records', 'ស្វែងរកទិន្នន័យ')}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
             <button disabled={busy} onClick={() => open()}>
+              <Plus size={18} />
               {t('Add new', 'បន្ថែមថ្មី')}
             </button>
           </div>
-          {!records.length && <div className="empty">{t('No records yet.', 'មិនទាន់មានទិន្នន័យទេ។')}</div>}
+          {!records.length && (
+            <div className="empty">
+              {term ? t('No matching records.', 'រកមិនឃើញទិន្នន័យ។') : t('No records yet.', 'មិនទាន់មានទិន្នន័យទេ។')}
+            </div>
+          )}
           {records.map((item) => (
             <div className="admin-row" key={item.id}>
               <div>
@@ -236,7 +264,7 @@ export default function CatalogAdmin({ locale }: { locale: Locale }) {
               </div>
               <span>{status(item)}</span>
               <button className="secondary" disabled={busy} onClick={() => open(item.id)}>
-                {t('Edit', 'កែសម្រួល')}
+                <Pencil size={16} /> {t('Edit', 'កែសម្រួល')}
               </button>
             </div>
           ))}
@@ -272,8 +300,12 @@ function RecordForm({ locale, section, catalog, selected, busy, save, cancel }: 
   const stored = media?.kind === 'PHOTO' && !media.url;
   const bilingual = section !== 'resources';
   const publishable = section === 'shops' || section === 'packages';
+  const form = useRef<HTMLFormElement>(null);
+  useLayoutEffect(() => {
+    form.current?.querySelector<HTMLElement>('input:enabled:not([type=hidden]), select:enabled')?.focus();
+  }, []);
   return (
-    <form className="editor" onSubmit={save}>
+    <form ref={form} className="editor" onSubmit={save}>
       <fieldset disabled={busy}>
         <legend>
           {selected ? t('Edit', 'កែសម្រួល') : t('Add new', 'បន្ថែមថ្មី')} · {names[locale][section]}

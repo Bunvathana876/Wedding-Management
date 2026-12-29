@@ -37,7 +37,7 @@
 }
 .coord-dialog [role='alert'],
 .coord [role='alert'] {
-  color: #943a24;
+  color: var(--danger);
 }
 .coord-dialog .plan-actions {
   margin-top: 1rem;
@@ -61,7 +61,7 @@
   margin-bottom: 1.4rem;
 }
 .guest-counts button {
-  background: #fffcf6;
+  background: var(--surface);
   color: #294e37;
   border: 1px solid #d5dace;
   border-radius: 0.9rem;
@@ -77,14 +77,12 @@
 }
 .guest-counts button[aria-pressed='true'],
 .planning .guest-counts button:hover {
-  background: #214636;
+  background: var(--pine);
   color: #faf8f2;
 }
 .guest-counts strong,
 .task-progress strong {
-  font:
-    normal 2.2rem/1.2 Georgia,
-    serif;
+  font: normal 2.2rem/1.2 var(--display);
 }
 .guest-list input[type='search'] {
   max-width: 26rem;
@@ -148,8 +146,8 @@
   margin-bottom: 0.35rem;
 }
 .task-progress {
-  background: #214636;
-  color: #fffefa;
+  background: var(--pine);
+  color: var(--surface);
   padding: clamp(1.4rem, 3.4vw, 2.35rem);
   border-radius: 1rem;
 }
@@ -186,6 +184,8 @@
   margin: 0;
 }
 .coord-tabs select {
+  width: auto;
+  margin: 0;
   font: inherit;
   max-width: 100%;
   border: 1px solid #acbbaa;
@@ -207,7 +207,7 @@
 .task-row time,
 .task-status {
   font-size: 0.92rem;
-  color: #526959;
+  color: var(--muted);
 }
 .task-row.OVERDUE .task-status {
   color: #a13b20;
@@ -231,12 +231,12 @@
   background: transparent;
 }
 .coord .task-row .task-check:hover {
-  border-color: #254c37;
+  border-color: var(--pine);
   box-shadow: 0 0 0 4px #e6ede3;
 }
 .coord .task-row .task-check[aria-pressed='true'] {
-  background: #254c37;
-  border-color: #254c37;
+  background: var(--pine);
+  border-color: var(--pine);
 }
 .task-row + .task-row,
 .coord-event:not(:first-child) {
@@ -273,14 +273,14 @@
   align-items: center;
   gap: 0.4rem;
   background: transparent;
-  color: #213d30;
+  color: var(--ink);
   font-size: inherit;
   font-weight: 550;
   padding: 0.25rem 0;
 }
 .inbox-link span {
   border-radius: 2rem;
-  background: #254c37;
+  background: var(--pine);
   color: white;
   min-width: 1.5rem;
   padding: 0.05rem 0.35rem;
@@ -346,9 +346,7 @@ html[lang='km'] .rsvp-paper h1 {
   letter-spacing: normal;
 }
 .rsvp-paper h2 {
-  font:
-    normal 1.65rem/1.5 Georgia,
-    serif;
+  font: normal 1.65rem/1.5 var(--display);
   margin: 0.6rem 0;
 }
 .rsvp-paper p {
@@ -392,14 +390,14 @@ html[lang='km'] .rsvp-paper h1 {
   flex-wrap: wrap;
 }
 .rsvp-options button {
-  border: 1px solid #254c37;
-  color: #254c37;
+  border: 1px solid var(--pine);
+  color: var(--pine);
   background: transparent;
   min-width: 9rem;
 }
 .rsvp-options button:hover,
 .rsvp-options button[aria-pressed='true'] {
-  background: #254c37;
+  background: var(--pine);
   color: #fff;
   opacity: 1;
 }

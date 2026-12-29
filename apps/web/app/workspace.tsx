@@ -1,23 +1,32 @@
 'use client';
 import { useEffect, useState, type FormEvent } from 'react';
+import dynamic from 'next/dynamic';
 import { copy } from './copy';
 import { labels } from './planning/labels';
 import { api, ApiError, errorText, type Locale, type Summary } from './planning/model';
-import { BookingDesk, type BookingPage } from './booking/desk';
+import type { BookingPage } from './booking/desk';
 import { bookingLabels } from './booking/labels';
-import { Projects } from './planning/projects';
-import { Inbox } from './coordination/inbox';
-import { Checklist } from './coordination/checklist';
-import { Guests } from './coordination/guests';
+import { AppShell, PublicHeader } from './ui/navigation';
+import { Landing } from './landing';
+import { Loading, Notice, Password } from './ui/primitives';
 import type { Section } from './coordination/common';
-import { WeddingBudget } from './budget/wedding-budget';
-import { WeddingPlan } from './planning/wedding-plan';
 
-import { Profile, type User } from './governance/account';
-import { Reports, Directory } from './governance/staff';
+import type { User } from './governance/account';
 import { office } from './governance/labels';
+const BookingDesk = dynamic(() => import('./booking/desk').then((module) => module.BookingDesk));
+const Projects = dynamic(() => import('./planning/projects').then((module) => module.Projects));
+const Guests = dynamic(() => import('./coordination/guests').then((module) => module.Guests));
+const Checklist = dynamic(() => import('./coordination/checklist').then((module) => module.Checklist));
+const WeddingBudget = dynamic(() => import('./budget/wedding-budget').then((module) => module.WeddingBudget));
+const WeddingPlan = dynamic(() => import('./planning/wedding-plan').then((module) => module.WeddingPlan));
+const Profile = dynamic(() => import('./governance/account').then((module) => module.Profile));
+const Reports = dynamic(() => import('./governance/staff').then((module) => module.Reports));
+const Directory = dynamic(() => import('./governance/staff').then((module) => module.Directory));
+const CatalogAdmin = dynamic(() => import('./[locale]/admin/catalog/editor'));
+
 export default function Workspace({
   locale,
+  anonymous = false,
   projectId,
   booking,
   budget,
@@ -25,17 +34,19 @@ export default function Workspace({
   panel,
 }: {
   locale: Locale;
+  anonymous?: boolean;
   projectId?: string;
   booking?: BookingPage;
   budget?: boolean;
   section?: Section;
-  panel?: 'account' | 'reports' | 'admin/customers' | 'admin/audit';
+  panel?: 'account' | 'reports' | 'admin/customers' | 'admin/audit' | 'admin/catalog';
 }) {
   const t = copy[locale];
   const [user, setUser] = useState<User | null>(null);
   const [weddings, setWeddings] = useState<Summary[]>();
   const g = office[locale];
-  const [busy, setBusy] = useState(true);
+  const [busy, setBusy] = useState(!anonymous);
+  const [ready, setReady] = useState(anonymous);
   const [register, setRegister] = useState(false);
   const [message, setMessage] = useState('');
   const b = bookingLabels[locale];
@@ -44,7 +55,12 @@ export default function Workspace({
     : booking
       ? booking.admin
         ? '/admin/bookings'
-        : '/bookings' + (booking.packageId ? '?package=' + encodeURIComponent(booking.packageId) : '')
+        : '/bookings' +
+          (booking.packageId
+            ? '?package=' + encodeURIComponent(booking.packageId)
+            : booking.view && booking.view !== 'active'
+              ? '?view=' + booking.view
+              : '')
       : projectId
         ? '/weddings/' + encodeURIComponent(projectId) + (budget ? '/budget' : section ? '/' + section : '')
         : '';
@@ -56,13 +72,32 @@ export default function Workspace({
     }
   }
   useEffect(() => {
+    if (anonymous) return;
     api<User>('auth/me')
       .then(load)
       .catch((e) => {
         if (!(e instanceof ApiError && e.status === 401)) setMessage(t.failed);
       })
-      .finally(() => setBusy(false));
-  }, [projectId, t]);
+      .finally(() => {
+        setBusy(false);
+        setReady(true);
+      });
+  }, [anonymous, projectId, t]);
+  useEffect(() => {
+    if (!ready || user) return;
+    function follow() {
+      const hash = window.location.hash;
+      if (hash === '#how') document.getElementById('how')?.scrollIntoView();
+      if (hash !== '#signin' && hash !== '#register') return;
+      setRegister(hash === '#register');
+      setMessage('');
+      document.getElementById('access')?.scrollIntoView({ block: 'center' });
+      document.querySelector<HTMLInputElement>('#access input[name=email]')?.focus({ preventScroll: true });
+    }
+    follow();
+    window.addEventListener('hashchange', follow);
+    return () => window.removeEventListener('hashchange', follow);
+  }, [ready, user]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -73,12 +108,17 @@ export default function Workspace({
       if (register) {
         await api('auth/register', 'POST', data);
         setRegister(false);
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
         setMessage(t.registered);
       } else {
         const account = await api<User>('auth/login', 'POST', data);
         if (account.preferredLocale && account.preferredLocale !== locale)
           window.location.assign('/' + account.preferredLocale + path);
-        else await load(account);
+        else {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          await load(account);
+          window.scrollTo(0, 0);
+        }
       }
       form.reset();
     } catch (e) {
@@ -104,64 +144,101 @@ export default function Workspace({
       setBusy(false);
     }
   }
-  return (
-    <>
-      <header className="directory-header">
-        <a className="brand" href={'/' + locale}>
-          <span className="rings" aria-hidden />
-          {t.brand}
-        </a>
-        <nav>
-          <a href={'/' + locale + '/catalog'}>
-            {locale === 'en' ? 'Wedding directory' : 'បញ្ជីសេវាមង្គលការ'}
-          </a>
-          {user?.role === 'CUSTOMER' && <a href={'/' + locale + '/bookings'}>{b.mine}</a>}
-          {user?.role === 'ADMIN' && <a href={'/' + locale + '/admin/bookings'}>{b.queue}</a>}
-          {user?.role === 'ADMIN' && (
-            <a href={'/' + locale + '/admin/catalog'}>
-              {locale === 'en' ? 'Manage catalog' : 'គ្រប់គ្រងបញ្ជីសេវា'}
+  if (!ready)
+    return (
+      <main>
+        <Loading locale={locale} />
+      </main>
+    );
+  if (!user) {
+    const form = (
+      <section id="access" className="access">
+        <div className="access-photo" aria-hidden="true" />
+        <div className="card">
+          {path ? (
+            <h1>{booking ? b.login : t.title}</h1>
+          ) : (
+            <h2>
+              {register
+                ? locale === 'en'
+                  ? 'Plan your wedding'
+                  : 'រៀបចំមង្គលការរបស់អ្នក'
+                : locale === 'en'
+                  ? 'Welcome back'
+                  : 'សូមស្វាគមន៍ជាថ្មី'}
+            </h2>
+          )}
+          <p>
+            {register
+              ? locale === 'en'
+                ? 'Create an account to start your private wedding plan.'
+                : 'បង្កើតគណនីដើម្បីរៀបចំគម្រោងអាពាហ៍ពិពាហ៍ផ្ទាល់ខ្លួន។'
+              : t.intro}
+          </p>
+          {panel === 'admin/catalog' && (
+            <p role="alert">
+              {locale === 'en' ? 'Sign in with an administrator account.' : 'សូមចូលដោយប្រើគណនីអ្នកគ្រប់គ្រង។'}
+            </p>
+          )}
+          <div className="tabs">
+            {[false, true].map((mode) => (
+              <button
+                type="button"
+                id={mode ? 'register' : 'signin'}
+                key={String(mode)}
+                aria-pressed={mode === register}
+                onClick={() => {
+                  setRegister(mode);
+                  setMessage('');
+                  window.history.replaceState(null, '', mode ? '#register' : '#signin');
+                }}
+              >
+                {mode ? t.register : t.login}
+              </button>
+            ))}
+          </div>
+          <form onSubmit={submit} method="post">
+            <label>
+              {t.email}
+              <input autoComplete="email" name="email" type="email" maxLength={254} required />
+            </label>
+            <Password key={String(register)} locale={locale} label={t.password} fresh={register} />
+            {register && <small>{t.hint}</small>}
+            <button disabled={busy}>{register ? t.register : t.login}</button>
+          </form>
+          {message && <Notice error={message !== t.registered}>{message}</Notice>}
+          {!register && (
+            <a className="gov-forgot" href={'/' + locale + '/recover'}>
+              {g.forgot}
             </a>
           )}
-          {user && user.role !== 'CUSTOMER' && <a href={'/' + locale + '/reports'}>{g.reports}</a>}
-          {user?.role === 'ADMIN' && (
-            <>
-              <a href={'/' + locale + '/admin/customers'}>{g.customers}</a>
-              <a href={'/' + locale + '/admin/audit'}>{g.audit}</a>
-            </>
-          )}
-          {user && <a href={'/' + locale + '/account'}>{g.account}</a>}
-          {user && user.role !== 'MANAGER' && <Inbox locale={locale} admin={user.role === 'ADMIN'} />}
-          <a href={'/km' + path} lang="km" aria-current={locale === 'km' ? 'page' : undefined}>
-            ខ្មែរ
-          </a>
-          <a href={'/en' + path} lang="en" aria-current={locale === 'en' ? 'page' : undefined}>
-            English
-          </a>
-          {user && (
-            <button className="link" disabled={busy} onClick={logout}>
-              {t.logout}
-            </button>
-          )}
-        </nav>
-      </header>
-      {user && message && (
-        <p className="workspace-error" role="alert">
-          {message}
-        </p>
-      )}
-      {user && panel === 'account' ? (
+        </div>
+      </section>
+    );
+    return (
+      <>
+        <PublicHeader locale={locale} path={path} />
+        {path ? <main>{form}</main> : <Landing locale={locale}>{form}</Landing>}
+      </>
+    );
+  }
+  return (
+    <AppShell locale={locale} path={path} user={user} busy={busy} logout={logout}>
+      {message && <Notice error>{message}</Notice>}
+      {panel === 'account' ? (
         <Profile locale={locale} user={user} update={setUser} />
-      ) : user &&
-        ((panel?.startsWith('admin/') && user.role !== 'ADMIN') ||
-          (panel === 'reports' && user.role === 'CUSTOMER') ||
-          ((booking || projectId) && user.role !== (booking?.admin ? 'ADMIN' : 'CUSTOMER'))) ? (
+      ) : (panel?.startsWith('admin/') && user.role !== 'ADMIN') ||
+        (panel === 'reports' && user.role === 'CUSTOMER') ||
+        ((booking || projectId) && user.role !== (booking?.admin ? 'ADMIN' : 'CUSTOMER')) ? (
         <main className="planning">
           <p role="alert">{labels[locale].noAccess}</p>
           <a href={'/' + locale}>{b.home}</a>
         </main>
-      ) : user && (panel === 'admin/customers' || panel === 'admin/audit') ? (
+      ) : panel === 'admin/catalog' ? (
+        <CatalogAdmin locale={locale} />
+      ) : panel === 'admin/customers' || panel === 'admin/audit' ? (
         <Directory locale={locale} audit={panel === 'admin/audit'} />
-      ) : user && booking ? (
+      ) : booking ? (
         <BookingDesk locale={locale} page={booking} />
       ) : user?.role === 'CUSTOMER' ? (
         projectId ? (
@@ -175,64 +252,13 @@ export default function Workspace({
             <WeddingPlan id={projectId} locale={locale} />
           )
         ) : weddings ? (
-          <Projects locale={locale} initial={weddings} email={user.displayName || user.email} />
+          <Projects locale={locale} initial={weddings} name={user.displayName || user.email.split('@')[0]} />
         ) : (
           <main role="status">{busy ? t.loading : t.failed}</main>
         )
-      ) : user ? (
-        <Reports locale={locale} />
       ) : (
-        <main>
-          <section>
-            <div className="flower" aria-hidden="true">
-              ❦
-            </div>
-            <h1>{t.title}</h1>
-            <p>{booking ? b.login : t.intro}</p>
-          </section>
-          <section className="card">
-            <div className="tabs">
-              {[false, true].map((mode) => (
-                <button
-                  key={String(mode)}
-                  aria-pressed={register === mode}
-                  onClick={() => {
-                    setRegister(mode);
-                    setMessage('');
-                  }}
-                >
-                  {mode ? t.register : t.login}
-                </button>
-              ))}
-            </div>
-            <form onSubmit={submit}>
-              <label>
-                {t.email}
-                <input autoComplete="email" name="email" type="email" maxLength={254} required />
-              </label>
-              <label>
-                {t.password}
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete={register ? 'new-password' : 'current-password'}
-                  minLength={12}
-                  maxLength={128}
-                  required
-                />
-              </label>
-              {register && <small>{t.hint}</small>}
-              <button disabled={busy}>{register ? t.register : t.login}</button>
-            </form>
-            <div role="status">{message}</div>
-            {!register && (
-              <a className="gov-forgot" href={'/' + locale + '/recover'}>
-                {g.forgot}
-              </a>
-            )}
-          </section>
-        </main>
+        <Reports locale={locale} />
       )}
-    </>
+    </AppShell>
   );
 }

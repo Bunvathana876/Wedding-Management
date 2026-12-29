@@ -1,12 +1,5 @@
-import { CatalogHeader } from '../../../catalog-header';
-import type { Locale } from '../../../catalog-types';
-import CatalogAdmin from './editor';
-export default async function AdminPage({ params }: { params: Promise<{ locale: Locale }> }) {
+import Workspace from '../../../workspace';
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  return (
-    <>
-      <CatalogHeader locale={locale} path="/admin/catalog" />
-      <CatalogAdmin locale={locale} />
-    </>
-  );
+  return <Workspace locale={locale === 'en' ? 'en' : 'km'} panel="admin/catalog" />;
 }

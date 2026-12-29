@@ -26,10 +26,11 @@ jobs:
           npm run api > /tmp/api.log 2>&1 &
           npm run web > /tmp/web.log 2>&1 &
           curl --retry 30 --retry-delay 1 --retry-all-errors -fsS http://localhost:3000/api/health
-          curl -fsS http://localhost:3000/en -o /tmp/wedding-en.html
-          grep -q 'Your wedding starts here' /tmp/wedding-en.html
-          curl -fsS http://localhost:3000/km -o /tmp/wedding-km.html
-          grep -q 'lang="km"' /tmp/wedding-km.html
+          for locale in en km; do
+            curl -fsS "http://localhost:3000/$locale" -o "/tmp/wedding-$locale.html"
+            grep -Fq "<html lang=\"$locale\"" "/tmp/wedding-$locale.html"
+            grep -Fq 'href="#register"' "/tmp/wedding-$locale.html"
+          done
           npm test
           npx playwright install --with-deps chromium
           TEST_API_URL=http://localhost:3000/api/ npm run test:browser

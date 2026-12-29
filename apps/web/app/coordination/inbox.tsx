@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, dateLabel, numberLabel, type Locale } from '../planning/model';
 import { nameOf, stamp, type Status } from '../booking/model';
 import { bookingLabels } from '../booking/labels';
+import { Bell } from 'lucide-react';
 import { copy } from '../copy';
 import { coordination } from './labels';
 import { Modal } from './common';
@@ -16,11 +17,10 @@ type Notice = {
   createdAt: string;
   readAt: string | null;
 };
-export function Inbox({ locale, admin }: { locale: Locale; admin: boolean }) {
-  const t = coordination[locale];
+type InboxData = { rows: Notice[]; error: string; refresh: () => Promise<void> };
+const InboxContext = createContext<InboxData | null>(null);
+export function InboxProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
   const [rows, setRows] = useState<Notice[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [opened, setOpened] = useState(false);
   const [error, setError] = useState('');
   const sequence = useRef(0);
   const refresh = useCallback(async () => {
@@ -53,7 +53,66 @@ export function Inbox({ locale, admin }: { locale: Locale; admin: boolean }) {
       window.removeEventListener('wm-inbox', update);
     };
   }, [refresh]);
+  return <InboxContext.Provider value={{ rows, error, refresh }}>{children}</InboxContext.Provider>;
+}
+function describe(n: Notice, locale: Locale, admin: boolean) {
+  const t = coordination[locale];
+  const names: Record<string, string> = {
+    TASK_UPCOMING: t.taskUpcoming,
+    TASK_TODAY: t.taskToday,
+    TASK_OVERDUE: t.taskOverdue,
+    RSVP_ATTENDING: t.accepted,
+    RSVP_DECLINED: t.declined,
+    ADMIN_REQUEST: t.newBooking,
+    ADMIN_CANCELLATION: t.newCancellation,
+    CANCELLATION_REJECTED: t.rejected,
+  };
+  const title = names[n.key] ?? t.booking + ' · ' + bookingLabels[locale][n.key.slice(8) as Status];
+  const link =
+    '/' +
+    locale +
+    '/' +
+    (n.weddingId
+      ? 'weddings/' + n.weddingId + (n.key.startsWith('TASK_') ? '/checklist' : '/guests')
+      : admin
+        ? 'admin/bookings'
+        : 'bookings');
+  return { title, link };
+}
+
+export function RecentNotices({ locale }: { locale: Locale }) {
+  const { rows, error } = useContext(InboxContext)!;
+  const t = coordination[locale];
+  return (
+    <section>
+      <h3>
+        <Bell size={18} /> {t.inbox}
+      </h3>
+      {error ? <p role="alert">{error}</p> : !rows.length && <p>{t.emptyInbox}</p>}
+      {rows.slice(0, 3).map((n) => {
+        const { title, link } = describe(n, locale, false);
+        return (
+          <a className="next-item" href={link} key={n.id}>
+            <strong>{title}</strong>
+            <span>
+              {n.service ? nameOf(n.service, locale) : n.label} · {stamp(n.createdAt, locale)}
+            </span>
+          </a>
+        );
+      })}
+    </section>
+  );
+}
+
+export function Inbox({ locale, admin }: { locale: Locale; admin: boolean }) {
+  const t = coordination[locale];
+  const { rows, refresh, error: loadError } = useContext(InboxContext)!;
+  const [busy, setBusy] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [saveError, setError] = useState('');
+  const error = loadError || saveError;
   async function read(id?: string) {
+    setError('');
     setBusy(true);
     try {
       await api('notifications/' + (id ? id + '/' : '') + 'read', 'POST', {});
@@ -65,26 +124,18 @@ export function Inbox({ locale, admin }: { locale: Locale; admin: boolean }) {
     }
   }
   const count = rows.filter((n) => !n.readAt).length;
-  const names: Record<string, string> = {
-    TASK_UPCOMING: t.taskUpcoming,
-    TASK_TODAY: t.taskToday,
-    TASK_OVERDUE: t.taskOverdue,
-    RSVP_ATTENDING: t.accepted,
-    RSVP_DECLINED: t.declined,
-    ADMIN_REQUEST: t.newBooking,
-    ADMIN_CANCELLATION: t.newCancellation,
-    CANCELLATION_REJECTED: t.rejected,
-  };
   return (
     <>
       <button
         className="inbox-link"
+        title={t.inbox}
         onClick={() => {
           setOpened(true);
+          setError('');
           void refresh();
         }}
       >
-        {t.inbox}
+        <Bell size={19} aria-hidden /> {t.inbox}
         {count > 0 && <span>{numberLabel(count, locale)}</span>}
       </button>
       {opened && (
@@ -101,16 +152,7 @@ export function Inbox({ locale, admin }: { locale: Locale; admin: boolean }) {
           </div>
           {error ? <p role="alert">{error}</p> : !rows.length && <p>{t.emptyInbox}</p>}
           {rows.map((n) => {
-            const title = names[n.key] ?? t.booking + ' · ' + bookingLabels[locale][n.key.slice(8) as Status];
-            const link =
-              '/' +
-              locale +
-              '/' +
-              (n.weddingId
-                ? 'weddings/' + n.weddingId + (n.key.startsWith('TASK_') ? '/checklist' : '/guests')
-                : admin
-                  ? 'admin/bookings'
-                  : 'bookings');
+            const { title, link } = describe(n, locale, admin);
             return (
               <article key={n.id} className={'inbox-item' + (n.readAt ? '' : ' unread')}>
                 <a href={link}>{title} ↗</a>

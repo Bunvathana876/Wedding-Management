@@ -1,4 +1,6 @@
 'use client';
+import { Check, Flower2, MapPin } from 'lucide-react';
+import { SaveDate } from '../ui/save-date';
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError, dateLabel, type Locale } from '../planning/model';
 import { labels } from '../planning/labels';
@@ -91,9 +93,13 @@ export function Invitation({ locale }: { locale: Locale }) {
             {data.weddingDate && (
               <div className="rsvp-date">{dateLabel(data.weddingDate, locale, 'full')}</div>
             )}
-            {data.location && <p>{data.location}</p>}
+            {data.location && (
+              <p>
+                <MapPin size={16} /> {data.location}
+              </p>
+            )}
             <div className="rsvp-rule" aria-hidden>
-              ❦
+              <Flower2 size={24} />
             </div>
             <h2>
               {t.dear} {data.guest}
@@ -109,7 +115,7 @@ export function Invitation({ locale }: { locale: Locale }) {
                     disabled={data.response === key}
                     onClick={() => void load(key)}
                   >
-                    {key === 'ATTENDING' ? t.yes : t.no}
+                    {data.response === key && <Check size={17} />} {key === 'ATTENDING' ? t.yes : t.no}
                   </button>
                 ))}
               </div>
@@ -119,6 +125,14 @@ export function Invitation({ locale }: { locale: Locale }) {
                 {saved ? t.thanks + ' ' : ''}
                 {t.reply} · {t[data.response]}
               </p>
+            )}
+            {data.weddingDate && data.response !== 'DECLINED' && (
+              <SaveDate
+                locale={locale}
+                date={data.weddingDate}
+                title={names || t.guestTitle}
+                location={data.location}
+              />
             )}
             <p className="rsvp-deadline">
               {t.updateHint}

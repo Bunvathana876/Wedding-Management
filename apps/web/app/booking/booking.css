@@ -1,18 +1,18 @@
 .booking-button {
-  display: inline-block;
-  background: #254c37;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--pine);
   color: #fff;
   text-decoration: none;
   font-weight: 650;
   border-radius: 0.5rem;
   padding: 0.7rem 1.1rem;
 }
-.catalog .booking-button {
-  margin-top: 1.15rem;
-  color: white;
-}
 .booking-button:hover {
-  background: #163629;
+  background: var(--deep);
+  color: white;
 }
 .bookings .booking-line {
   display: flex;
@@ -29,7 +29,7 @@
 }
 .booking-tools {
   margin: 1.8rem 0 1.4rem;
-  border-bottom: 1px solid #cbd3c7;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 0.9rem;
 }
 .booking-tools .project-filters {
@@ -37,7 +37,43 @@
   flex-wrap: wrap;
   margin: 0;
 }
+.booking-search {
+  width: 100%;
+}
+.booking-search label {
+  position: relative;
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.booking-search svg {
+  position: absolute;
+  left: 0.95rem;
+  top: calc(50% - 9px);
+  color: var(--muted);
+}
+.booking-search input {
+  margin: 0;
+  padding-left: 2.7rem;
+}
+.booking-search select {
+  flex: 0 1 auto;
+}
+.booking-results {
+  margin: -0.65rem 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+@media (max-width: 800px) {
+  .booking-search label {
+    flex-basis: 100%;
+  }
+  .booking-search select {
+    flex: 1 1 10rem;
+  }
+}
 .booking-tools select {
+  width: auto;
+  margin: 0;
   font: inherit;
   max-width: 100%;
   background: transparent;
@@ -60,7 +96,7 @@
   padding: clamp(1.45rem, 3vw, 2.1rem);
   border-radius: 1rem;
   background: #234936;
-  color: #fffefa;
+  color: var(--surface);
 }
 .service-summary .small-label,
 .service-summary .meta {
@@ -90,10 +126,18 @@
   background: #efeee6;
   border-radius: 2rem;
 }
-.booking-status.OFFERED,
+.booking-status.REQUESTED,
 .booking-status.VERIFYING {
   background: #f9ebcf;
   color: #794914;
+}
+.booking-status.OFFERED {
+  background: #e8effd;
+  color: #244982;
+}
+.booking-card:target {
+  scroll-margin-block: 1.25rem;
+  border-color: var(--brass);
 }
 .booking-status.CONFIRMED,
 .booking-status.COMPLETED,
@@ -114,9 +158,7 @@
   padding-left: clamp(1.4rem, 4vw, 2.8rem);
 }
 .booking-price strong {
-  font:
-    normal 1.85rem/1.4 Georgia,
-    serif;
+  font: normal 1.85rem/1.4 var(--display);
 }
 .booking-price button {
   display: block;
@@ -149,7 +191,7 @@
   min-height: 0;
   width: 1.15rem;
   height: 1.15rem;
-  accent-color: #254c37;
+  accent-color: var(--pine);
   margin: 0.18rem 0;
 }
 .booking-empty {

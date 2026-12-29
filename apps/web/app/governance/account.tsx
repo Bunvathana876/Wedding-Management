@@ -2,6 +2,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError, errorText, type Locale } from '../planning/model';
 import { copy } from '../copy';
+import { UserRound, KeyRound } from 'lucide-react';
+import { Brand, Language, Password } from '../ui/primitives';
 import { office } from './labels';
 
 export type User = {
@@ -46,8 +48,11 @@ export function Profile({
   return (
     <main className="planning gov">
       <a href={'/' + locale}>← {t.back}</a>
-      <div className="gov-split">
+      <div className="gov-split account-profile">
         <section>
+          <span className="profile-mark">
+            <UserRound size={30} />
+          </span>
           <h1>{t.account}</h1>
           <p>{user.email}</p>
           <p>{t.pref}</p>
@@ -75,7 +80,9 @@ export function Profile({
           </label>
           <button disabled={busy}>{t.save}</button>
           <div role="status">{msg}</div>
-          <a href={'/' + locale + '/recover'}>{t.reset}</a>
+          <a href={'/' + locale + '/recover'}>
+            <KeyRound size={16} /> {t.reset}
+          </a>
         </form>
       </div>
     </main>
@@ -83,8 +90,7 @@ export function Profile({
 }
 export function Recovery({ locale }: { locale: Locale }) {
   const t = office[locale],
-    c = copy[locale],
-    other = locale === 'en' ? 'km' : 'en';
+    c = copy[locale];
   const [hash, setHash] = useState<string | null>(null),
     [msg, setMsg] = useState(''),
     [busy, setBusy] = useState(false),
@@ -135,20 +141,15 @@ export function Recovery({ locale }: { locale: Locale }) {
   return (
     <>
       <header className="directory-header">
-        <a className="brand" href={'/' + locale}>
-          <span className="rings" aria-hidden />
-          {c.brand}
-        </a>
-        <a lang={other} href={'/' + other + '/recover' + (invalid ? '' : (hash ?? ''))}>
-          {other === 'km' ? 'ខ្មែរ' : 'English'}
-        </a>
+        <Brand locale={locale} />
+        <Language locale={locale} path={'/recover' + (invalid ? '' : (hash ?? ''))} />
       </header>
-      <main>
-        <section>
+      <main className="access recovery">
+        <div className="access-photo" aria-hidden />
+        <section className="card gov-recovery">
           <h1>{hash || done ? t.reset : t.forgot}</h1>
           {!done && <p>{hash ? t.passwordHint : t.recoveryHint}</p>}
-        </section>
-        <section className="card gov-recovery">
+
           {invalid ? (
             <p role="alert">{t.invalid}</p>
           ) : (
@@ -158,17 +159,7 @@ export function Recovery({ locale }: { locale: Locale }) {
                 {hash ? (
                   <>
                     {(['password', 'confirm'] as const).map((key) => (
-                      <label key={key}>
-                        {t[key]}
-                        <input
-                          type="password"
-                          name={key}
-                          autoComplete="new-password"
-                          required
-                          minLength={12}
-                          maxLength={128}
-                        />
-                      </label>
+                      <Password key={key} locale={locale} label={t[key]} name={key} fresh />
                     ))}
                   </>
                 ) : (
@@ -183,7 +174,7 @@ export function Recovery({ locale }: { locale: Locale }) {
           )}
           <div role="status">{msg}</div>
           {hash && <a href={'/' + locale + '/recover'}>{t.again}</a>}
-          <a href={'/' + locale}>{c.login} →</a>
+          <a href={'/' + locale + '#signin'}>{c.login} →</a>
         </section>
       </main>
     </>

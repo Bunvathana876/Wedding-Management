@@ -1,3 +1,5 @@
+import { UserPlus, Search, RefreshCw } from 'lucide-react';
+import { Notice } from '../ui/primitives';
 import { useRef, useState } from 'react';
 import { copy } from '../copy';
 import { labels } from '../planning/labels';
@@ -18,7 +20,7 @@ type Person = {
   link: 'NONE' | 'REVOKED' | 'ACTIVE' | 'EXPIRED';
   expiresAt: string | null;
 };
-type GuestList = ProjectView & {
+export type GuestList = ProjectView & {
   guests: Person[];
   counts: Record<Reply | 'total', number>;
   weddingDate: string | null;
@@ -117,12 +119,16 @@ export function Guests({ locale, id }: Props) {
     <main className="planning coord">
       <ProjectHead {...{ locale, id, row }} part="guests">
         <button className="plain" onClick={() => window.location.reload()}>
-          ↻ {t.refresh}
+          <RefreshCw size={16} /> {t.refresh}
         </button>
-        {editable && <button onClick={() => open({ type: 'addGuest' })}>{t.addGuest}</button>}
+        {editable && (
+          <button onClick={() => open({ type: 'addGuest' })}>
+            <UserPlus size={18} /> {t.addGuest}
+          </button>
+        )}
       </ProjectHead>
       {!action && feedback}
-      {notice && <p role="status">{notice}</p>}
+      {notice && <Notice>{notice}</Notice>}
       {row ? (
         <>
           <div className="guest-counts">
@@ -134,13 +140,16 @@ export function Guests({ locale, id }: Props) {
             ))}
           </div>
           <section className="sheet guest-list">
-            <input
-              type="search"
-              aria-label={t.search}
-              placeholder={t.search}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
+            <div className="guest-search">
+              <Search size={18} />
+              <input
+                type="search"
+                aria-label={t.search}
+                placeholder={t.search}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
             {!visible?.length && <p>{row.guests.length ? t.empty : t.emptyGuests}</p>}
             {visible?.map((g) => (
               <article className="guest-row" key={g.id}>

@@ -1,3 +1,4 @@
+import { BackLink } from '../ui/primitives';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError, errorText, type Locale, type Status } from '../planning/model';
 import { labels } from '../planning/labels';
@@ -106,9 +107,7 @@ export function ProjectHead({
   return (
     <>
       <div className="coord-line">
-        <a className="plan-back" href={path}>
-          ← {t.back}
-        </a>
+        <BackLink href={path}>{t.back}</BackLink>
         <a href={path + (part === 'guests' ? '/checklist' : '/guests')}>
           {part === 'guests' ? t.checklist : t.guests} →
         </a>

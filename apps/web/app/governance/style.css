@@ -15,8 +15,7 @@
 .gov-pages,
 .gov-caption,
 .gov-work,
-.gov-ranks li > div,
-.gov-meter {
+.gov-ranks li > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -42,8 +41,8 @@
   min-width: 0;
   display: block;
   border: 1px solid #728573;
-  background: #fffefa;
-  color: #213d30;
+  background: var(--surface);
+  color: var(--ink);
   width: 100%;
   font: inherit;
   font-weight: 400;
@@ -96,9 +95,7 @@
   justify-content: space-between;
 }
 .gov-totals strong {
-  font:
-    normal clamp(1.6rem, 3.1vw, 2.85rem) / 1.4 Georgia,
-    serif;
+  font: normal clamp(1.6rem, 3.1vw, 2.85rem) / 1.4 var(--display);
   font-variant-numeric: tabular-nums;
 }
 .gov-totals span {
@@ -128,9 +125,6 @@
 }
 .gov-trend td:nth-child(2) {
   width: 40%;
-}
-.gov-meter {
-  flex-wrap: nowrap;
 }
 .gov-strip {
   height: 0.55rem;
@@ -277,12 +271,6 @@
   .gov-trend td:nth-child(2) {
     width: auto;
   }
-  .gov-meter {
-    display: block;
-  }
-  .gov-meter .gov-strip {
-    margin-bottom: 0.45rem;
-  }
   .gov-trend {
     padding: 0.85rem;
   }
@@ -304,5 +292,301 @@
   }
   .directory-header nav {
     gap: 0.65rem 1rem;
+  }
+}
+
+/* Staff work surfaces and account preferences */
+.gov .gov-head {
+  align-items: flex-start;
+}
+.gov-head p {
+  margin: 0.65rem 0 0;
+}
+.report-export {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.report-period {
+  margin-top: 1.5rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--line);
+}
+.report-period .project-filters {
+  margin: 0 auto 0 0;
+  background: #ebf1ec;
+  display: flex;
+  flex-wrap: wrap;
+  border-radius: 0.7rem;
+  padding: 2px;
+}
+.report-period .project-filters button {
+  font-size: 0.87rem;
+  flex: auto;
+  width: auto;
+  padding-inline: 0.75rem;
+}
+.report-period label {
+  flex: 1 1 10rem;
+  max-width: 14rem;
+}
+@media (max-width: 1100px) {
+  .report-period .project-filters {
+    width: 100%;
+  }
+  .report-period label {
+    max-width: none;
+  }
+}
+.gov-work {
+  background: #f8edd4;
+  color: #68461c;
+  border: 1px solid #ecd7a9;
+  padding: 1rem 1.25rem;
+  border-radius: 0.85rem;
+}
+.gov-work small {
+  font-weight: 600;
+}
+.gov-totals {
+  background: var(--deep);
+  color: white;
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+}
+.gov-totals > div {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gov-totals span {
+  color: #e7efe9;
+}
+.gov-totals span svg {
+  color: #eed29d;
+  margin-right: 0.25rem;
+}
+.gov-totals strong {
+  font: 600 clamp(1.35rem, 2.25vw, 2.25rem)/1.45 var(--body);
+}
+.gov .budget-meter {
+  margin: 0.35rem 0 0;
+  height: 0.35rem;
+}
+.gov-totals .budget-meter {
+  background: #426458;
+}
+.gov-totals .budget-meter span {
+  background: #b3e6c8;
+}
+.gov-totals > div:nth-child(3) .budget-meter span {
+  background: #f1c48a;
+}
+.gov-trend td:last-child .budget-meter span {
+  background: #a45336;
+}
+.gov-trend td:nth-child(2) .budget-meter span {
+  background: var(--pine);
+}
+.gov-trend td:nth-child(3) .budget-meter span {
+  background: #a87f3e;
+}
+.gov-trend thead {
+  background: #eef4ef;
+}
+.gov-trend th,
+.gov-trend td {
+  padding: 1rem;
+}
+.gov-trend td:nth-child(n + 2) {
+  width: 23%;
+  font-weight: 600;
+}
+.gov-trend th {
+  font-weight: 600;
+}
+.gov-find {
+  padding: 1rem 1.25rem;
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+}
+.gov .gov-person,
+.gov .gov-entry {
+  padding-block: 1.3rem;
+}
+.gov-entry .meta,
+.gov-person .meta {
+  font-size: 0.82rem;
+}
+.gov-person .gov-on + button {
+  color: var(--danger);
+}
+.gov-list article h3 {
+  font-size: 1.05rem;
+}
+.gov-list .gov-entry h3 {
+  border-left: 3px solid var(--gold);
+  padding-left: 0.75rem;
+}
+.gov-on,
+.gov-off {
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+.gov .account-profile {
+  gap: clamp(1rem, 5vw, 4rem);
+}
+.account-profile > section {
+  border-radius: var(--radius);
+  background:
+    linear-gradient(100deg, #0d352af7, #0d352ace),
+    url(/wedding/rings.webp) center/cover;
+  color: white;
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+  align-self: stretch;
+}
+.account-profile section h1 {
+  color: white;
+}
+.account-profile .sheet a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.profile-mark {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  margin-bottom: 1.25rem;
+  background: #ffedc8;
+  color: var(--pine);
+}
+.record-search {
+  position: relative;
+  max-width: 19rem;
+  margin-left: auto;
+}
+.record-search svg {
+  position: absolute;
+  top: 1rem;
+  left: 0.85rem;
+}
+.catalog .record-search input[type='search'] {
+  padding-left: 2.5rem;
+  margin: 0;
+}
+.admin-row {
+  background: white;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+}
+.admin-row + .admin-row {
+  border-top: 0;
+}
+.admin-row > div {
+  min-width: 0;
+}
+.admin-row:last-of-type {
+  border-radius: 0 0 1rem 1rem;
+}
+.manager .summary + .admin-row {
+  border-radius: 1rem 1rem 0 0;
+}
+.catalog .sections button {
+  font-size: 0.93rem;
+  padding: 0.7rem 0.9rem;
+}
+.catalog .sections button[aria-pressed='true'] {
+  background: var(--pine);
+  color: white;
+}
+.editor .language-fields fieldset {
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: #f2f6f4;
+}
+.editor .choices label {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1040px) {
+  .workspace.staff .workspace-links {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .workspace.staff .workspace-links:has(a:nth-child(2):last-child) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .workspace.staff .workspace-links span {
+    display: block;
+  }
+  .workspace.staff .workspace-links a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 100%;
+    font-size: 0.81rem;
+    line-height: 1.55;
+    text-align: center;
+    padding: 0.45rem;
+    overflow-wrap: anywhere;
+  }
+  .gov-totals {
+    grid-template-columns: 1fr 1.2fr;
+  }
+}
+@media (max-width: 700px) {
+  .workspace.staff .workspace-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gov-filter button {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+  .gov-trend td,
+  .gov-trend th {
+    padding: 0.6rem 0.25rem;
+    font-size: 0.8rem;
+  }
+  .gov-find {
+    padding: 1rem;
+  }
+  .record-search {
+    max-width: 100%;
+    order: 3;
+  }
+  .gov-totals {
+    gap: 1rem;
+    padding: 1rem;
+  }
+  .gov-totals span svg {
+    display: none;
+  }
+}
+@media (max-width: 430px) {
+  .gov-totals {
+    grid-template-columns: 1fr 1fr;
+  }
+  .gov-totals > div:last-child {
+    grid-column: 1/-1;
+  }
+  .gov-totals > div:first-child {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+  }
+  .gov .gov-filter label {
+    min-width: min(100%, 8.5rem);
+  }
+  .work-area .gov .gov-trend {
+    padding: 0.7rem;
   }
 }

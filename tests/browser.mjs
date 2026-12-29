@@ -13,11 +13,11 @@ try {
   await page.getByRole('button',{name:'Create account',exact:true}).click();
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password',{exact:true}).fill(password);
-  await page.locator('form button').click();
+  await page.locator('#access form button').click();
   await page.getByText('Account created. Sign in to continue.').waitFor();
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password',{exact:true}).fill(password);
-  await page.locator('form button').click();
+  await page.locator('#access form button').click();
   await page.getByLabel('Wedding name').fill('គម្រោងសាកល្បង');
   await page.getByRole('button',{name:'Create wedding'}).click();
   await page.getByRole('listitem').getByText('គម្រោងសាកល្បង').waitFor();

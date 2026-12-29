@@ -1,5 +1,6 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { catalogFixtures } from './catalog-fixtures.mjs';
 
 const { db, session, users, cleanup } = catalogFixtures();
@@ -71,6 +72,8 @@ try {
     if (email) await field('email').fill(email);
     await save();
   }
+  await owner.goto(origin + '/en');
+  await button(owner, 'Add to calendar').waitFor();
   await owner.goto(origin + '/en/weddings/' + id);
   await link(owner, /Guests & RSVP/).click();
   await addGuest('Sophea', 'sophea@example.test');
@@ -93,6 +96,12 @@ try {
   visitor.on('request', (req) => urls.push(req.url()));
   await visitor.goto(address);
   await button(visitor, 'I’ll attend').waitFor();
+  const download = visitor.waitForEvent('download');
+  await button(visitor, 'Add to calendar').click();
+  const calendar = await readFile(await (await download).path(), 'utf8');
+  assert.ok(calendar.includes('DTSTART;VALUE=DATE:20350405\r\n'));
+  assert.ok(calendar.includes('SUMMARY:Sokha & Dara\r\nLOCATION:Kampot\r\n'));
+  assert.ok(!calendar.includes(secret) && !/Sophea|Private project|@example/.test(calendar));
   assert.doesNotMatch(await visitor.locator('body').innerText(), /Private project|វិសាល|@example|Sign in/);
   await fits(visitor, 'rsvp');
   await link(visitor, 'ខ្មែរ').click();

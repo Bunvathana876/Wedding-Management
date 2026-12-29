@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { sprint5Fixtures } from './sprint5-fixtures.mjs';
 import { localOnly, mail } from './recovery-fixture.mjs';
 
@@ -48,10 +49,24 @@ try {
   await staff.getByText('Orchid ' + marker, { exact: true }).waitFor();
   await staff.getByText('Current workload', { exact: true }).waitFor();
   await check(staff, 'reports');
+  await button(staff, 'Last 7 days').click();
+  await staff.getByRole('button', { name: 'Last 7 days', pressed: true }).waitFor();
+  const exportLink = link(staff, 'Export daily CSV');
+  await exportLink.waitFor();
+  const from = await field(staff, 'from').inputValue();
+  const to = await field(staff, 'to').inputValue();
+  assert.equal(Date.parse(to) - Date.parse(from), 6 * 86400000);
+  const download = staff.waitForEvent('download');
+  await exportLink.click();
+  const file = await download;
+  assert.equal(file.suggestedFilename(), 'bookings-' + from + '-' + to + '.csv');
+  const csv = await readFile(await file.path(), 'utf8');
+  assert.match(csv, /^\uFEFFDate,Requests,Ever confirmed,Cancelled(\r\n\d{4}-\d\d-\d\d,\d+,\d+,\d+)+$/);
   await field(staff, 'from').fill('2041-01-01');
   await field(staff, 'to').fill('2041-01-31');
   await button(staff, 'Apply').click();
   await staff.getByText('No matching records.', { exact: true }).first().waitFor();
+  assert.equal(await exportLink.count(), 0);
   await viewer.goto(origin + '/km/reports');
   await viewer.getByText('អ័រគីដេ ' + marker, { exact: true }).waitFor();
   await check(viewer, 'reports-km');
@@ -133,7 +148,7 @@ try {
   await anon.goto(origin + '/en');
   await field(anon, 'email').fill(address);
   await field(anon, 'password').fill('New password 9876');
-  await anon.locator('form button').click();
+  await anon.locator('#access form button').click();
   await link(anon, 'My account').waitFor();
   await link(anon, 'My account').click();
   await field(anon, 'preferredLocale').selectOption('km');
@@ -144,7 +159,7 @@ try {
   await anon.goto(origin + '/en');
   await field(anon, 'email').fill(address);
   await field(anon, 'password').fill('New password 9876');
-  await anon.locator('form button').click();
+  await anon.locator('#access form button').click();
   await anon.waitForURL('**/km');
   await link(anon, 'គណនីរបស់ខ្ញុំ').waitFor();
   assert.deepEqual(errors, []);

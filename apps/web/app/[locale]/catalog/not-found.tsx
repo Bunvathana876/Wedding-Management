@@ -1,12 +1,12 @@
 'use client';
 import { useParams } from 'next/navigation';
-import { CatalogHeader } from '../../catalog-header';
+import { PublicHeader } from '../../ui/navigation';
 
 export default function UnavailableListing() {
   const locale = useParams().locale === 'km' ? 'km' : 'en';
   return (
     <>
-      <CatalogHeader locale={locale} path="/catalog" />
+      <PublicHeader locale={locale} path="/catalog" />
       <main className="catalog">
         <h1>{locale === 'en' ? 'Listing unavailable' : 'មិនមានព័ត៌មាននេះទេ'}</h1>
         <a href={'/' + locale + '/catalog'}>

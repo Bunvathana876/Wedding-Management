@@ -9,6 +9,7 @@
     "node": ">=24.8 <25"
   },
   "scripts": {
+    "start": "zsh scripts/start-local.zsh",
     "generate": "prisma generate",
     "migrate": "prisma migrate deploy",
     "seed": "node prisma/seed.cjs",

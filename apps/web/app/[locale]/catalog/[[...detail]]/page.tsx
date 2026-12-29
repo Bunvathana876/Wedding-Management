@@ -1,8 +1,11 @@
 import { notFound } from 'next/navigation';
 import type { Locale, ShopSummary, ShopDetail, Category, PackageDetail } from '../../../catalog-types';
 import { translated, categoryName, locationName, caption, money } from '../../../catalog-types';
-import { CatalogHeader } from '../../../catalog-header';
-import { CatalogPhoto } from '../../../catalog-photo';
+import { PublicHeader } from '../../../ui/navigation';
+import { FilterDrawer, Gallery, OrderSelect } from '../../../ui/directory';
+import { BookingLink, Listing, PackageActions } from '../../../listing';
+import { ArrowUpRight, Search as SearchIcon } from 'lucide-react';
+
 export const dynamic = 'force-dynamic';
 type Search = Record<string, string | string[] | undefined>;
 type Results<T> = { items: T[]; total: number; page: number; size: number };
@@ -52,8 +55,10 @@ export default async function CatalogPage({
     const v = raw[key];
     if (typeof v === 'string' && v.trim()) filters.set(key, v.trim());
   }
+  const order = typeof raw.order === 'string' && ['name', 'low', 'high'].includes(raw.order) ? raw.order : '';
   function link(path = '', mode = view, page = filters.get('page')) {
     const next = new URLSearchParams(filters);
+    if (order) next.set('order', order);
     if (mode === 'packages') next.set('view', mode);
     if (page) next.set('page', page);
     else next.delete('page');
@@ -85,7 +90,7 @@ export default async function CatalogPage({
         <>
           {home}
           <div className="feature">
-            {photos.length > 0 && <CatalogPhoto item={photos[0]} locale={locale} />}
+            {photos.length > 0 && <Gallery photos={photos} locale={locale} />}
             <div>
               <div className="category-line">{categoriesOf(shop, locale)}</div>
               <h1>{tr?.name}</h1>
@@ -106,24 +111,18 @@ export default async function CatalogPage({
             {shop.packages.map((p) => {
               const tr = translated(p.package_translations, locale);
               return (
-                <a key={p.id} className="package-row" href={packagePath(p.id)}>
-                  <h3>{tr?.name}</h3>
+                <article key={p.id} className="package-row">
+                  <h3 id={'package-' + p.id}>
+                    <a className="listing-link" href={packagePath(p.id)}>
+                      {tr?.name} <ArrowUpRight size={18} aria-hidden />
+                    </a>
+                  </h3>
                   <p>{tr?.description}</p>
-                  <strong>{money(p.advertised_usd)} ↗</strong>
-                </a>
+                  <PackageActions item={p} locale={locale} />
+                </article>
               );
             })}
           </div>
-          {photos.length > 1 && (
-            <div className="tiles gallery">
-              {photos.slice(1).map((m) => (
-                <figure key={m.id}>
-                  <CatalogPhoto item={m} locale={locale} />
-                  <figcaption>{caption(m, locale)}</figcaption>
-                </figure>
-              ))}
-            </div>
-          )}
         </>
       );
     } else {
@@ -131,20 +130,18 @@ export default async function CatalogPage({
       if (!p) notFound();
       const tr = translated(p.package_translations, locale);
       const shop = p.shops;
+      const portfolio = await read<ShopDetail>('shops/' + shop.id);
+      const photos = (portfolio?.shop_media ?? shop.shop_media).filter((m) => m.kind === 'PHOTO');
       content = (
         <>
           {home}
           <div className="feature">
-            {shop.shop_media.length > 0 && <CatalogPhoto item={shop.shop_media[0]} locale={locale} />}
+            {photos.length > 0 && <Gallery photos={photos} locale={locale} />}
             <div>
               <a href={shopPath(shop.id)}>{translated(shop.shop_translations, locale)?.name} ↗</a>
-              <h1>{tr?.name}</h1>
+              <h1 id={'package-' + p.id}>{tr?.name}</h1>
               <strong className="price">{money(p.advertised_usd)}</strong>
-              <div>
-                <a className="booking-button" href={'/' + locale + '/bookings?package=' + p.id}>
-                  {t('Request booking', 'ស្នើសុំកក់សេវា')}
-                </a>
-              </div>
+              <BookingLink item={p} locale={locale} />
               <p className="prose">{tr?.description}</p>
               <h2>{t('Included services', 'សេវាដែលរួមបញ្ចូល')}</h2>
               <p className="prose">{tr?.inclusions}</p>
@@ -162,6 +159,20 @@ export default async function CatalogPage({
       read<Category[]>('categories'),
     ]);
     const services = view === 'packages';
+    type Entry = ShopDetail | PackageDetail;
+    const title = (item: Entry) =>
+      translated('shops' in item ? item.package_translations : item.shop_translations, locale)?.name ?? '';
+    const price = (item: Entry) => Number(('shops' in item ? item : item.packages[0])?.advertised_usd);
+    const items = result?.items.slice() ?? [];
+    if (order === 'name') items.sort((a, b) => title(a).localeCompare(title(b), locale));
+    if (order === 'low' || order === 'high')
+      items.sort((a, b) => {
+        const left = price(a),
+          right = price(b);
+        if (!Number.isFinite(left) || !Number.isFinite(right))
+          return Number.isFinite(right) ? 1 : Number.isFinite(left) ? -1 : 0;
+        return order === 'low' ? left - right : right - left;
+      });
     const reset = base + (services ? '?view=packages' : '');
     content = (
       <>
@@ -183,45 +194,53 @@ export default async function CatalogPage({
               name="q"
               type="search"
               maxLength={160}
-              placeholder={t('Shop or service name', 'ឈ្មោះហាង ឬសេវាកម្ម')}
+              placeholder={t('Shop or service', 'ហាង ឬសេវា')}
               defaultValue={filters.get('q') ?? ''}
             />
           </label>
-          <label>
-            {t('Category', 'ប្រភេទ')}
-            <select name="category" defaultValue={filters.get('category') ?? ''}>
-              <option value="">{t('All categories', 'គ្រប់ប្រភេទ')}</option>
-              {categories?.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {categoryName(c, locale)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t('Location', 'ទីតាំង')}
-            <input
-              name="location"
-              maxLength={160}
-              placeholder={t('City or province', 'ក្រុង ឬខេត្ត')}
-              defaultValue={filters.get('location') ?? ''}
-            />
-          </label>
-          {(['min', 'max'] as const).map((k) => (
-            <label key={k}>
-              {k === 'min' ? t('Min USD', 'អប្បបរមា USD') : t('Max USD', 'អតិបរមា USD')}
+          <FilterDrawer
+            locale={locale}
+            active={['location', 'category', 'min', 'max'].filter((key) => filters.has(key)).length}
+          >
+            <label>
+              {t('Category', 'ប្រភេទ')}
+              <select name="category" defaultValue={filters.get('category') ?? ''}>
+                <option value="">{t('All categories', 'គ្រប់ប្រភេទ')}</option>
+                {categories?.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {categoryName(c, locale)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t('Location', 'ទីតាំង')}
               <input
-                type="number"
-                name={k}
-                placeholder={k === 'min' ? '0' : t('Any', 'ទាំងអស់')}
-                min="0"
-                max="9999999999.99"
-                step=".01"
-                defaultValue={filters.get(k) ?? ''}
+                name="location"
+                maxLength={160}
+                placeholder={t('City or province', 'ក្រុង ឬខេត្ត')}
+                defaultValue={filters.get('location') ?? ''}
               />
             </label>
-          ))}
-          <button>{t('Search', 'ស្វែងរក')}</button>
+            {(['min', 'max'] as const).map((k) => (
+              <label key={k}>
+                {k === 'min' ? t('Min USD', 'អប្បបរមា USD') : t('Max USD', 'អតិបរមា USD')}
+                <input
+                  type="number"
+                  name={k}
+                  placeholder={k === 'min' ? '0' : t('Any', 'ទាំងអស់')}
+                  min="0"
+                  max="9999999999.99"
+                  step=".01"
+                  defaultValue={filters.get(k) ?? ''}
+                />
+              </label>
+            ))}
+          </FilterDrawer>
+          <OrderSelect locale={locale} order={order} paginated={!!result && result.total > result.size} />
+          <button>
+            <SearchIcon size={18} /> {t('Search', 'ស្វែងរក')}
+          </button>
         </form>
         <div className="summary">
           {result ? (
@@ -229,47 +248,21 @@ export default async function CatalogPage({
               {result.total} {t(result.total === 1 ? 'result' : 'results', 'លទ្ធផល')}
             </span>
           ) : (
-            <span role="alert">
-              {t('Check your filters and price range.', 'សូមពិនិត្យតម្រង និងចន្លោះតម្លៃ។')}
-            </span>
+            <span role="alert">{t('Check your filters and price range.', 'សូមពិនិត្យតម្រង និងចន្លោះតម្លៃ។')}</span>
           )}
-          {filters.size > 0 && <a href={reset}>{t('Clear filters', 'សម្អាតតម្រង')}</a>}
+          {(filters.size > 0 || order) && <a href={reset}>{t('Clear filters', 'សម្អាតតម្រង')}</a>}
         </div>
         {result && (
           <>
             <div className="tiles">
-              {result.items.map((item) => {
-                const shop = 'shops' in item ? item.shops : item;
-                const shopName = translated(shop.shop_translations, locale)?.name;
-                const pkg = 'shops' in item ? item : item.packages[0];
-                const title = services && pkg ? translated(pkg.package_translations, locale)?.name : shopName;
-                return (
-                  <a
-                    className="listing"
-                    key={item.id}
-                    href={services ? packagePath(item.id) : shopPath(item.id)}
-                  >
-                    <CatalogPhoto item={shop.shop_media[0]} locale={locale} />
-                    <div className="category-line">{categoriesOf(shop, locale)}</div>
-                    <h2>{title}</h2>
-                    <span className="location">
-                      {services && shopName + ' · '}
-                      {locationName(shop, locale)}
-                    </span>
-                    <div className="listing-foot">
-                      <span>
-                        {pkg && (
-                          <>
-                            {!services && t('From ', 'ចាប់ពី ')}
-                            <strong>{money(pkg.advertised_usd)}</strong>
-                          </>
-                        )}
-                      </span>
-                      <span aria-hidden="true">↗</span>
-                    </div>
-                  </a>
-                );
-              })}
+              {items.map((item) => (
+                <Listing
+                  key={item.id}
+                  locale={locale}
+                  item={item}
+                  href={services ? packagePath(item.id) : shopPath(item.id)}
+                />
+              ))}
             </div>
             {!result.items.length && (
               <div className="empty">
@@ -296,7 +289,7 @@ export default async function CatalogPage({
   }
   return (
     <>
-      <CatalogHeader locale={locale} path={link(path).slice(locale.length + 1)} />
+      <PublicHeader locale={locale} path={link(path).slice(locale.length + 1)} />
       <main className="catalog">{content}</main>
     </>
   );

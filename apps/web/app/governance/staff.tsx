@@ -1,8 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { api, ApiError, dateLabel, errorText, numberLabel, type Locale } from '../planning/model';
+import { api, ApiError, dateLabel, errorText, localDay, numberLabel, type Locale } from '../planning/model';
 import { office, actions } from './labels';
 import { stamp } from '../booking/model';
 import { copy } from '../copy';
+import {
+  ArrowUpRight,
+  CalendarCheck,
+  ClipboardCheck,
+  ClipboardList,
+  CircleDollarSign,
+  CircleX,
+  Download,
+  ListFilter,
+} from 'lucide-react';
+import { Meter, Notice } from '../ui/primitives';
 import { Modal } from '../coordination/common';
 
 type Rank = { en: string; km: string; requests: number };
@@ -118,13 +129,25 @@ function Ranking({ locale, rows, title }: { locale: Locale; rows: Rank[]; title:
   );
 }
 export function Reports({ locale }: { locale: Locale }) {
-  const { data, apply, busy, status } = useData<Report>('reports/overview', locale),
+  const { data, apply, busy, status, reload } = useData<Report>('reports/overview', locale),
     t = office[locale],
     n = (v: number) => numberLabel(v, locale);
   const [all, setAll] = useState(false);
+  const icons = [ClipboardList, CalendarCheck, CircleX, CircleDollarSign];
   const a = data?.totals,
     w = data?.workload;
   const peak = Math.max(1, ...(data?.trend.map((d) => d.requests) ?? []));
+  const en = locale === 'en';
+  const now = Date.now();
+  const today = localDay(new Date(now).toISOString());
+  const csv =
+    data &&
+    [
+      [t.date, t.requested, t.accepted, t.cancelled],
+      ...data.trend.map((day) => [day.date, day.requests, day.converted, day.cancelled]),
+    ]
+      .map((row) => row.join(','))
+      .join('\r\n');
   return (
     <main className="planning gov">
       <div className="gov-head">
@@ -132,24 +155,59 @@ export function Reports({ locale }: { locale: Locale }) {
           <h1>{t.insights}</h1>
           <p className="meta">{t.rangeHelp}</p>
         </div>
-        <form className="gov-filter" onSubmit={apply}>
-          <Dates data={data} locale={locale} />
-          <button disabled={busy}>{t.apply}</button>
-        </form>
+        {data && !busy && data.trend.length > 0 && (
+          <a
+            className="report-export"
+            download={`bookings-${data.from}-${data.to}.csv`}
+            href={'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv)}
+          >
+            <Download size={18} /> {en ? 'Export daily CSV' : 'ទាញយកទិន្នន័យប្រចាំថ្ងៃ CSV'}
+          </a>
+        )}
       </div>
+      <form className="gov-filter report-period" onSubmit={apply}>
+        <div className="project-filters">
+          {[1, 7, 30].map((days) => {
+            const from = localDay(new Date(now - (days - 1) * 86400000).toISOString());
+            return (
+              <button
+                key={days}
+                type="button"
+                disabled={busy}
+                aria-pressed={data?.from === from && data.to === today}
+                onClick={(event) => {
+                  event.currentTarget.form?.reset();
+                  setAll(false);
+                  reload(new URLSearchParams({ from, to: today }));
+                }}
+              >
+                {days === 1 ? (en ? 'Today' : 'ថ្ងៃនេះ') : en ? `Last ${days} days` : `${n(days)} ថ្ងៃចុងក្រោយ`}
+              </button>
+            );
+          })}
+        </div>
+        <Dates key={data?.from + '/' + data?.to} data={data} locale={locale} />
+        <button disabled={busy}>
+          <ListFilter size={16} /> {t.apply}
+        </button>
+      </form>
       {status}
       {data && a && (
         <>
           {w && (
             <a className="gov-work" href={'/' + locale + '/admin/bookings'}>
-              <strong>{t.today}</strong>
+              <strong>
+                <ClipboardCheck size={20} /> {t.today}
+              </strong>
               <span>
                 {t.review} · {n(w.pendingBookings)}
               </span>
               <span>
                 {t.pending} · {n(w.pendingCancellations)}
               </span>
-              <small>{t.allTime} ↗</small>
+              <small>
+                {t.allTime} <ArrowUpRight size={17} />
+              </small>
             </a>
           )}
           <div className="gov-totals">
@@ -164,12 +222,19 @@ export function Reports({ locale }: { locale: Locale }) {
                   '.' +
                   a.agreedUsd.split('.')[1],
               ],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <span>{k}</span>
-                <strong>{v}</strong>
-              </div>
-            ))}
+            ].map(([k, v], i) => {
+              const Icon = icons[i];
+              return (
+                <div key={k}>
+                  <span>
+                    <Icon size={18} /> {k}
+                  </span>
+                  <strong>{v}</strong>
+                  {i === 1 && <Meter value={a.conversionRate} total={100} />}
+                  {i === 2 && <Meter value={a.cancellationRate} total={100} />}
+                </div>
+              );
+            })}
           </div>
           <div className="gov-caption">
             <span>
@@ -186,7 +251,7 @@ export function Reports({ locale }: { locale: Locale }) {
               <p>{t.empty}</p>
             ) : (
               <>
-                <table>
+                <table aria-label={t.trend}>
                   <thead>
                     <tr>
                       <th>{t.date}</th>
@@ -203,15 +268,17 @@ export function Reports({ locale }: { locale: Locale }) {
                         <tr key={day.date}>
                           <th scope="row">{dateLabel(day.date, locale)}</th>
                           <td>
-                            <div className="gov-meter">
-                              <div aria-hidden className="gov-strip">
-                                <i style={{ width: (day.requests / peak) * 100 + '%' }} />
-                              </div>
-                              {n(day.requests)}
-                            </div>
+                            {n(day.requests)}
+                            <Meter value={day.requests} total={peak} />
                           </td>
-                          <td>{n(day.converted)}</td>
-                          <td>{n(day.cancelled)}</td>
+                          <td>
+                            {n(day.converted)}
+                            <Meter value={day.converted} total={peak} />
+                          </td>
+                          <td>
+                            {n(day.cancelled)}
+                            <Meter value={day.cancelled} total={peak} />
+                          </td>
                         </tr>
                       ))}
                   </tbody>
@@ -314,10 +381,12 @@ export function Directory({ locale, audit }: { locale: Locale; audit: boolean })
             </label>
           </>
         )}
-        <button disabled={busy}>{t.apply}</button>
+        <button disabled={busy}>
+          <ListFilter size={16} /> {t.apply}
+        </button>
       </form>
       {status}
-      <div role="status">{saved}</div>
+      {saved && <Notice>{saved}</Notice>}
       {data && (
         <>
           <div className="gov-list sheet">
