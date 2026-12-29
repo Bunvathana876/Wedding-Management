@@ -1,25 +1,42 @@
-# Wedding Management
+# Wedding Management · Sprint 13
 
-**Sprint 9 · ការបង្ហាញសារណា** — [Bilingual demo guide](docs/sprint-9/README.md) · [Final verification](docs/sprint-9/verification.md) · [Offline walkthrough](docs/sprint-9/Offline-demo.html)
+A Khmer and English wedding planner and service directory. Couples can plan events, manage RSVPs, track expenses and book services. Administrators manage the directory and review bookings. Managers can review aggregate reports.
 
-For the thesis defense, use the separate sample environment on [port 3019](http://localhost:3019/km). Run `npm run demo`, `npm run demo:check`, then `npm run demo:open`. Use `npm run demo -- --fresh` before the defense to renew the two offers. Keep the generated `.defense/` directory private. The standard installation below remains on port 3000.
+**[Latest updates and roadmap](docs/UPDATE.md)** · [Docker setup](#start-with-docker-compose) · [Source setup](#run-from-source) · [Testing](#verify) · [HTTP API](#http-contract)
 
-**Sprint 8 · ឯកសារសារណា** — [Bilingual thesis, deployment guide, user acceptance tests and defense materials](docs/sprint-8/README.md). The [offline UAT register](docs/sprint-8/UAT.html) starts with all human results pending.
+## New in December 2026
 
-A Khmer/English wedding planning and booking thesis for a four-person team. Sprint 7 adds staff reports, account settings, customer suspension, password recovery and an administrator audit log. Couples can plan weddings, request bookings, track budgets and tasks, manage guests and collect RSVPs. See the [thesis validation guide](docs/thesis-validation.md) for evidence and acceptance checks. See the [requirements baseline and backlog](docs/baseline.md) for acceptance rules and provisional defaults. The [logical schema review](docs/database.md) explains the 27 application tables and how the teacher’s directory design informed them.
+- **Guests & RSVP** — Combine attendance and invitation filters, then print a check-in list for the guests currently shown.
+- **Wedding plan** — Export the whole schedule or one selected day as an iCalendar file.
+- **GitHub Actions** — Check English and Khmer layouts at nine screen widths and run automated accessibility scans.
+
+## Choose how to run the app
+
+| Setup | Browser | PostgreSQL from the host |
+| --- | --- | --- |
+| Existing macOS build with `npm start` | [Khmer](http://localhost:3013/km) · [English](http://localhost:3013/en) | Configured by `DATABASE_URL` |
+| Docker Compose with the included override | [Khmer](http://localhost:3001/km) · [English](http://localhost:3001/en) | `127.0.0.1:5435` |
+| Separate API and web processes | [Khmer](http://localhost:3000/km) · [English](http://localhost:3000/en) | Configured by `DATABASE_URL` |
+
+### Restart an existing macOS build
+
+Run `npm start` from the project root. The launcher requires an existing build and migrated database. If you need to rebuild for this launcher, run `API_INTERNAL_URL=http://127.0.0.1:4013 npm run build` first. Next.js sets the API proxy destination at build time.
+
+The launcher checks the shell, then `.env.local`, then `.env` for `DATABASE_URL`. If none is set, it tries the local Homebrew PostgreSQL database `wedding_sprint13`. To start the Compose database automatically, start Docker Desktop and put `START_COMPOSE_DB=1` and a matching database URL in `.env.local`. An exported `DATABASE_URL` skips automatic startup.
 
 ## Start with Docker Compose
 
-Install Docker with Compose and run from the repository root. The first build downloads Node, PostgreSQL and npm dependencies.
+From the repository root, run `cp -n .env.example .env` to create a local configuration if needed. The included [Compose override](compose.override.yaml) changes the host ports from the sample defaults. For a fresh setup, set `WEB_ORIGIN=http://localhost:3001` in `.env` and change the host port in `DATABASE_URL` from `5434` to `5435`. Keep the database name and credentials consistent with the database you intend to use.
 
 ```sh
-cp -n .env.example .env
 docker compose up -d --build
 docker compose ps
-curl http://localhost:3000/api/health
+curl http://localhost:3001/api/health
 ```
 
-Open [Wedding Management in Khmer](http://localhost:3000/km) or [English](http://localhost:3000/en). Create an account, sign in, create a named wedding, switch languages, then sign out. The same account and projects work in both languages. Run `docker compose logs api web migrate` to troubleshoot and `docker compose down` to stop. The database uses a named volume.
+The links in the usage guide below use the Compose port. If you chose another setup, use its browser port instead.
+
+Open [Wedding Management in Khmer](http://localhost:3001/km) or [English](http://localhost:3001/en). Create an account, sign in, create a named wedding, switch languages, then sign out. The same account and projects work in both languages. Run `docker compose logs api web migrate` to troubleshoot and `docker compose down` to stop. The database uses a named volume.
 
 The migration service waits for PostgreSQL, deploys all eight migrations and seeds the language codes. For local development the sample password is intentionally public. Choose a private URL-safe database password before using real data and keep the connection URL consistent. Serve the app over HTTPS and set WEB_ORIGIN to its exact public origin before external use. The web server proxies /api to NestJS. API_INTERNAL_URL configures Next.js rewrites at build time and server-rendered catalog reads at runtime. Only the web port and the loopback database port are published.
 
@@ -27,7 +44,7 @@ The migration service waits for PostgreSQL, deploys all eight migrations and see
 
 Open **My account** (គណនីរបស់ខ្ញុំ) to edit your display name and preferred language. Saving a new language switches the profile screen and sets the language on subsequent sign-ins. The language links remain available for temporary changes. Email and role cannot be changed from the profile.
 
-Use [Forgot password?](http://localhost:3000/en/recover) or [ភ្លេចពាក្យសម្ងាត់?](http://localhost:3000/km/recover) to request an expiring link. The same response is shown for active, unknown and suspended addresses. Use a registered test account for a local demonstration. On localhost with both relay settings empty, the API writes a private test message on its own host. Read the latest message from that host, substituting your test address.
+Use [Forgot password?](http://localhost:3001/en/recover) or [ភ្លេចពាក្យសម្ងាត់?](http://localhost:3001/km/recover) to request an expiring link. The same response is shown for active, unknown and suspended addresses. Use a registered test account for a local demonstration. On localhost with both relay settings empty, the API writes a private test message on its own host. Read the latest message from that host, substituting your test address.
 
 ```sh
 docker compose exec api node prisma/local-mail.cjs person@example.test
@@ -48,18 +65,20 @@ docker compose exec api npm run grant-admin -- manager@example.test MANAGER
 ```
 
 - Customers see their own task progress, guest count and scheduled event count under **My weddings**.
-- Administrators and managers can open [Reports](http://localhost:3000/en/reports) or [របាយការណ៍](http://localhost:3000/km/reports). Filter by request date in Phnom Penh. Reports include daily trends, conversions, cancellations, agreed service value and the ten most requested shops and categories. Managers have read-only aggregate access.
-- Administrators also see the current verification and cancellation workload across all dates. Open [Customers](http://localhost:3000/en/admin/customers) to search and suspend or reactivate a customer. Suspension revokes sessions and reset grants. Existing wedding and booking data stays intact.
-- [Audit log](http://localhost:3000/en/admin/audit) lists administrative actions, account events and booking changes. Filter by date, action or actor/record UUID. Only administrators may view these records. See [report definitions and audit coverage](docs/database.md#sprint-7-account-security-reporting-and-audit).
+- Administrators and managers can open [Reports](http://localhost:3001/en/reports) or [របាយការណ៍](http://localhost:3001/km/reports). Filter by request date in Phnom Penh. Reports include daily trends, conversions, cancellations, agreed service value and the ten most requested shops and categories. Managers have read-only aggregate access.
+- Administrators also see the current verification and cancellation workload across all dates. Open [Customers](http://localhost:3001/en/admin/customers) to search and suspend or reactivate a customer. Suspension revokes sessions and reset grants. Existing wedding and booking data stays intact.
+- [Audit log](http://localhost:3001/en/admin/audit) lists administrative actions, account events and booking changes. Filter by date, action or actor/record UUID. Only administrators may view these records. See [report definitions and audit coverage](docs/database.md#sprint-7-account-security-reporting-and-audit).
 
 ## Plan a wedding
 
-Sign in as a customer at the [Khmer workspace](http://localhost:3000/km) or [English workspace](http://localhost:3000/en). Each account can manage several private wedding projects.
+Sign in as a customer at the [Khmer workspace](http://localhost:3001/km) or [English workspace](http://localhost:3001/en). Each account can manage several private wedding projects.
 
 1. Give the project a name. Enter both partners’ names and the wedding date now or add them later. Open the project from **My weddings**. Under **Edit details**, you can also set the location and private notes.
 2. Choose **Add event** to schedule a ceremony, reception, photo session or other activity. Enter its name and start and end dates and times. Location and description are optional. You can schedule activities on different days and across midnight.
 3. Select a calendar date to filter the agenda and use that date for a new event. **Show all events** restores the full schedule. Overlap warnings allow parallel activities. The wedding countdown and event calendar use Phnom Penh time (UTC+7) regardless of the browser timezone. Changing the main wedding date leaves events at their original times.
 4. Edit or remove individual events. Mark a project complete or archive it to make it read-only. Reopen or restore it to resume planning. The list can be filtered by status.
+
+Select **Export schedule** to download all events as an `.ics` file. Select a calendar date and use **Export this day** to download only the visible events. An overnight event keeps its original start and end times. Use **Show all events** to clear the date filter.
 
 The setup indicator counts the couple’s names, the wedding date and the first scheduled event. The wedding checklist tracks the actual tasks separately. An existing project created with just a name remains editable. Switching languages preserves the project URL and the original text the couple entered.
 
@@ -69,6 +88,8 @@ The setup indicator counts the couple’s names, the wedding date and the first 
 2. Choose **Create invitation**, check the deadline in Phnom Penh time and copy the private link while the dialog is open. Share it directly with that person. Anyone with the link can see this invitation and change its answer until the deadline. The app does not send email or SMS.
 3. Try the link in a private browser window. Switch between Khmer and English, accept or decline, and return to the owner’s guest list to check the totals. The guest needs no account. The owner can record a reply received offline or reset it to pending.
 4. Use **Replace link** if the link was lost or shared by mistake. Both replacement and revocation invalidate the old link while preserving attendance. Removing the guest deletes the invitation and reply. Completing or archiving a wedding suspends access. Reopening it restores links that are still valid.
+
+For follow-up, choose **Pending** and **No active link** to find guests who still need a way to respond. Choose **Clear filters** to reset the list. For the reception, select **Attending** and choose **Print check-in list**. The printout includes guest names, attendance responses and blank checkboxes. It omits email addresses and invitation links.
 
 Links use the origin displayed in your browser. A localhost link works only on this computer. For other devices, serve the web app through a reachable HTTPS origin, set `WEB_ORIGIN` to that exact origin, restart the stack and create invitations there. The default Compose ports are bound to loopback. Keep the database private. The secret follows the URL fragment marker and is submitted in a POST body. Keep invitation links and request bodies out of logs and screenshots.
 
@@ -82,7 +103,7 @@ Customers also see guest replies and booking updates. Administrators see incomin
 
 ## Browse and manage the catalog
 
-Open the [English directory](http://localhost:3000/en/catalog) or [Khmer directory](http://localhost:3000/km/catalog). Both are public. Select Shops or Service packages, search in either language and combine category, location and inclusive USD filters. Switching languages or opening a detail page preserves the query. Prices are advertised amounts. Customers arrange payment directly with the shop.
+Open the [English directory](http://localhost:3001/en/catalog) or [Khmer directory](http://localhost:3001/km/catalog). Both are public. Select Shops or Service packages, search in either language and combine category, location and inclusive USD filters. Switching languages or opening a detail page preserves the query. Prices are advertised amounts. Customers arrange payment directly with the shop.
 
 The normal seed creates the two languages. To populate a local demonstration with three fictional shops, sample packages and placeholder phone numbers, run the following once. Repeating it skips previously created shops and preserves edits.
 
@@ -96,22 +117,22 @@ Public registration creates customers. To grant administrator access, register a
 docker compose exec api npm run grant-admin -- admin@example.test
 ```
 
-Sign in again and open **Manage catalog** in the workspace. The [English editor](http://localhost:3000/en/admin/catalog) and [Khmer editor](http://localhost:3000/km/admin/catalog) share the same records.
+Sign in again and open **Manage catalog** in the workspace. The [English editor](http://localhost:3001/en/admin/catalog) and [Khmer editor](http://localhost:3001/km/admin/catalog) share the same records.
 
 1. Create an active category, then create a shop with its name, description, location in both languages and phone number. Select one or more categories and check Published to list it.
 2. Add a resource for the shop, such as a photography team or hall. Enter a package with both translations, included services and the advertised USD amount. Select an eligible resource and publish.
 3. Add bilingual media captions. Upload a JPEG, PNG or WebP up to 4 MiB, supply a direct Unsplash photo URL, or enter a YouTube watch link. Uploaded images are limited to 16 megapixels and converted to WebP.
 4. To hide a listing, edit it and clear Published or Active. Deactivation preserves historical booking links. A shop also disappears if its last category is deactivated. A package disappears if it has no active eligible resource or its shop becomes hidden.
 
-The [budget, booking, planning and catalog API explorer](http://localhost:3000/api/docs) documents requests and session requirements. The machine-readable contract lives at [/api/openapi.json](http://localhost:3000/api/openapi.json).
+The [budget, booking, planning and catalog API explorer](http://localhost:3001/api/docs) documents requests and session requirements. The machine-readable contract lives at [/api/openapi.json](http://localhost:3001/api/openapi.json).
 
 ## Request and confirm a service
 
 Use separate customer and administrator browser profiles for a demonstration. Use the operator command above to grant the staff role. The system has no vendor accounts. The administrator contacts the shop outside the app. Customers pay the shop directly.
 
-1. As a customer, create a future event in an active project. Browse [English packages](http://localhost:3000/en/catalog?view=packages) or [Khmer packages](http://localhost:3000/km/catalog?view=packages), open a service and choose **Request booking**. Select the wedding and event. Keep the full event time or shorten it and choose **Send request**. Signing in or switching languages preserves the package selection.
-2. As an administrator, open [Review bookings](http://localhost:3000/en/admin/bookings) or [ពិនិត្យការកក់](http://localhost:3000/km/admin/bookings). Choose **Start verification**, then **Check availability**. Contact the shop, select an eligible resource, enter the quoted price, tick the verification box and choose **Send offer**. If the shop declines, reject the request with a customer-visible reason before issuing an offer.
-3. As the customer, refresh [My bookings](http://localhost:3000/en/bookings) or [ការកក់របស់ខ្ញុំ](http://localhost:3000/km/bookings). Check the service time, price and expiry before choosing **Accept and confirm**. Only successful acceptance reserves the time. If another booking or a manual block wins the slot, the request stays unconfirmed. The customer may retry if availability returns, or cancel and request another time.
+1. As a customer, create a future event in an active project. Browse [English packages](http://localhost:3001/en/catalog?view=packages) or [Khmer packages](http://localhost:3001/km/catalog?view=packages), open a service and choose **Request booking**. Select the wedding and event. Keep the full event time or shorten it and choose **Send request**. Signing in or switching languages preserves the package selection.
+2. As an administrator, open [Review bookings](http://localhost:3001/en/admin/bookings) or [ពិនិត្យការកក់](http://localhost:3001/km/admin/bookings). Choose **Start verification**, then **Check availability**. Contact the shop, select an eligible resource, enter the quoted price, tick the verification box and choose **Send offer**. If the shop declines, reject the request with a customer-visible reason before issuing an offer.
+3. As the customer, refresh [My bookings](http://localhost:3001/en/bookings) or [ការកក់របស់ខ្ញុំ](http://localhost:3001/km/bookings). Check the service time, price and expiry before choosing **Accept and confirm**. Only successful acceptance reserves the time. If another booking or a manual block wins the slot, the request stays unconfirmed. The customer may retry if availability returns, or cancel and request another time.
 4. Use **Status history** on a booking to review its changes. Customers may cancel before confirmation. Confirmed bookings stay reserved until a cancellation is approved. After the service ends an administrator can mark it fulfilled if there is no pending request.
 5. Staff can use **Unavailable times** to add or release a manual block. A block and a confirmed booking cannot overlap for the same resource. The admin-only reason and resource names are hidden from customers.
 
@@ -119,13 +140,13 @@ Provisional defaults use one eligible resource per booking, USD with two decimal
 
 ## Cancel a confirmed booking
 
-1. Open [My bookings](http://localhost:3000/en/bookings) or [ការកក់របស់ខ្ញុំ](http://localhost:3000/km/bookings). On a confirmed service, open **Request cancellation**, enter a reason and submit. The booking stays confirmed, its time stays reserved and it remains part of the confirmed service total.
-2. With an administrator account, open [Review bookings](http://localhost:3000/en/admin/bookings) or [ពិនិត្យការកក់](http://localhost:3000/km/admin/bookings). Select **Cancellations** and review the reason. **Reject cancellation** requires a reply and preserves the reservation. **Approve cancellation** asks for confirmation, cancels the booking and releases its time together.
+1. Open [My bookings](http://localhost:3001/en/bookings) or [ការកក់របស់ខ្ញុំ](http://localhost:3001/km/bookings). On a confirmed service, open **Request cancellation**, enter a reason and submit. The booking stays confirmed, its time stays reserved and it remains part of the confirmed service total.
+2. With an administrator account, open [Review bookings](http://localhost:3001/en/admin/bookings) or [ពិនិត្យការកក់](http://localhost:3001/km/admin/bookings). Select **Cancellations** and review the reason. **Reject cancellation** requires a reply and preserves the reservation. **Approve cancellation** asks for confirmation, cancels the booking and releases its time together.
 3. Refresh the customer page to see the outcome. After a rejection the customer can submit a new request. Approved cancellations move to **History**. Fulfilled bookings cannot be cancelled. The original agreed price and any personal expenses remain recorded. Settle any refund directly with the shop.
 
 ## Manage a wedding budget
 
-Open a wedding from the [English workspace](http://localhost:3000/en) or [Khmer workspace](http://localhost:3000/km). Choose **Budget & expenses** or **ថវិកា និងចំណាយ**. The page is private to the project owner. The URL is `/{locale}/weddings/{id}/budget`.
+Open a wedding from the [English workspace](http://localhost:3001/en) or [Khmer workspace](http://localhost:3001/km). Choose **Budget & expenses** or **ថវិកា និងចំណាយ**. The page is private to the project owner. The URL is `/{locale}/weddings/{id}/budget`.
 
 1. Set a total in USD and add named categories with planned amounts. Edit the total or rename and adjust individual categories. To remove a category, first move or remove its expenses.
 2. Choose **Add expense**, enter a description, category, amount and date paid, and optionally select a confirmed or fulfilled booking for this wedding. Use the category filter to review entries. You can edit, move, unlink or remove them.
@@ -136,10 +157,9 @@ Completed and archived weddings keep their budget in read-only mode. Reopen or r
 
 ## Run from source
 
-Use Node 24.8 or later in the 24.x series and PostgreSQL 17 with btree_gist available. With the sample environment and the full Compose stack stopped:
+Use Node 24.8 or later in the 24.x series and PostgreSQL 17 with btree_gist available. Stop any full Compose stack first. Copy `.env.example` to `.env` if needed. For this setup use `WEB_ORIGIN=http://localhost:3000`, `API_INTERNAL_URL=http://127.0.0.1:4000` and the host database port `5435` with the included override. Load your trusted local configuration in the API terminal.
 
 ```sh
-cp -n .env.example .env
 set -a
 . ./.env
 set +a
@@ -155,24 +175,22 @@ In a second terminal run `npm run web`. For frontend development run `npm run de
 
 ## Verify
 
-Against the local Compose stack on a **dedicated development or test database**, run:
+Use a **dedicated test database**. The suites create accounts and bookings, change sessions, and clean up fixtures. Keep both recovery relay settings empty. Set `WEB_ORIGIN` to the exact browser origin and point `DATABASE_URL` at the same test database as the API. For Compose, use the host port in the terminal and the internal database address inside the containers.
+
+For a quick check inside the Compose test stack, run `docker compose exec api npm test` and `docker compose exec api npx --no-install prisma migrate status`.
+
+For the full suite, start the API and web app and open a separate terminal at the project root. If you only installed dependencies inside Docker, run `npm ci` and `npm run generate` on the host first. Export the test environment variables first. For a containerized API, also export `TEST_MAIL_CONTAINER=1` so the recovery tests can read its local test mailbox.
 
 ```sh
-docker compose exec api npm test
-docker compose exec api npm run seed
-docker compose exec api npx --no-install prisma migrate status
-```
-
-The integration suite creates temporary customers, exercises staff roles, invalidates sessions, and removes its fixtures. Run the test files serially with `npm test` because booking notifications reach every active administrator in the shared test database. Individual race tests still exercise concurrent writes. For a source run, export the same DATABASE_URL and WEB_ORIGIN used by the running API, then run `npm test`. Set TEST_API_URL=http://localhost:3000/api/ to exercise the frontend proxy as well. The GitHub Actions workflow builds both apps, migrates a new database, repeats the seed, checks both language routes and runs the integration suite.
-
-To run the Sprint 6 browser workflow from the repository root against the sample Compose setup, install the local dependencies and generate the client first. Use a test database with the same connection details as the running app.
-
-```sh
-npm ci
-npm run generate
+export TEST_API_URL="${WEB_ORIGIN}/api/"
+npm test
 npx playwright install chromium
-TEST_API_URL=http://localhost:3000/api/ node --env-file=.env tests/sprint6-browser.mjs
+npm run test:browser
+SEED_CATALOG=1 npm run seed
+npm run test:ui
 ```
+
+Run these commands in order. The UI checks use sample shops and packages from the catalog seed. Set `CHROME_BIN` to use an installed Chrome executable. The [GitHub workflow](.github/workflows/ci.yml) runs the suites against a fresh PostgreSQL database. See [verification results](docs/UPDATE.md#verification) for the latest recorded run.
 
 ## HTTP contract
 
@@ -258,6 +276,6 @@ The editor sends the quoted project revision in the If-Match header when changin
 
 Migration 001 creates identity and owner-scoped projects. Migration 002 stages the other domains. Migration 003 adds catalog visibility, bilingual fields, media storage and indexes. Migration 004 adds project details, status, event kinds and schedule indexes. Migration 005 adds booking timestamps, a rejection reason, duplicate protection, queue and history indexes, and agreed price protection. Resolve any pre-existing duplicate live requests before deploying 005. Migration 006 adds cancellation review metadata, expense links and category constraints. Review category names that differ only in case or surrounding spaces before upgrading a populated database. Migration 007 extends invitations for manual replies and revocation, adds task priority and reminder settings, and connects notifications to guests, tasks and bookings. Migration 008 adds profile fields, recovery safeguards, booking audit triggers and report indexes. Apply with `prisma migrate deploy` and keep the SQL history under version control. Database checks, exclusion constraints and partial unique indexes must survive future migrations. The database seed is repeatable. It contains no sample users or default staff passwords.
 
-See [Sprint verification](docs/verification.md) for executed checks and outstanding work.
+Further reading for the thesis project includes the [validation guide](docs/thesis-validation.md), [requirements and backlog](docs/baseline.md) and [logical database design](docs/database.md).
 
-For all eight browser workflows, start both apps against the same dedicated test database, export WEB_ORIGIN and DATABASE_URL, run `npx playwright install chromium`, then `npm run test:browser`. Set TEST_API_URL=http://localhost:3000/api/ for the Compose proxy. For Sprint 7 tests run on the host against Compose, also set TEST_MAIL_CONTAINER=1 so they read the container’s private development mailbox. Keep both relay settings empty during testing. CHROME_BIN can point to an installed Chrome executable. Login admits ten attempts per normalized email per five-minute window per process. A multi-instance deployment would need shared throttling.
+Login allows ten attempts per normalized email per five-minute window per process. A multi-instance deployment would need shared throttling.
