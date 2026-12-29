@@ -52,6 +52,20 @@ export const coordinationPaths = {
     get: op('View guests and attendance counts'),
     post: op('Add one person', guest, ['name'], 201),
   },
+  [guests + '/tables']: {
+    parameters: params(),
+    post: op(
+      'Add a seating table',
+      { name: { type: 'string', maxLength: 60 }, capacity: { type: 'integer', minimum: 1, maximum: 50 } },
+      undefined,
+      201,
+    ),
+  },
+  [guests + '/tables/{tableId}']: { parameters: params('tableId'), delete: op('Remove an empty table') },
+  [guests + '/{guestId}/seat']: {
+    parameters: params('guestId'),
+    patch: op('Assign an attending guest or clear their seat', { tableId: { ...id, nullable: true } }),
+  },
   [guests + '/{guestId}']: {
     parameters: params('guestId'),
     patch: op('Edit a guest', guest, []),

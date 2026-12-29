@@ -522,3 +522,98 @@ html[lang='km'] .rsvp-paper h1 {
   display: block;
   margin-top: 0.25rem;
 }
+
+.seating {
+  margin-bottom: 1.4rem;
+  padding: 1rem 1.4rem;
+}
+.seating summary {
+  cursor: pointer;
+  color: var(--pine);
+  font-weight: 650;
+  padding-block: 0.45rem;
+}
+.seating summary svg {
+  margin-inline: 0.4rem;
+}
+.seating summary span {
+  font-weight: 500;
+  margin-left: 1rem;
+  font-size: 0.92rem;
+}
+.seating form {
+  display: flex;
+  align-items: end;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.seating label {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.seating label:nth-child(2) {
+  flex: 0 1 10rem;
+}
+.seating input {
+  margin-bottom: 0;
+}
+.seat-waiting {
+  background: #fcf4e5;
+  color: #694512;
+  border-radius: 0.8rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.seat-waiting strong {
+  display: block;
+}
+.seat-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.seat-grid section {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1.2rem;
+  text-align: center;
+  margin-top: 1rem;
+  min-width: 0;
+}
+.seat-grid select {
+  width: 100%;
+  margin-top: 0.6rem;
+}
+.seat-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 2rem auto;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  color: white;
+  background: var(--deep);
+  outline: 1px solid var(--gold);
+  outline-offset: -6px;
+  font-weight: 600;
+}
+.seat-ring i {
+  position: absolute;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  border: 1px solid var(--pine);
+}
+.seat-ring i[data-filled='true'] {
+  background: var(--pine);
+}
+.seat-person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  text-align: left;
+}

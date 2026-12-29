@@ -144,6 +144,15 @@ try {
   await fits(visitor, 'rsvp-km');
   await owner.reload();
   await text(person, 'Attending').waitFor();
+  await owner.locator('.seating summary').click();
+  await owner.locator('.seating input[name=name]').fill('Family');
+  await owner.locator('.seating input[name=capacity]').fill('1');
+  await button(owner, 'Add table').click();
+  await owner.getByLabel('Seat a guest · Family').selectOption({ label: 'Sophea' });
+  await owner.locator('.seat-person').waitFor();
+  await fits(owner, 'seating');
+  await owner.reload();
+  await text(person, 'Table · Family').waitFor();
   await owner.locator('.inbox-link').click();
   await link(dialog, /Guest attending/).waitFor();
   await button(dialog, 'Mark as read').click();
@@ -157,6 +166,8 @@ try {
   await owner.setViewportSize({ width: 375, height: 850 });
   await link(owner, 'ខ្មែរ').click();
   await text(person, 'បានដកហូតតំណ').waitFor();
+  await owner.locator('.seating summary').click();
+  await owner.locator('.seat-person').waitFor();
   await fits(owner, 'guests-km');
   await owner.locator('.guest-tools select').selectOption('REVOKED');
   assert.equal(await second.count(), 0);

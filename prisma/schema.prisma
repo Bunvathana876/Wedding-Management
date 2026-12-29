@@ -64,6 +64,7 @@ model Wedding {
   budgets     budgets?
   events      events[]
   guests      guests[]
+  tables      seating_tables[]
   tasks       tasks[]
   owner       User          @relation(fields: [ownerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
@@ -204,7 +205,20 @@ model expenses {
   @@index([booking_id], map: "expense_booking")
 }
 
+model seating_tables {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  wedding_id String   @db.Uuid
+  name       String
+  capacity   Int
+  wedding    Wedding  @relation(fields: [wedding_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  guests     guests[]
+
+  @@unique([wedding_id, id])
+}
+
 model guests {
+  table_id     String?         @db.Uuid
+  table        seating_tables? @relation(fields: [wedding_id, table_id], references: [wedding_id, id], onDelete: NoAction, onUpdate: NoAction, map: "guests_table_fk")
   notification notifications?
   id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   wedding_id   String         @db.Uuid
@@ -213,6 +227,7 @@ model guests {
   weddings     Wedding        @relation(fields: [wedding_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   invitations  invitations?
 
+  @@index([table_id], map: "guest_table")
   @@index([wedding_id, name, id], map: "wedding_guest_list")
 }
 

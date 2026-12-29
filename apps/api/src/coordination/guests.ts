@@ -16,7 +16,7 @@ import {
 } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
 import { AuthRequest, SessionGuard } from '../auth';
-import { fields, str } from '../catalog/input';
+import { fields, str, uuid } from '../catalog/input';
 import { Database } from '../database';
 import { instant } from '../planning/input';
 import { clock, edit, view, Tx } from './project';
@@ -50,6 +50,7 @@ async function list(tx: Tx, id: string) {
       status: true,
       revision: true,
       weddingDate: true,
+      tables: { orderBy: { name: 'asc' }, select: { id: true, name: true, capacity: true } },
       partnerOne: true,
       partnerTwo: true,
       location: true,
@@ -62,7 +63,7 @@ async function list(tx: Tx, id: string) {
   });
   const now = await clock(tx);
   const counts = { total: rows.length, ATTENDING: 0, DECLINED: 0, PENDING: 0 };
-  const guests = rows.map(({ id, name, email, invitations: i }) => {
+  const guests = rows.map(({ id, name, email, table_id, invitations: i }) => {
     const response = definiteReply(i?.response) ?? 'PENDING';
     counts[response]++;
     const link = i?.revoked_at
@@ -76,9 +77,10 @@ async function list(tx: Tx, id: string) {
       id,
       name,
       email,
+      tableId: table_id,
       response,
-      respondedAt: response === 'PENDING' ? null : i?.responded_at ?? null,
-      source: response === 'PENDING' ? null : i?.response_source ?? null,
+      respondedAt: response === 'PENDING' ? null : (i?.responded_at ?? null),
+      source: response === 'PENDING' ? null : (i?.response_source ?? null),
       link,
       expiresAt: i?.expires_at ?? null,
     };
@@ -88,6 +90,15 @@ async function list(tx: Tx, id: string) {
 async function guest(tx: Tx, id: string, guestId: string) {
   const row = await tx.guests.findFirst({ where: { id: guestId, wedding_id: id }, select: { id: true } });
   if (!row) throw new NotFoundException();
+}
+
+async function table(tx: Tx, id: string, tableId: string) {
+  const row = await tx.seating_tables.findFirst({
+    where: { id: tableId, wedding_id: id },
+    select: { capacity: true, _count: { select: { guests: true } } },
+  });
+  if (!row) throw new NotFoundException();
+  return row;
 }
 
 @Controller('weddings/:id/guests')
@@ -106,6 +117,62 @@ export class GuestsController {
       return list(tx, id);
     });
   }
+  @Post('tables')
+  addTable(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string, @Body() input: unknown) {
+    return edit(this.db, req, id, async (tx) => {
+      const body = fields(input, ['name', 'capacity']);
+      const name = str(body.name, 60);
+      const capacity = body.capacity;
+      if (typeof capacity !== 'number' || !Number.isInteger(capacity) || capacity < 1 || capacity > 50)
+        throw new BadRequestException();
+      const inserted = await tx.seating_tables.createMany({
+        data: [{ wedding_id: id, name, capacity }],
+        skipDuplicates: true,
+      });
+      if (!inserted.count) throw new ConflictException('TABLE_EXISTS');
+      return list(tx, id);
+    });
+  }
+
+  @Delete('tables/:tableId')
+  removeTable(
+    @Req() req: AuthRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('tableId', ParseUUIDPipe) tableId: string,
+  ) {
+    return edit(this.db, req, id, async (tx) => {
+      const row = await table(tx, id, tableId);
+      if (row._count.guests) throw new ConflictException('TABLE_OCCUPIED');
+      await tx.seating_tables.delete({ where: { id: tableId } });
+      return list(tx, id);
+    });
+  }
+
+  @Patch(':guestId/seat')
+  seat(
+    @Req() req: AuthRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('guestId', ParseUUIDPipe) guestId: string,
+    @Body() input: unknown,
+  ) {
+    return edit(this.db, req, id, async (tx) => {
+      const value = fields(input, ['tableId']).tableId;
+      const tableId = value === null ? null : uuid(value);
+      const person = await tx.guests.findFirst({
+        where: { id: guestId, wedding_id: id },
+        include: { invitations: { select: { response: true } } },
+      });
+      if (!person) throw new NotFoundException();
+      if (tableId && person.table_id !== tableId) {
+        if (person.invitations?.response !== 'ATTENDING') throw new ConflictException('NOT_ATTENDING');
+        const row = await table(tx, id, tableId);
+        if (row._count.guests >= row.capacity) throw new ConflictException('TABLE_FULL');
+      }
+      await tx.guests.update({ where: { id: guestId }, data: { table_id: tableId } });
+      return list(tx, id);
+    });
+  }
+
   @Patch(':guestId')
   update(
     @Req() req: AuthRequest,
@@ -190,6 +257,8 @@ export class GuestsController {
         create: { guest_id: guestId, ...data },
         update: data,
       });
+      if (response !== 'ATTENDING')
+        await tx.guests.update({ where: { id: guestId }, data: { table_id: null } });
       await tx.notifications.deleteMany({ where: { guest_id: guestId } });
       return list(tx, id);
     });
@@ -251,6 +320,8 @@ export class RsvpController {
           where: { id: invite.id },
           data: { response: reply, responded_at: now, response_source: 'GUEST' },
         });
+        if (reply !== 'ATTENDING')
+          await tx.guests.update({ where: { id: invite.guest_id }, data: { table_id: null } });
         const notice = {
           message_key: 'RSVP_' + reply,
           user_id: wedding.ownerId,

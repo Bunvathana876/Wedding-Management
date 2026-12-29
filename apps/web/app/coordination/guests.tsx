@@ -1,4 +1,5 @@
 import { UserRound, UserPlus, Search, RefreshCw, Printer, X } from 'lucide-react';
+import { Seating } from './seating';
 import { Notice } from '../ui/primitives';
 import { useRef, useState } from 'react';
 import { copy } from '../copy';
@@ -14,6 +15,7 @@ type Person = {
   id: string;
   name: string;
   email: string | null;
+  tableId: string | null;
   response: Reply;
   source: 'OWNER' | 'GUEST' | null;
   respondedAt: string | null;
@@ -21,6 +23,7 @@ type Person = {
   expiresAt: string | null;
 };
 export type GuestList = ProjectView & {
+  tables: { id: string; name: string; capacity: number }[];
   guests: Person[];
   counts: Record<Reply | 'total', number>;
   weddingDate: string | null;
@@ -111,8 +114,7 @@ export function Guests({ locale, id }: Props) {
       setAction(undefined);
       setToken(result.token || '');
       if (action.type === 'addGuest' || action.type === 'editGuest' || action.type === 'record') {
-        setFilter('total');
-        setQuery('');
+        resetFilters();
       }
     }
   }
@@ -123,6 +125,7 @@ export function Guests({ locale, id }: Props) {
       (!linkFilter || (linkFilter === 'INACTIVE' ? g.link !== 'ACTIVE' : g.link === linkFilter)) &&
       [g.name, g.email].join(' ').toLowerCase().includes(term),
   );
+  const tableNames = new Map(row?.tables.map((t) => [t.id, t.name]));
   const resultCount =
     row && [visible.length, row.guests.length].map((n) => numberLabel(n, locale)).join(' / ');
   return (
@@ -149,6 +152,7 @@ export function Guests({ locale, id }: Props) {
               </button>
             ))}
           </div>
+          <Seating row={row} locale={locale} editable={editable} send={send} busy={busy} />
           <section className="sheet guest-list">
             <div className="guest-tools">
               <div className="guest-search">
@@ -215,6 +219,11 @@ export function Guests({ locale, id }: Props) {
                 </div>
                 <div>
                   <span className={'coord-badge ' + g.response}>{t[g.response]}</span>
+                  {g.tableId && (
+                    <div className="meta">
+                      {t.table} · {tableNames.get(g.tableId)}
+                    </div>
+                  )}
                   {g.respondedAt && (
                     <div className="meta">
                       {g.source && (g.source === 'OWNER' ? t.manual : t.byGuest) + ' · '}
@@ -266,6 +275,7 @@ export function Guests({ locale, id }: Props) {
                 <tr>
                   <th>{t.guest}</th>
                   <th>{t.status}</th>
+                  {row.tables.length > 0 && <th>{t.table}</th>}
                   <th>{t.arrived}</th>
                 </tr>
               </thead>
@@ -274,6 +284,7 @@ export function Guests({ locale, id }: Props) {
                   <tr key={g.id}>
                     <td>{g.name}</td>
                     <td>{t[g.response]}</td>
+                    {row.tables.length > 0 && <td>{g.tableId ? tableNames.get(g.tableId) : '—'}</td>}
                     <td>
                       <span aria-hidden />
                     </td>

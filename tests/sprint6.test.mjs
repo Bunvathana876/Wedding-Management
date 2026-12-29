@@ -264,3 +264,32 @@ test('a guest waiting on the project lock cannot answer a link that expires befo
   assert.equal((await response).status, 404);
   assert.equal((await get(base)).counts.PENDING, 1);
 });
+
+test('seating is isolated, honors the last seat and releases it after a declined RSVP', async () => {
+  const base = (await pathFor(23)) + '/guests';
+  const otherBase = (await pathFor(24)) + '/guests';
+  const [table] = (await create(base + '/tables', { name: 'Family', capacity: 1 })).tables;
+  await create(base + '/tables', { name: 'family', capacity: 3 }, 409);
+  await create(base + '/tables', { name: 'Friends', capacity: 0 }, 400);
+  await call(other, base + '/tables', 'POST', { name: 'Other', capacity: 8 }, 404);
+  const [foreign] = (await create(otherBase + '/tables', { name: 'Family', capacity: 1 })).tables;
+  const people = (await create(base, { name: 'A' })).guests;
+  const one = base + '/' + people[0].id;
+  const seat = { tableId: table.id };
+  await patch(one + '/seat', seat, 409);
+  const token = (await create(one + '/invitation', future())).token;
+  await anon(token, 'ATTENDING');
+  await patch(one + '/seat', { tableId: foreign.id }, 404);
+  const two = base + '/' + (await create(base, { name: 'B' })).guests[1].id;
+  await patch(two + '/response', { response: 'ATTENDING' });
+  const race = await Promise.all(
+    [one, two].map((path) => call(customer, path + '/seat', 'PATCH', seat, null)),
+  );
+  assert.deepEqual(race.map((r) => r.status).sort(), [200, 409]);
+  await del(base + '/tables/' + table.id, 409);
+  await patch(two + '/seat', { tableId: null });
+  await patch(one + '/seat', seat);
+  await anon(token, 'DECLINED');
+  assert.equal((await get(base)).guests[0].tableId, null);
+  await del(base + '/tables/' + table.id);
+});
