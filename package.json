@@ -18,6 +18,7 @@
     "api": "npm start -w apps/api",
     "web": "npm start -w apps/web",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:ui": "node tests/sprint13-browser.mjs",
     "test:browser": "node tests/browser.mjs && node tests/catalog-browser.mjs && node tests/planning-browser.mjs && node tests/booking-browser.mjs && node tests/sprint5-browser.mjs && node tests/sprint6-browser.mjs && node tests/sprint7-browser.mjs && node tests/defense-browser.mjs",
     "demo": "node scripts/defense/stack.mjs",
     "demo:check": "node scripts/defense/present.mjs --check",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@types/node": "24.12.2",
+    "axe-core": "4.14.1",
     "playwright": "1.66.0",
     "prisma": "6.19.0",
     "typescript": "5.9.3"

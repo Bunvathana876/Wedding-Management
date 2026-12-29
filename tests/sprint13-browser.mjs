@@ -8,6 +8,7 @@ localOnly();
 const { db, users, setup, wedding, call, cleanup } = sprint5Fixtures();
 const origin = process.env.WEB_ORIGIN;
 const screenshots = process.env.SPRINT13_SCREEN_DIR;
+const axePath = process.env.AXE_PATH || 'node_modules/axe-core/axe.min.js';
 const widths = [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
 const issues = [];
 let checks = 0,
@@ -41,7 +42,7 @@ async function verify(page, label) {
     });
     if (problems.length) issues.push({ label, width, problems });
     checks++;
-    if (process.env.AXE_PATH && [375, 1440].includes(width)) {
+    if ([375, 1440].includes(width)) {
       const violations = await page.evaluate(async () => {
         const result = await window.axe.run({
           runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
@@ -124,6 +125,10 @@ try {
   await call(null, 'rsvp/respond', 'POST', { token, response: 'ATTENDING' }, 200);
   const photoShop = '20000000-0000-4000-8000-000000000200';
   const photoPackage = '20000000-0000-4000-8000-000000000400';
+  assert.ok(
+    await db.packages.findUnique({ where: { id: photoPackage } }),
+    'The UI suite needs the sample catalog. Run SEED_CATALOG=1 npm run seed on the test database.',
+  );
   const request = await call(
     accounts.customer,
     'bookings',
@@ -175,7 +180,7 @@ try {
       await page.context().addCookies([{ name: 'wm_session', value: accounts[role], url: origin }]);
     page.setDefaultTimeout(6000);
     page.on('pageerror', (e) => issues.push({ role, error: e.message }));
-    if (process.env.AXE_PATH) await page.addInitScript({ path: process.env.AXE_PATH });
+    await page.addInitScript({ path: axePath });
     for (const [name, path] of Object.entries(paths)) {
       for (const locale of ['en', 'km']) {
         const label = role + '-' + name + '-' + locale;

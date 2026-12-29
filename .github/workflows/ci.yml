@@ -33,4 +33,7 @@ jobs:
           done
           npm test
           npx playwright install --with-deps chromium
-          TEST_API_URL=http://localhost:3000/api/ npm run test:browser
+          export TEST_API_URL=http://localhost:3000/api/
+          npm run test:browser
+          SEED_CATALOG=1 npm run seed
+          npm run test:ui
