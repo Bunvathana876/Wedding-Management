@@ -1,21 +1,22 @@
 /* Shared typography, controls and navigation */
 :root {
-  --pine: #164e3b;
-  --deep: #10382b;
+  --pine: #174f40;
+  --deep: #11392f;
+  --clay: #995239;
   --sage: #d8e6de;
   --gold: #c6a76b;
   --brass: #805c28;
-  --paper: #faf8f3;
+  --paper: #fbf8f1;
   --surface: #fff;
-  --ink: #1f2937;
+  --ink: #243731;
   --muted: #55675f;
-  --line: #dae2dc;
+  --line: #dce2db;
   --danger: #943a24;
   --body: 'Inter Variable', 'Noto Sans Khmer Variable', sans-serif;
   --display: 'Playfair Display Variable', 'Kantumruy Pro Variable', serif;
   --unit: 0.5rem;
   --radius: 1rem;
-  --shadow: 0 6px 24px #10382b08, 0 1px 3px #10382b06;
+  --shadow: 0 7px 25px #1c352907, 0 2px 4px #1c352906;
   --gutter: max(6vw, (100vw - 82rem)/2);
 }
 *,
@@ -175,6 +176,17 @@ button:hover,
   background: var(--deep);
   color: white;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .button:hover,
+  .booking-button:hover {
+    transform: translateY(-2px);
+  }
+  button:enabled:active,
+  .button:active,
+  .booking-button:active {
+    transform: scale(0.98);
+  }
+}
 button:disabled {
   opacity: 0.65;
   cursor: default;
@@ -309,6 +321,14 @@ footer .brand {
 .utilities {
   font-size: 0.91rem;
   font-weight: 550;
+}
+.public-nav {
+  background: var(--paper);
+  border-bottom: 1px solid #dfdfd5;
+}
+.public-nav .button,
+.hero-actions .button {
+  border-radius: 2rem;
 }
 .public-nav nav {
   gap: clamp(1rem, 2.4vw, 2.75rem);

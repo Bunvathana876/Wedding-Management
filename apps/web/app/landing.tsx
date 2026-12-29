@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   HeartHandshake,
+  Flower2,
   MapPin,
   Search,
   Store,
@@ -19,7 +20,7 @@ import { Listing } from './listing';
 import { Brand, Loading } from './ui/primitives';
 import { copy } from './copy';
 
-const scenes = ['couple', 'venue', 'flowers'];
+const scenes = ['portrait', 'venue', 'flowers'];
 function Hero({ locale }: { locale: Locale }) {
   const [slide, setSlide] = useState(0);
   const en = locale === 'en';
@@ -28,11 +29,10 @@ function Hero({ locale }: { locale: Locale }) {
     : ['គូស្វាមីភរិយាក្នុងសួន', 'ពិធីជប់លៀងក្នុងសួន', 'បាច់ផ្កាកូនក្រមុំ'];
   return (
     <section className="hero" data-slide={slide}>
-      <picture key={slide}>
-        {!slide && <source media="(max-width: 700px)" srcSet="/wedding/portrait.webp" />}
-        <img fetchPriority="high" src={'/wedding/' + scenes[slide] + '.webp'} alt={descriptions[slide]} />
-      </picture>
       <div className="hero-copy">
+        <div className="eyebrow">
+          <Flower2 size={19} /> {en ? 'Wedding planning in Cambodia' : 'រៀបចំមង្គលការនៅកម្ពុជា'}
+        </div>
         <h1>
           {en ? 'Your wedding,' : 'មង្គលការរបស់អ្នក'}
           <br />
@@ -53,25 +53,33 @@ function Hero({ locale }: { locale: Locale }) {
           </a>
         </div>
       </div>
-      <div className="scene-controls">
-        <button
-          aria-label={en ? 'Previous photo' : 'រូបថតមុន'}
-          onClick={() => setSlide((slide + scenes.length - 1) % scenes.length)}
-        >
-          <ChevronLeft size={19} />
-        </button>
-        <span aria-live="polite" className="sr-only">
-          {descriptions[slide]}
-        </span>
-        {scenes.map((s, i) => (
-          <i key={s} className={slide === i ? 'current' : ''} />
-        ))}
-        <button
-          aria-label={en ? 'Next photo' : 'រូបថតបន្ទាប់'}
-          onClick={() => setSlide((slide + 1) % scenes.length)}
-        >
-          <ChevronRight size={19} />
-        </button>
+      <div className="hero-portrait">
+        <img
+          key={slide}
+          fetchPriority="high"
+          src={'/wedding/' + scenes[slide] + '.webp'}
+          alt={descriptions[slide]}
+        />
+        <div className="scene-controls">
+          <button
+            aria-label={en ? 'Previous photo' : 'រូបថតមុន'}
+            onClick={() => setSlide((slide + scenes.length - 1) % scenes.length)}
+          >
+            <ChevronLeft size={19} />
+          </button>
+          <span aria-live="polite" className="sr-only">
+            {descriptions[slide]}
+          </span>
+          <span aria-hidden>
+            0{slide + 1} / 0{scenes.length}
+          </span>
+          <button
+            aria-label={en ? 'Next photo' : 'រូបថតបន្ទាប់'}
+            onClick={() => setSlide((slide + 1) % scenes.length)}
+          >
+            <ChevronRight size={19} />
+          </button>
+        </div>
       </div>
     </section>
   );
@@ -232,11 +240,12 @@ export function Landing({ locale, children }: { locale: Locale; children: ReactN
         </form>
         <Discovery locale={locale} />
         <section className="landing-section how" id="how">
-          <h2>{en ? 'How it works' : 'របៀបប្រើប្រាស់'}</h2>
-          <div>
+          <div className="how-photo" aria-hidden />
+          <div className="steps">
+            <h2>{en ? 'How it works' : 'របៀបប្រើប្រាស់'}</h2>
             {steps.map(({ Icon, title, copy }) => (
               <section key={title}>
-                <Icon size={32} />
+                <Icon size={24} />
                 <h3>{title}</h3>
                 <p>{copy}</p>
               </section>

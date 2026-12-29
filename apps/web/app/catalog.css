@@ -32,7 +32,22 @@ html[lang='km'] .catalog h1 {
   flex-wrap: wrap;
 }
 .directory-top {
-  margin-bottom: 2rem;
+  padding: clamp(1.25rem, 3.5vw, 3rem);
+  background:
+    linear-gradient(90deg, #11392ff5, #11392fac 60%, #11392f45),
+    url('/wedding/reception.webp') center 57% / cover;
+  border-radius: var(--radius);
+  margin-bottom: 1.25rem;
+}
+.catalog .directory-top h1 {
+  color: white;
+  text-shadow: 0 1px 8px #11392f;
+}
+.directory-top .view-switch {
+  background: var(--paper);
+}
+.directory-top a:focus-visible {
+  outline-color: var(--gold);
 }
 .view-switch {
   gap: 0;
@@ -110,6 +125,9 @@ html[lang='km'] .catalog h1 {
 .listing,
 .package-row {
   position: relative;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -452,12 +470,22 @@ html[lang='km'] .catalog h1 {
   margin-inline: 1.25rem;
 }
 .listing .cover {
-  border-radius: 0;
-  aspect-ratio: 1.64;
+  margin: 0.6rem 0.6rem 0;
+  width: calc(100% - 1.2rem);
+  border-radius: 0.72rem;
+  aspect-ratio: 1.52;
 }
 .listing .category-line {
   font-size: 0.8rem;
-  color: var(--brass);
+  color: var(--clay);
+}
+.category-line:lang(en) {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.listing-foot strong {
+  font-size: 1.08rem;
+  font-variant-numeric: tabular-nums;
 }
 .listing h2,
 .package-row h3 {
@@ -473,13 +501,14 @@ html[lang='km'] .catalog h1 {
 .feature {
   padding: clamp(1.25rem, 3vw, 2.5rem);
   background: white;
-  border-radius: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   box-shadow: var(--shadow);
   gap: 2.5rem;
 }
 .feature .price {
   font-size: 1.8rem;
-  color: var(--pine);
+  color: var(--clay);
   margin: 0.8rem 0;
 }
 .feature .booking-button {
