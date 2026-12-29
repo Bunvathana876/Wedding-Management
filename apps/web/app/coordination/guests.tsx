@@ -1,9 +1,9 @@
-import { UserRound, UserPlus, Search, RefreshCw } from 'lucide-react';
+import { UserRound, UserPlus, Search, RefreshCw, Printer, X } from 'lucide-react';
 import { Notice } from '../ui/primitives';
 import { useRef, useState } from 'react';
 import { copy } from '../copy';
 import { labels } from '../planning/labels';
-import { localTime, numberLabel, type Locale } from '../planning/model';
+import { dateLabel, localTime, numberLabel, type Locale } from '../planning/model';
 import { stamp } from '../booking/model';
 import { coordination } from './labels';
 import { Modal, ProjectHead, useSection, type ProjectView, type Props } from './common';
@@ -71,6 +71,12 @@ export function Guests({ locale, id }: Props) {
   );
   const [filter, setFilter] = useState<Reply | 'total'>('total');
   const [query, setQuery] = useState('');
+  const [linkFilter, setLinkFilter] = useState('');
+  function resetFilters() {
+    setQuery('');
+    setFilter('total');
+    setLinkFilter('');
+  }
   const guest = action && 'guest' in action ? action.guest : undefined;
   function open(a?: Action) {
     clear();
@@ -110,11 +116,15 @@ export function Guests({ locale, id }: Props) {
       }
     }
   }
-  const visible = row?.guests.filter(
+  const term = query.trim().toLowerCase();
+  const visible = (row?.guests ?? []).filter(
     (g) =>
       (filter === 'total' || g.response === filter) &&
-      [g.name, g.email].join(' ').toLowerCase().includes(query.trim().toLowerCase()),
+      (!linkFilter || (linkFilter === 'INACTIVE' ? g.link !== 'ACTIVE' : g.link === linkFilter)) &&
+      [g.name, g.email].join(' ').toLowerCase().includes(term),
   );
+  const resultCount =
+    row && [visible.length, row.guests.length].map((n) => numberLabel(n, locale)).join(' / ');
   return (
     <main className="planning coord">
       <ProjectHead {...{ locale, id, row }} part="guests">
@@ -140,18 +150,51 @@ export function Guests({ locale, id }: Props) {
             ))}
           </div>
           <section className="sheet guest-list">
-            <div className="guest-search">
-              <Search size={18} />
-              <input
-                type="search"
-                aria-label={t.search}
-                placeholder={t.search}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
+            <div className="guest-tools">
+              <div className="guest-search">
+                <Search size={18} />
+                <input
+                  type="search"
+                  aria-label={t.search}
+                  placeholder={t.search}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
+              <select
+                aria-label={t.linkStatus}
+                value={linkFilter}
+                onChange={(e) => setLinkFilter(e.target.value)}
+              >
+                <option value="">{t.allLinks}</option>
+                {(['ACTIVE', 'INACTIVE', 'NONE', 'EXPIRED', 'REVOKED'] as const).map((key) => (
+                  <option value={key} key={key}>
+                    {t[key]}
+                  </option>
+                ))}
+              </select>
+              <button
+                className="plain"
+                disabled={!visible.length || busy || !!error}
+                onClick={() => window.print()}
+              >
+                <Printer size={17} aria-hidden />
+                {t.printList}
+              </button>
             </div>
-            {!visible?.length && <p>{row.guests.length ? t.empty : t.emptyGuests}</p>}
-            {visible?.map((g) => (
+            <div className="coord-actions guest-results">
+              <span role="status" className="meta">
+                {t.showing} {resultCount}
+              </span>
+              {(query || linkFilter || filter !== 'total') && (
+                <button className="plain" onClick={resetFilters}>
+                  <X size={15} aria-hidden />
+                  {t.clearFilters}
+                </button>
+              )}
+            </div>
+            {!visible.length && <p>{row.guests.length ? t.empty : t.emptyGuests}</p>}
+            {visible.map((g) => (
               <article className="guest-row" key={g.id}>
                 <div>
                   <h3>
@@ -208,6 +251,36 @@ export function Guests({ locale, id }: Props) {
                 </div>
               </article>
             ))}
+          </section>
+          <section className="check-in">
+            <h2>{t.checkIn}</h2>
+            <p>
+              {row.name}
+              {row.weddingDate && ' · ' + dateLabel(row.weddingDate, locale)}
+            </p>
+            <table>
+              <caption>
+                {t.showing} {resultCount}
+              </caption>
+              <thead>
+                <tr>
+                  <th>{t.guest}</th>
+                  <th>{t.status}</th>
+                  <th>{t.arrived}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((g) => (
+                  <tr key={g.id}>
+                    <td>{g.name}</td>
+                    <td>{t[g.response]}</td>
+                    <td>
+                      <span aria-hidden />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </section>
           {action && (
             <Modal title={t[action.type]} busy={busy} close={() => open()}>

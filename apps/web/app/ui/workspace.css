@@ -530,7 +530,6 @@ body:has(dialog[open]) {
 }
 .guest-search {
   position: relative;
-  max-width: 26rem;
 }
 .guest-search svg {
   position: absolute;

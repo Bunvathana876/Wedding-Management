@@ -95,6 +95,35 @@ try {
   assert.equal(secret.length, 64);
   await save('Close');
   await fits(owner, 'guests');
+  const links = owner.getByRole('combobox', { name: 'Invitation status' });
+  await links.selectOption('ACTIVE');
+  assert.equal(await second.count(), 0);
+  await owner.getByRole('searchbox').fill('missing');
+  const print = button(owner, 'Print check-in list');
+  assert.ok(await print.isDisabled());
+  await button(owner, 'Clear filters').click();
+  assert.equal(await owner.locator('.guest-row').count(), 2);
+  await links.selectOption('INACTIVE');
+  assert.equal(await person.count(), 0);
+  await owner.getByRole('button', { name: /Pending/ }).click();
+  assert.ok(await print.isDisabled());
+  await button(owner, 'Clear filters').click();
+  await owner.getByRole('searchbox').fill('sophea@example.test');
+  await owner.evaluate(() => {
+    window.print = () => {
+      document.body.dataset.printed = 'yes';
+    };
+  });
+  await print.click();
+  assert.equal(await owner.locator('body').getAttribute('data-printed'), 'yes');
+  await owner.emulateMedia({ media: 'print' });
+  const sheet = await owner.locator('body').innerText();
+  assert.match(sheet, /Sophea/);
+  assert.doesNotMatch(sheet, /@example|វិសាល|Create invitation|Replace link|Private project/);
+  assert.ok(!sheet.includes(secret));
+  await fits(owner, 'print-check-in');
+  await owner.emulateMedia({ media: 'screen' });
+  await button(owner, 'Clear filters').click();
   const urls = [];
   visitor.on('request', (req) => urls.push(req.url()));
   await visitor.goto(address);
@@ -129,6 +158,11 @@ try {
   await link(owner, 'ខ្មែរ').click();
   await text(person, 'បានដកហូតតំណ').waitFor();
   await fits(owner, 'guests-km');
+  await owner.locator('.guest-tools select').selectOption('REVOKED');
+  assert.equal(await second.count(), 0);
+  await owner.emulateMedia({ media: 'print' });
+  assert.match(await owner.locator('body').innerText(), /Sophea/);
+  await owner.emulateMedia({ media: 'screen' });
   await link(owner, 'English').click();
   await navigation.getByRole('link', { name: 'Checklist & timeline' }).click();
   await navigation.locator('[aria-current="page"]').filter({ hasText: 'Checklist & timeline' }).waitFor();
