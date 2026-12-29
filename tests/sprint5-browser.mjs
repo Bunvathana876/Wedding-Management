@@ -61,8 +61,15 @@ try {
   await field('spentOn').fill('2024-02-29');
   await field('amountUsd').fill('100.10');
   await field('bookingId').selectOption(bookingId);
+  await field('deposit').check();
   await save();
   await text(owner, 'USD 899.90').waitFor();
+  assert.deepEqual(await owner.locator('.payment-totals dd').allTextContents(), [
+    'USD 100.10',
+    'USD 100.10',
+    'USD 51.15',
+  ]);
+  await text(owner, 'Deposit').waitFor();
   await text(owner, '29 February 2024').waitFor();
   await owner
     .locator('.expense-link')

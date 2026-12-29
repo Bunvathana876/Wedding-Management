@@ -189,9 +189,19 @@ test('linked spending stays separate from agreed amounts and survives approved c
   const {
     allocations: [a],
   } = await post(budget + '/allocations', planned);
-  const data = { ...spending(a.id), bookingId, note: 'Private receipt' };
+  assert.equal(original.outstandingUsd, '151.25');
+  const data = { ...spending(a.id), bookingId, note: 'Private receipt', deposit: true };
+  await post(budget + '/expenses', { ...data, deposit: 'yes' }, 400);
   const linked = await post(budget + '/expenses', data);
   assert.equal(linked.remainingUsd, '399.90');
+  assert.equal(linked.depositsUsd, '100.10');
+  assert.equal(linked.outstandingUsd, '51.15');
+  assert.equal(linked.bookings[0].paidUsd, '100.10');
+  const extra = await post(budget + '/expenses', { ...data, deposit: false, amountUsd: '52' });
+  assert.equal(extra.spentUsd, '152.10');
+  assert.equal(extra.depositsUsd, '100.10');
+  assert.equal(extra.outstandingUsd, '0.00');
+  await del(budget + '/expenses/' + extra.expenses.find((e) => !e.deposit).id);
   assert.equal(linked.confirmedUsd, '151.25');
   assert.equal(linked.completedUsd, '0.00');
   assert.doesNotMatch(JSON.stringify(await call(admin, 'admin/bookings')), /Private receipt/);
@@ -199,6 +209,8 @@ test('linked spending stays separate from agreed amounts and survives approved c
   await decide(root, request.id, 'APPROVED');
   const cancelled = await get(budget);
   assert.equal(cancelled.spentUsd, '100.10');
+  assert.equal(cancelled.depositsUsd, '100.10');
+  assert.equal(cancelled.outstandingUsd, '0.00');
   assert.equal(cancelled.confirmedUsd, '0.00');
   assert.equal(cancelled.expenses[0].bookingId, bookingId);
   assert.equal(cancelled.bookings[0].status, 'CANCELLED');

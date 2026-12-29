@@ -18,6 +18,7 @@ export type Expense = {
   amountUsd: string;
   spentOn: string;
   bookingId: string | null;
+  deposit: boolean;
 };
 type Names = { locale: string; name: string }[];
 type Service = {
@@ -27,6 +28,8 @@ type Service = {
   service: Names;
   shop: Names;
   agreedUsd: string;
+  paidUsd: string;
+  dueUsd: string;
   status: 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
 };
 export type Budget = {
@@ -34,6 +37,8 @@ export type Budget = {
   revision: number;
   status: Status;
   totalUsd: string | null;
+  depositsUsd: string;
+  outstandingUsd: string;
   allocatedUsd: string;
   unallocatedUsd: string;
   spentUsd: string;

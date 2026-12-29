@@ -1,5 +1,14 @@
 const en = {
   title: 'Budget & expenses',
+  deposit: 'Deposit',
+  deposits: 'Deposits paid',
+  due: 'Outstanding',
+  paid: 'Paid',
+  payments: 'Payment tracker',
+  settled: 'Paid in full',
+  overpaid: 'Above agreed price',
+  balanceHint:
+    'Deposits are part of spending. Link payments to a booking to reduce its balance. Cancelled bookings have no balance due.',
   back: 'Wedding plan',
   set: 'Set budget',
   unset: 'No budget was set for this wedding.',
@@ -57,6 +66,15 @@ const en = {
 };
 const km: Record<keyof typeof en, string> = {
   title: 'ថវិកា និងចំណាយ',
+  deposit: 'ប្រាក់កក់',
+  deposits: 'ប្រាក់កក់បានបង់',
+  due: 'នៅជំពាក់',
+  paid: 'បានបង់',
+  payments: 'តាមដានការទូទាត់',
+  settled: 'បានបង់រួច',
+  overpaid: 'លើសតម្លៃដែលបានព្រមព្រៀង',
+  balanceHint:
+    'ប្រាក់កក់រាប់បញ្ចូលក្នុងចំណាយ។ ភ្ជាប់ការបង់ប្រាក់ទៅនឹងការកក់ដើម្បីកាត់បន្ថយប្រាក់នៅសល់។ ការកក់ដែលបានលុបចោលគ្មានប្រាក់ជំពាក់ទេ។',
   back: 'គម្រោងអាពាហ៍ពិពាហ៍',
   set: 'កំណត់ថវិកា',
   unset: 'មិនទាន់បានកំណត់ថវិកាសម្រាប់គម្រោងនេះទេ។',

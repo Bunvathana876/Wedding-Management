@@ -16,7 +16,7 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { AuthRequest, SessionGuard } from '../auth';
-import { fields, price, str, uuid } from '../catalog/input';
+import { bool, fields, price, str, uuid } from '../catalog/input';
 import { Database } from '../database';
 import { calendarDate } from '../planning/input';
 
@@ -76,6 +76,26 @@ async function snapshot(tx: Tx, id: string, ownerId: string) {
     },
     orderBy: [{ starts_at: 'asc' }, { id: 'asc' }],
   });
+  const paid = new Map<string, Prisma.Decimal>();
+  for (const entry of entries) {
+    if (entry.booking_id)
+      paid.set(entry.booking_id, (paid.get(entry.booking_id) ?? zero).plus(entry.amount_usd));
+  }
+  const payments = services.map((b) => {
+    const paidUsd = paid.get(b.id) ?? zero;
+    const balance = (b.agreed_usd ?? zero).minus(paidUsd);
+    return {
+      id: b.id,
+      status: b.status,
+      event: b.events.name,
+      startsAt: b.starts_at,
+      agreedUsd: b.agreed_usd?.toFixed(2),
+      paidUsd: paidUsd.toFixed(2),
+      dueUsd: activeServices.includes(b.status) && balance.gt(0) ? balance : zero,
+      service: b.packages.package_translations,
+      shop: b.packages.shops.shop_translations,
+    };
+  });
   const value = (status: string) =>
     sum(services.filter((b) => b.status === status).map((b) => b.agreed_usd ?? zero)).toFixed(2);
   return {
@@ -86,21 +106,15 @@ async function snapshot(tx: Tx, id: string, ownerId: string) {
     totalUsd: budget ? total.toFixed(2) : null,
     allocatedUsd: allocated.toFixed(2),
     spentUsd: spent.toFixed(2),
+    depositsUsd: sum(entries.filter((e) => e.deposit).map((e) => e.amount_usd)).toFixed(2),
+    outstandingUsd: sum(payments.map((p) => p.dueUsd)).toFixed(2),
     remainingUsd: total.minus(spent).toFixed(2),
     unallocatedUsd: total.minus(allocated).toFixed(2),
     overAllocated: allocated.gt(total),
     overSpent: spent.gt(total),
     confirmedUsd: value('CONFIRMED'),
     completedUsd: value('COMPLETED'),
-    bookings: services.map((b) => ({
-      id: b.id,
-      status: b.status,
-      event: b.events.name,
-      startsAt: b.starts_at,
-      agreedUsd: b.agreed_usd?.toFixed(2),
-      service: b.packages.package_translations,
-      shop: b.packages.shops.shop_translations,
-    })),
+    bookings: payments.map((p) => ({ ...p, dueUsd: p.dueUsd.toFixed(2) })),
     allocations: rows.map((a) => {
       const actual = sum(a.expenses.map((e) => e.amount_usd));
       return {
@@ -120,6 +134,7 @@ async function snapshot(tx: Tx, id: string, ownerId: string) {
         amountUsd: e.amount_usd.toFixed(2),
         spentOn: e.spent_on.toISOString().slice(0, 10),
         bookingId: e.booking_id,
+        deposit: e.deposit,
       }))
       .sort((a, b) => b.spentOn.localeCompare(a.spentOn) || a.id.localeCompare(b.id)),
   };
@@ -223,7 +238,7 @@ export class BudgetController {
 
   private saveExpense(req: AuthRequest, id: string, input: unknown, expenseId?: string) {
     return this.edit(req, id, async (tx) => {
-      const body = fields(input, ['allocationId', 'amountUsd', 'note', 'spentOn', 'bookingId']);
+      const body = fields(input, ['allocationId', 'amountUsd', 'note', 'spentOn', 'bookingId', 'deposit']);
       const previous = expenseId ? await expense(tx, id, expenseId) : undefined;
       const allocationId = uuid(body.allocationId);
       await allocation(tx, id, allocationId);
@@ -245,6 +260,7 @@ export class BudgetController {
       const data = {
         allocation_id: allocationId,
         booking_id: bookingId,
+        deposit: body.deposit === undefined ? (previous?.deposit ?? false) : bool(body.deposit),
         note: str(body.note, 500),
         amount_usd: amount,
         spent_on: calendarDate(body.spentOn),

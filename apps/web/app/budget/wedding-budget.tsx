@@ -4,6 +4,7 @@ import { WeddingNav } from '../planning/wedding-nav';
 import { labels } from '../planning/labels';
 import { copy } from '../copy';
 import { budgetLabels } from './labels';
+import { nameOf } from '../booking/model';
 import { bookingName, currency, failure, type Budget, type Action } from './model';
 import { BudgetEditor } from './editor';
 
@@ -164,6 +165,47 @@ export function WeddingBudget({ id, locale }: { id: string; locale: Locale }) {
           )}
         </>
       )}
+      <section className="sheet payment-tracker">
+        <h2>{t.payments}</h2>
+        <dl className="payment-totals">
+          {[
+            [t.spent, budget.spentUsd],
+            [t.deposits, budget.depositsUsd],
+            [t.due, budget.outstandingUsd],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{currency(value)}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="meta">{t.balanceHint}</p>
+        {budget.bookings
+          .filter((b) => b.status !== 'CANCELLED')
+          .map((b) => (
+            <div key={b.id} className="payment-row">
+              <div>
+                <strong>{nameOf(b.service, locale)}</strong>
+                <div className="meta">
+                  {nameOf(b.shop, locale)} · {b.event}
+                </div>
+              </div>
+              <div>
+                <span className="meta">
+                  {t.paid} · {currency(b.paidUsd)} / {currency(b.agreedUsd)}
+                </span>
+                <Meter value={Number(b.paidUsd)} total={Number(b.agreedUsd)} />
+              </div>
+              <strong>
+                {b.dueUsd !== '0.00'
+                  ? t.due + ' · ' + currency(b.dueUsd)
+                  : Number(b.paidUsd) > Number(b.agreedUsd)
+                    ? t.overpaid
+                    : t.settled}
+              </strong>
+            </div>
+          ))}
+      </section>
       <div className="budget-columns">
         <div>
           {hasTotal && (
@@ -253,6 +295,7 @@ export function WeddingBudget({ id, locale }: { id: string; locale: Locale }) {
                   <p className="meta">
                     <time dateTime={row.spentOn}>{dateLabel(row.spentOn, locale)}</time> ·{' '}
                     {categories.get(row.allocationId)}
+                    {row.deposit && <span className="deposit-label">{t.deposit}</span>}
                   </p>
                   {service && <p className="expense-link">{bookingName(service, locale)}</p>}
                   {editable && (

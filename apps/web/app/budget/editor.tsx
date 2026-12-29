@@ -53,7 +53,10 @@ export function BudgetEditor({ locale, path, budget, action, filter, close, save
         next = await api<Budget>(path, 'PATCH', data, budget.revision);
       } else {
         const route = action.type === 'category' ? '/allocations' : '/expenses';
-        const body = action.type === 'expense' ? { ...data, bookingId: data.bookingId || null } : data;
+        const body =
+          action.type === 'expense'
+            ? { ...data, deposit: data.deposit === 'on', bookingId: data.bookingId || null }
+            : data;
         next = await api<Budget>(
           path + route + (action.row ? '/' + action.row.id : ''),
           action.row ? 'PATCH' : 'POST',
@@ -154,7 +157,11 @@ export function BudgetEditor({ locale, path, budget, action, filter, close, save
                   ))}
               </select>
             </label>
-            <p className="hint">{t.separate}</p>
+            <label className="deposit-check">
+              <input type="checkbox" name="deposit" defaultChecked={entry?.deposit} />
+              {t.deposit}
+            </label>
+            <p className="hint">{t.balanceHint}</p>
           </>
         )}
         {deleting && (

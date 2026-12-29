@@ -192,6 +192,7 @@ model events {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model expenses {
+  deposit       Boolean     @default(false)
   booking_id    String?     @db.Uuid
   bookings      bookings?   @relation(fields: [booking_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid

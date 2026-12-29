@@ -6,6 +6,7 @@ const expense = {
   amountUsd: amount,
   spentOn: { type: 'string', format: 'date' },
   note: { type: 'string', maxLength: 500 },
+  deposit: { type: 'boolean' },
   bookingId: { ...uuid, nullable: true },
 };
 const base = '/weddings/{id}/budget';
@@ -26,7 +27,7 @@ function operation(summary: string, properties?: object, status = 200, edit = tr
                 type: 'object',
                 properties,
                 additionalProperties: false,
-                required: Object.keys(properties).filter((k) => k !== 'bookingId'),
+                required: Object.keys(properties).filter((k) => k !== 'bookingId' && k !== 'deposit'),
               },
             },
           },
