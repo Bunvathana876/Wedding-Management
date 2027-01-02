@@ -67,6 +67,24 @@ function Share({ token, locale, close }: { token: string; locale: Locale; close:
     </Modal>
   );
 }
+function Reminder({ name, locale }: { name: string; locale: Locale }) {
+  const [copied, setCopied] = useState(false);
+  const en = locale === 'en';
+  const message = 'សួស្តី ' + name + ' សូមបញ្ជាក់វត្តមានតាមតំណអញ្ជើញដែលបានផ្ញើជូន។ អរគុណ!\n' +
+    'Hello ' + name + ', please reply using your wedding invitation link. Thank you!';
+  return (
+    <details className="reminder">
+      <summary>{en ? 'RSVP reminder' : 'រំលឹកការឆ្លើយតប'}</summary>
+      <textarea readOnly value={message} aria-label={en ? 'Reminder' : 'សាររំលឹក'} onFocus={(e) => e.target.select()} />
+      <button className="plain" onClick={async (e) => {
+        const field = e.currentTarget.previousElementSibling as HTMLTextAreaElement;
+        try { await navigator.clipboard.writeText(message); setCopied(true); }
+        catch { field.select(); }
+      }}>{copied ? coordination[locale].copied : en ? 'Copy reminder' : 'ចម្លងសារ'}</button>
+    </details>
+  );
+}
+
 function defaultDeadline(date: string | null) {
   const before = date ? Date.parse(date + 'T18:00:00+07:00') - 86400000 : 0;
   return localTime(new Date(before > Date.now() ? before : Date.now() + 30 * 86400000).toISOString());
@@ -259,6 +277,7 @@ export function Guests({ locale, id }: Props) {
                 </div>
                 <div>
                   <span className="meta">{t[g.link]}</span>
+                  {editable && g.response === 'PENDING' && g.link === 'ACTIVE' && <Reminder name={g.name} locale={locale} />}
                   {g.expiresAt && g.link !== 'REVOKED' && (
                     <div className="meta">
                       {t.deadline} · {stamp(g.expiresAt, locale)}

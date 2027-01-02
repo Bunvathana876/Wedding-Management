@@ -109,6 +109,10 @@ try {
   const secret = new URL(address).hash.slice(1);
   assert.equal(secret.length, 64);
   await save('Close');
+  await person.locator('.reminder summary').click();
+  const reminder = await person.locator('.reminder textarea').inputValue();
+  assert.ok(reminder.includes('សួស្តី') && reminder.includes('Hello') && !reminder.includes(secret));
+  await person.locator('.reminder summary').click();
   await fits(owner, 'guests');
   const links = owner.getByRole('combobox', { name: 'Invitation status' });
   await links.selectOption('ACTIVE');
