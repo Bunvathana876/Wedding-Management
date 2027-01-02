@@ -135,7 +135,9 @@ Verified 2 January 2027. Schema-only dumps matched between the clean 016 install
 
 ## Sprint 17 · Prove it works in class
 
-- [ ] Run `npm run build`. Against an isolated test database and matching test servers, run `npm test` and `npm run test:browser`. Seed the sample catalog there before `npm run test:ui`. Add coverage for the new features.
+2 January 2027 · Isolated production build at `8ca500c`. Passed 49 integration tests, 11 browser workflows, 432 layout checks and 96 automated accessibility scans with no reported issues. Browser tests used installed Chrome and synthetic data. Camera tests used a simulated stream.
+
+- [x] Run `npm run build`. Against an isolated test database and matching test servers, run `npm test` and `npm run test:browser`. Seed the sample catalog there before `npm run test:ui`. Add coverage for the new features.
 - [ ] Check 390 px phone and 1366 px laptop layouts in Khmer and English. Test keyboard navigation, text zoom, slow loading, retry, empty lists and blocked camera access.
 - [ ] Update the dedicated demo seed and rehearsal for the new guest journey. Keep the existing two-customer booking conflict. Use only fictional records and local media.
 - [ ] Start Docker Desktop. From the project root run `npm run demo -- --build --fresh` after code changes. Run `npm run demo:check`, then `npm run demo:rehearse` on that disposable round.
