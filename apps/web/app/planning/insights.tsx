@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { budgetLabels } from '../budget/labels';
 import { currency, type Budget } from '../budget/model';
 import { coordination } from '../coordination/labels';
@@ -14,6 +15,11 @@ function money(cents: bigint) {
 
 function Forecast({ budget, locale }: Pick<Props, 'budget' | 'locale'>) {
   const b = budgetLabels[locale];
+  const en = locale === 'en';
+  const [price, setPrice] = useState('');
+  const valid = /^\d{1,10}(?:\.\d{1,2})?$/.test(price);
+  const [whole, fraction = ''] = price.split('.');
+  const cost = valid ? BigInt(whole + fraction.padEnd(2, '0')) : null;
   const balance = BigInt(budget.remainingUsd.replace('.', '')) - BigInt(budget.outstandingUsd.replace('.', ''));
   return (
     <section className="sheet forecast">
@@ -26,6 +32,21 @@ function Forecast({ budget, locale }: Pick<Props, 'budget' | 'locale'>) {
           <dd className={balance < 0 ? 'warning' : ''}>{money(balance)}</dd>
         </div>
       </dl>
+      <details className="preview-price">
+        <summary>{en ? 'What if I add another package?' : 'បើខ្ញុំបន្ថែមកញ្ចប់សេវាមួយទៀត?'}</summary>
+        <label>
+          {en ? 'Unbooked package price (USD)' : 'តម្លៃកញ្ចប់មិនទាន់កក់ (USD)'}
+          <input inputMode="decimal" maxLength={13} value={price} placeholder="500.00"
+            aria-invalid={!!price && !valid} onChange={(e) => setPrice(e.target.value)} />
+        </label>
+        <output>
+          {cost !== null ? money(balance - cost) : price &&
+            (en ? 'Enter a price like 500.25' : 'បញ្ចូលតម្លៃដូចជា 500.25')}
+        </output>
+        {price && <button type="button" className="plain" onClick={() => setPrice('')}>
+          {en ? 'Clear preview' : 'លុបការមើលសាកល្បង'}
+        </button>}
+      </details>
     </section>
   );
 }

@@ -38,6 +38,18 @@ try {
     await charts.locator('a[href$="reply=PENDING"]').focus();
     assert.equal(await charts.locator('a:focus').count(), 1);
     assert.equal(await page.locator('.next-action').count(), 0);
+    const preview = page.locator('.preview-price');
+    await preview.locator('summary').click();
+    for (const [price, result] of [['500', 'USD 1,800.00'], ['2300.01', '−USD 0.01']]) {
+      await preview.locator('input').fill(price);
+      assert.equal(await preview.locator('output').textContent(), result);
+    }
+    await preview.locator('input').fill('-1');
+    assert.equal(await preview.locator('input').getAttribute('aria-invalid'), 'true');
+    await preview.locator('button').click();
+    assert.equal(await preview.locator('output').textContent(), '');
+    assert.equal(await db.expenses.count({ where: { booking_id: bookingId } }), 1);
+    assert.equal(await db.bookings.count({ where: { events: { wedding_id: id } } }), 1);
     const date = page.locator('.date-details a');
     assert.equal(await date.getAttribute('href'), '/' + locale + '/weddings/' + id);
     await select.selectOption(second.id);

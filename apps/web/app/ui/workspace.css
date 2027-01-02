@@ -976,3 +976,6 @@ body:has(dialog[open]) {
 .next-action svg { margin-left: auto; }
 
 .insights .forecast { grid-column: 1/-1; }
+.preview-price summary { cursor: pointer; font-weight: 600; }
+.preview-price label { margin-block: .75rem; max-width: 22rem; }
+.preview-price output { font-weight: 700; margin-right: 1rem; }
