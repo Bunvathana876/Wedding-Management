@@ -1,3 +1,4 @@
+import { Shortlist } from '../../../ui/shortlist';
 import { notFound } from 'next/navigation';
 import type { Locale, ShopSummary, ShopDetail, Category, PackageDetail } from '../../../catalog-types';
 import { translated, categoryName, locationName, caption, money } from '../../../catalog-types';
@@ -283,6 +284,7 @@ export default async function CatalogPage({
                 </a>
               )}
             </div>
+            <Shortlist locale={locale} selected={selected} />
             {selected.length < 2 && (
               <p>
                 {t(

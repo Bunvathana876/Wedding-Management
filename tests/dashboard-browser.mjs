@@ -6,7 +6,7 @@ const { db, setup, wedding, cleanup } = sprint5Fixtures();
 const origin = process.env.WEB_ORIGIN;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
 try {
-  const { customer } = await setup();
+  const { customer, packageId } = await setup();
   const { id, bookingId } = await wedding(17, true, '5700.00');
   const second = await wedding(18);
   await db.wedding.update({ where: { id: second.id }, data: { weddingDate: new Date('2035-04-18') } });
@@ -68,6 +68,15 @@ try {
     assert.equal(await page.locator('.forecast').count(), 0);
     assert.match(await page.locator('.countdown strong').innerText(), /Today|ថ្ងៃនេះ/);
   }
+  await page.goto(origin + '/en/catalog?view=packages&compare=' + packageId);
+  await page.locator('.shortlist button').click();
+  await page.locator('.shortlist a').waitFor();
+  await page.goto(origin + '/km/catalog?view=packages');
+  await page.locator('.shortlist a').click();
+  await page.locator('.compare table').waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('compare'), packageId);
+  await page.locator('.shortlist button').click();
+  await page.locator('.shortlist a').waitFor({ state: 'detached' });
   console.log('Dashboard passed in English and Khmer.');
 } finally {
   await browser.close();
