@@ -13,11 +13,25 @@ try {
       booking_id: bookingId, deposit: true, note: 'Deposit', amount_usd: 51.24, spent_on: new Date(),
     } },
   } } } });
+  await db.guests.createMany({ data: Array.from({ length: 120 }, (_, i) => ({
+    wedding_id: id, name: 'សុភា Guest' + String(i + 1).padStart(3, '0'), email: 'private' + i + '@example.test',
+  })) });
   const project = 'weddings/' + id;
   const page = await browser.newPage();
   page.setDefaultTimeout(10000);
   await page.addInitScript(() => { window.print = () => {}; });
   for (const locale of ['en', 'km']) {
+    await page.context().addCookies([{ name: 'wm_session', value: customer, url: origin }]);
+    await page.goto(origin + '/' + locale + '/' + project + '/guests');
+    await page.locator('.guest-row').first().waitFor();
+    await page.emulateMedia({ media: 'print' });
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.locator('.check-in tbody tr').count(), 120);
+    assert.doesNotMatch(await page.locator('body').innerText(), /@example|rsvp#/);
+    const path = process.env.PRINT_DIR && process.env.PRINT_DIR + '/guests-' + locale + '.pdf';
+    const pdf = await page.pdf({ path, preferCSSPageSize: true });
+    assert.ok(pdf.length > 1000);
+    await page.emulateMedia({ media: 'screen' });
     for (const path of [project, project + '/budget', 'bookings', 'reports']) {
       const value = path === 'reports' ? manager : customer;
       await page.context().addCookies([{ name: 'wm_session', value, url: origin }]);

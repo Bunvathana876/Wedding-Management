@@ -307,7 +307,7 @@ export function Guests({ locale, id }: Props) {
                     <td>{t[g.response]}</td>
                     {row.tables.length > 0 && <td>{g.tableId ? tableNames.get(g.tableId) : '—'}</td>}
                     <td>
-                      <span aria-hidden />
+                      {g.arrivedAt ? stamp(g.arrivedAt, locale) : <span aria-hidden />}
                     </td>
                   </tr>
                 ))}

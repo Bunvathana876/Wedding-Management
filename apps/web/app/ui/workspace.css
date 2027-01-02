@@ -974,3 +974,11 @@ body:has(dialog[open]) {
   .report-paper table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   .report-paper th, .report-paper td { border-bottom: 1px solid #bbb; padding: .5rem; text-align: left; }
 }
+@page { size: A4; margin: 15mm; }
+@media print {
+  body, body:has(.check-in) .work-area { background: white !important; color: #111; }
+  .report-paper, .check-in { font: 11pt/1.65 var(--body); }
+  :is(.report-paper, .check-in) thead { display: table-header-group; }
+  :is(.report-paper, .check-in) tr { break-inside: avoid; }
+  :is(.report-paper, .check-in) :is(h1, h2, header, caption) { break-after: avoid; }
+}
