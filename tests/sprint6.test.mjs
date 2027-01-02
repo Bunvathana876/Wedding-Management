@@ -478,3 +478,15 @@ test('attendance corrections require the owner and a reason before changing RSVP
   await anon(token, 'DECLINED');
   await del(guest, 200);
 });
+
+test('deleting an unchecked guest also removes the issued pass', async () => {
+  const list = (await pathFor(28)) + '/guests';
+  const { id } = (await create(list, { name: 'Guest' })).guests[0];
+  const guest = list + '/' + id;
+  const { token } = await create(guest + '/invitation', future());
+  await anon(token, 'ATTENDING');
+  const { pass } = await call(null, 'rsvp/pass', 'POST', { token });
+  await del(guest, 200);
+  assert.equal(await db.guest_passes.count({ where: { guest_id: id } }), 0);
+  await create(list + '/arrivals', { pass }, 409);
+});
