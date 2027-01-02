@@ -458,7 +458,12 @@ test('attendance corrections require the owner and a reason before changing RSVP
   const guest = list + '/' + id;
   const { token } = await create(guest + '/invitation', future());
   await anon(token, 'ATTENDING');
+  await create(list + '/arrivals', { guestId: id, checked_in_at: new Date(0) }, 400);
+  const start = Date.now();
   await create(list + '/arrivals', { guestId: id }, 200);
+  const manual = await db.guest_checkins.findUniqueOrThrow({ where: { guest_id: id } });
+  assert.equal(manual.method, 'MANUAL');
+  assert.ok(manual.checked_in_at.getTime() >= start - 5000 && manual.checked_in_at.getTime() <= Date.now() + 5000);
   await del(guest, 409);
   await patch(guest + '/response', { response: null }, 409);
   await anon(token, 'DECLINED', 409);
