@@ -70,6 +70,8 @@ test('a bearer link exposes only one invitation, rotates and revokes without los
   const published = await anon(token);
   assert.deepEqual(published.program, [{ name: event.name, starts_at: event.starts_at,
     ends_at: event.ends_at, location: event.location }]);
+  await patch(list + '/design', { ...settings, events: [] });
+  assert.deepEqual((await anon(token)).program, []);
   assert.equal(published.design.km, settings.km);
   assert.equal(Buffer.from(published.design.cover, 'base64').toString('ascii', 8, 12), 'WEBP');
   assert.equal(visible.guest, 'សុភា');
