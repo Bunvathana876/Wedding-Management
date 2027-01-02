@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -58,13 +59,19 @@ test('a bearer link exposes only one invitation, rotates and revokes without los
   } });
   const settings = { theme: 'floral', en: 'Hello', km: 'សួស្តី', events: [event.id] };
   await call(other, list + '/design', 'PATCH', settings, 404);
-  await patch(list + '/design', settings);
+  const image = await readFile('apps/web/public/wedding/bouquet.webp');
+  for (const invalid of [Buffer.from('fake'), Buffer.alloc(65537), Buffer.from('<svg/>')]) {
+    await patch(list + '/design', { ...settings, cover: invalid.toString('base64') }, 400);
+  }
+  await patch(list + '/design', { ...settings, cover: image.toString('base64') });
+  await call(other, list, 'GET', undefined, 404);
   const privateEvent = await wedding(24);
   await patch(list + '/design', { ...settings, events: [privateEvent.interval.eventId] }, 400);
   const published = await anon(token);
   assert.deepEqual(published.program, [{ name: event.name, starts_at: event.starts_at,
     ends_at: event.ends_at, location: event.location }]);
   assert.equal(published.design.km, settings.km);
+  assert.equal(Buffer.from(published.design.cover, 'base64').toString('ascii', 8, 12), 'WEBP');
   assert.equal(visible.guest, 'សុភា');
   assert.equal(visible.weddingDate, '2035-04-01');
   assert.doesNotMatch(JSON.stringify(visible), /@|Private|ownerId|digest/);

@@ -70,7 +70,7 @@ The current RSVP page already shows the couple, guest name, date, location, repl
 - [x] Let the owner publish selected ceremony names, times and locations. Default all existing events to private. Never expose planner notes, guest lists, supplier contacts or prices.
 - [x] Arrange the phone view as cover → couple and date → greeting → RSVP → selected ceremonies → directions → save to calendar. Keep the RSVP action visible without a long scroll.
 - [x] Add a countdown and directions link based on the approved location. Show a copyable address when offline. Do not send invitation tokens to map providers.
-- [ ] Preserve the current private link, language switch, expiry and revocation behavior. Validate image type and size. Serve private covers only to authorized viewers.
+- [x] Preserve the current private link, language switch, expiry and revocation behavior. Validate image type and size. Serve private covers only to authorized viewers.
 - [ ] Show “Get entry pass” after an attending reply. Keep the guest's answer saved even if pass creation fails.
 
 **Acceptance test** — Publish one of two ceremonies. Inspect the guest response in both languages. The unpublished event must be absent from the API response as well as the screen. Revoke the link and verify the guest can no longer open it.
