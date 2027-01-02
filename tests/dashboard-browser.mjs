@@ -16,6 +16,8 @@ try {
       expenses: { create: { note: 'Hall', spent_on: new Date(), amount_usd: 4800 } },
     } },
   } });
+  await db.guests.create({ data: { wedding_id: second.id, name: 'Dara' } });
+  await db.tasks.create({ data: { wedding_id: second.id, title: 'Flowers', due_on: new Date('2035-04-17') } });
   const page = await browser.newPage({ timezoneId: 'America/Los_Angeles' });
   await page.clock.setFixedTime(new Date('2035-04-17T18:00:00Z'));
   await page.context().addCookies([{ name: 'wm_session', value: customer, url: origin }]);
@@ -34,9 +36,11 @@ try {
     assert.equal(await charts.locator('.reply-bar span').count(), 3);
     await charts.locator('a[href$="reply=PENDING"]').focus();
     assert.equal(await charts.locator('a:focus').count(), 1);
+    assert.equal(await page.locator('.next-action').count(), 0);
     const date = page.locator('.date-details a');
     assert.equal(await date.getAttribute('href'), '/' + locale + '/weddings/' + id);
     await select.selectOption(second.id);
+    assert.match(await page.locator('.next-action').innerText(), /Flowers/);
     assert.match(await page.locator('.countdown strong').innerText(), /Today|ថ្ងៃនេះ/);
   }
   console.log('Dashboard passed in English and Khmer.');

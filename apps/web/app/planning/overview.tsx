@@ -74,6 +74,15 @@ function WeddingSummary({
     .slice(0, 3);
   const budget = data?.budget;
   const counts = data?.guests.counts;
+  const overdue = tasks?.find((task) => task.dueOn! < today);
+  const unseated = data?.guests.guests.filter((g) => g.response === 'ATTENDING' && !g.tableId).length;
+  const action = overdue
+    ? { href: '/checklist#task-' + overdue.id, label: t.OVERDUE + ' · ' + overdue.title }
+    : unseated
+      ? { href: '/guests#seating', label: t.seating + ' · ' + t.unseated + ' ' + n(unseated) }
+      : counts?.PENDING
+        ? { href: '/guests?reply=PENDING', label: t.guests + ' · ' + t.PENDING + ' ' + n(counts.PENDING) }
+        : null;
   return (
     <>
       <div className="countdown">
@@ -107,6 +116,12 @@ function WeddingSummary({
         <p role="alert">{copy[locale].failed}</p>
       ) : data && budget && counts ? (
         <>
+          {action && project.status === 'PLANNING' && (
+            <a className="next-action" href={base + action.href}>
+              <strong>{en ? 'Next action' : 'សកម្មភាពបន្ទាប់'}</strong>
+              {action.label} <ArrowRight size={18} aria-hidden />
+            </a>
+          )}
           <div className="overview-metrics">
             <a href={base + '/checklist'}>
               <span>

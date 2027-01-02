@@ -71,7 +71,7 @@ export function Checklist({ locale, id }: Props) {
   }
   function taskRow(item: Task) {
     return (
-      <article className={'task-row ' + item.status} key={item.id}>
+      <article id={'task-' + item.id} className={'task-row ' + item.status} key={item.id}>
         {editable && (
           <button
             aria-label={(item.completedAt ? t.reopen : t.complete) + ' · ' + item.title}

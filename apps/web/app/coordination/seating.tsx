@@ -21,7 +21,7 @@ export function Seating({ locale, row, editable, busy, send }: Props) {
   const move = (guestId: string, tableId: string | null) =>
     send('/' + guestId + '/seat', 'PATCH', { tableId });
   return (
-    <details className="sheet seating">
+    <details id="seating" className="sheet seating" open={typeof window !== 'undefined' && window.location.hash === '#seating'}>
       <summary>
         <Armchair size={20} aria-hidden />
         {t.seating}

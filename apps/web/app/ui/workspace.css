@@ -961,3 +961,16 @@ body:has(dialog[open]) {
 }
 .reply-bar span:nth-child(2), .insights section:last-child tr:nth-child(2) th::before { background: #bf8b39; }
 .reply-bar span:last-child, .insights section:last-child tr:last-child th::before { background: #994429; }
+
+.next-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-block: 1rem;
+  padding: 1rem;
+  border-left: .25rem solid #bf8b39;
+  background: #faf0da;
+  overflow-wrap: anywhere;
+}
+.next-action svg { margin-left: auto; }
