@@ -140,9 +140,13 @@ Verified 2 January 2027. Schema-only dumps matched between the clean 016 install
 - [x] Run `npm run build`. Against an isolated test database and matching test servers, run `npm test` and `npm run test:browser`. Seed the sample catalog there before `npm run test:ui`. Add coverage for the new features.
 - [x] Check 390 px phone and 1366 px laptop layouts in Khmer and English. Test keyboard navigation, text zoom, slow loading, retry, empty lists and blocked camera access.
 - [x] Update the dedicated demo seed and rehearsal for the new guest journey. Keep the existing two-customer booking conflict. Use only fictional records and local media.
-- [ ] Start Docker Desktop. From the project root run `npm run demo -- --build --fresh` after code changes. Run `npm run demo:check`, then `npm run demo:rehearse` on that disposable round.
+- [x] Start Docker Desktop. From the project root run `npm run demo -- --build --fresh` after code changes. Run `npm run demo:check`, then `npm run demo:rehearse` on that disposable round.
 - [ ] Before presenting, run `npm run demo -- --fresh`, then `npm run demo:check` and `npm run demo:open`. Use the dedicated demo on port 3020. The normal app on port 3013 has separate data.
 - [ ] Save screenshots and a printable summary as a backup. Keep `.defense/`, private passes and access links out of the submission.
+
+### Rehearsal record
+
+2 January 2027 · Task 50 passed on a new Docker round built from `f1d6750`. Both languages passed 11 views each. A confirmed the USD 151.25 offer, B received a conflict, and the administrator released the slot by approving cancellation. B then confirmed. The guest accepted in Khmer and received a Family table pass. A simulated camera scanned it twice. Exactly one of two expected guests arrived. No physical camera was required.
 
 ### Five-minute presentation after implementation
 
