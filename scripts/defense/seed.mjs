@@ -86,6 +86,7 @@ async function prepare() {
     const event = await call(root + '/events', {
       name: 'ពិធីព្រឹក · Morning ceremony',
       kind: 'CEREMONY',
+      location: 'សាលាផ្កាឈូក · Lotus Hall',
       startsAt: time('09:00'),
       endsAt: time('12:00'),
     });

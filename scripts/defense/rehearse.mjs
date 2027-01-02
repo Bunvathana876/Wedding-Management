@@ -1,3 +1,4 @@
+import { simulateCamera } from './camera.mjs';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
@@ -11,6 +12,7 @@ export async function run({ pages, windows, project, view, read, mark }) {
     await p.screenshot({
       path: join(process.env.DEFENSE_SCREEN_DIR, name + '.png'),
       fullPage: true,
+      mask: [p.locator('.entry-pass canvas, [data-private=true], a[href^="tel:"], input[readonly]')],
       animations: 'disabled',
     });
   };
@@ -27,10 +29,7 @@ export async function run({ pages, windows, project, view, read, mark }) {
   const requestPath = project.slice(1);
   await capture(a, 'catalog');
   await view('a', 'km', project, '.plan-banner', 1280);
-  await a
-    .getByText(/Morning ceremony/)
-    .first()
-    .waitFor();
+  await a.locator('.agenda').getByRole('heading', { name: /Morning ceremony/ }).waitFor();
   await capture(a, 'schedule');
   await view('a', 'km', '/bookings', '.booking-card', 1100);
   await view('b', 'en', '/bookings', '.booking-card', 1100);
@@ -94,6 +93,33 @@ export async function run({ pages, windows, project, view, read, mark }) {
     .filter({ hasText: 'Sophea' })
     .getByText('Attending', { exact: true })
     .waitFor();
+  mark('Seat Sophea and issue her private entry pass');
+  await a.locator('.seating summary').click();
+  await a.locator('.seat-grid select').selectOption({ label: 'សុភា · Sophea' });
+  await a.locator('.seat-person').filter({ hasText: 'Sophea' }).waitFor();
+  await guest.locator('.entry-pass button').click();
+  await guest.locator('.entry-pass strong').filter({ hasText: 'Family' }).waitFor();
+  const png = await guest.locator('.entry-pass canvas').evaluate((canvas) => canvas.toDataURL());
+  await simulateCamera(a, png);
+  mark('Scan the guest pass twice');
+  const arrivals = a.locator('.arrivals');
+  await arrivals.locator('summary').click();
+  const scan = byName(arrivals, 'Scan pass');
+  const outcome = arrivals.locator('[role=status]');
+  await scan.click();
+  await outcome.filter({ hasText: 'Checked in' }).waitFor();
+  assert.match(await outcome.innerText(), /Sophea.*Family/);
+  const first = (await read('a', requestPath + '/guests')).guests.find((g) => g.name.includes('Sophea'));
+  assert.ok(first.arrivedAt);
+  await scan.click();
+  await outcome.filter({ hasText: 'Already checked in' }).waitFor();
+  const result = await read('a', requestPath + '/guests');
+  assert.equal(result.counts.ATTENDING, 2);
+  assert.deepEqual(result.guests.filter((g) => g.arrivedAt).map((g) => g.arrivedAt), [first.arrivedAt]);
+  await byName(a, 'Floor plan').click();
+  await a.locator('.floor-table[aria-current=true]').filter({ hasText: 'Family' }).waitFor();
+  await capture(a, 'arrival');
+  console.log('Family table highlighted. Two pass scans produced one arrival for two expected guests.');
   await view('a', 'km', project + '/checklist', '.task-check', 1100);
   assert.equal((await read('a', requestPath + '/tasks')).percent, 50);
   await a.locator('.task-row').filter({ hasText: 'Confirm flowers' }).locator('.task-check').click();

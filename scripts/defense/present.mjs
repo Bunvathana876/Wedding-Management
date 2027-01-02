@@ -130,7 +130,13 @@ async function inspect() {
           .waitFor();
       }
       if (role === 'admin') assert.equal(await p.locator('.booking-card').count(), 2);
-      if (role === 'guest') assert.equal(await p.locator('.rsvp-reply').count(), 0);
+      if (role === 'guest') {
+        assert.equal(await p.locator('.rsvp-reply').count(), 0);
+        const program = await p.locator('.invitation-program').innerText();
+        assert.match(program, /Morning ceremony/);
+        assert.match(program, /Lotus Hall/);
+        assert.doesNotMatch(program, /Reception/);
+      }
     }
     await view('a', locale, project, '.plan-banner', 1280);
     await view('a', locale, project + '/budget', '.budget-expenses article', 375);

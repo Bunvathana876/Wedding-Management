@@ -1,3 +1,4 @@
+import { simulateCamera } from '../scripts/defense/camera.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { sprint5Fixtures } from './sprint5-fixtures.mjs';
@@ -56,22 +57,7 @@ try {
     await panel.locator('button').last().click();
     assert.equal((await call(customer, path)).guests[0].arrivedAt, null);
     await camera.click();
-    await page.evaluate((source) => {
-      navigator.mediaDevices.getUserMedia = async () => {
-        const image = new Image();
-        image.src = source;
-        await image.decode();
-        const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = 640;
-        const stream = canvas.captureStream(15);
-        const draw = () => {
-          canvas.getContext('2d').drawImage(image, 0, 0, 640, 640);
-          if (stream.active) requestAnimationFrame(draw);
-        };
-        draw();
-        return stream;
-      };
-    }, png);
+    await simulateCamera(page, png);
     await camera.click();
     await panel.locator('[role=status]').waitFor();
     assert.match(await panel.locator('[role=status]').innerText(), /Sokha/);
