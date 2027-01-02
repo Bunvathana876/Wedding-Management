@@ -1,0 +1,153 @@
+# Wedding Management | Teacher demo update plan
+
+Prepared 2 January 2027 against Sprint 13 at `8d281c7`. This is a proposed roadmap. Check a box only after its acceptance test passes in English and Khmer.
+
+## 01 · Verify a backup and a restore
+
+- [x] 2 January 2027 — Restored the local PostgreSQL 17 custom dump into a separate, network-isolated PostgreSQL 17 instance. Row counts and content checksums matched across 29 application tables and the Prisma migration history. The archive stays outside Git.
+- [x] Ran `node tests/restore-check.mjs` on a private local PostgreSQL socket. The populated 007 → 011 upgrade, 29 table checksums, audit trigger and booking exclusion constraint passed.
+
+**Start with the guest journey.** A guest accepts an invitation, receives a QR pass, arrives at the venue and finds their table. The owner sees one new arrival. Scan again to prove the system prevents duplicates.
+
+| Order | Deliverable | What the teacher can verify | Database work |
+| --- | --- | --- | --- |
+| 1 · Sprint 14 | Dashboard and budget insights | A real action changes a chart | None |
+| 2 · Sprint 15A | Digital wedding invitation | A guest sees only the published program | Invitation settings and event visibility |
+| 3 · Sprint 15B | QR check-in and guest lookup | Two scans produce one arrival | Passes and check-ins |
+| 4 · Sprint 16 | Floor plan and printable documents | A full table refuses an extra guest | Table positions |
+| 5 · Sprint 17 | Rehearsal and presentation backup | The demo works without external sites | Synthetic fixtures only |
+
+If time is short, finish items 1–3 and the rehearsal. Use the current seating list and print view until Sprint 16 is ready.
+
+## Sprint 14 · Make the dashboard useful at a glance
+
+Keep the current green, cream and gold palette, Khmer fonts, navigation and language switch. Reuse the countdown, progress meters, calendar export and upcoming tasks in `apps/web/app/planning/overview.tsx`.
+
+### Owner dashboard
+
+Example desktop layout with fictional data
+
+```text
+Sokha & Dara                    18 April 2027     60 days left
+Phnom Penh                                      [View schedule]
+
+Next action    4 attending guests need seats     [Assign tables]
+
+Tasks              Budget left         Attending        Confirmed services
+12 of 16           $3,200 of $8,000    80 of 100        3
+[View checklist]   [See expenses]      [View guests]    [View bookings]
+
+Spending by category                   Guest replies
+Venue          $3,000                  Attending 80    Waiting 15    Declined 5
+Photography    $1,200                  [Show unanswered invitations]
+Flowers          $600
+
+Next ceremony                          Next task
+09:00  Blessing                        Confirm flowers · Due tomorrow
+```
+
+- [ ] Show the selected wedding only. Keep account-wide bookings separate. Show “Set wedding date” when undated, “Today” on the local day and a past-date label afterward. Use Phnom Penh time.
+- [ ] Make each metric open its source list. Label progress “Tasks completed” and show an empty checklist as “Add your first task”.
+- [ ] Add a stacked RSVP bar with counts and a category spending chart with text values. Support clicks, keyboard access and a table alternative.
+- [ ] Add a **next action** link. Prioritize an overdue task, then confirmed guests without seats, then unanswered invitations. Hide the prompt when nothing needs attention.
+- [ ] Add **budget guidance** using existing totals. Show spending, outstanding commitments and projected balance separately. Use remaining budget minus outstanding payments. Keep deposits counted once. If no budget is set, offer setup instead of a warning.
+- [ ] Add a **what-if calculator**. Preview how a new unbooked package changes projected balance without creating a booking or saving an expense. Use exact cents.
+- [ ] On phones, put the next action first, use two columns for short metrics and stack charts. Allow longer Khmer labels to wrap. Give failed sections a retry action.
+
+### Manager and administrator reports
+
+- [ ] In `apps/web/app/governance/staff.tsx`, chart requests, confirmations and cancellations above the existing daily table. Keep CSV export, date filters and role restrictions.
+- [ ] Add monthly grouping and a top-services list ranked by confirmed bookings. Count each booking once. Keep customer identities and private expenses out of aggregate reports.
+- [ ] Label agreed booking value separately from money received. Keep administrator workload controls out of the manager view.
+
+**Acceptance test** — With $8,000 budgeted, $4,800 spent and $900 outstanding, show $2,300 projected. Preview a $500 package and show $1,800. Cancel the preview and verify no saved totals changed. Check zero guests, no dates and an overspent wedding.
+
+## Sprint 15A · Upgrade the private invitation
+
+The current RSVP page already shows the couple, guest name, date, location, reply buttons and calendar action. Extend `apps/web/app/coordination/invitation.tsx` and the existing owner invitation controls.
+
+- [ ] Add an owner editor with a phone preview, a classic or floral design, optional cover photo, Khmer and English greetings and an approved event list. Use a local illustration when no photo is available.
+- [ ] Let the owner publish selected ceremony names, times and locations. Default all existing events to private. Never expose planner notes, guest lists, supplier contacts or prices.
+- [ ] Arrange the phone view as cover → couple and date → greeting → RSVP → selected ceremonies → directions → save to calendar. Keep the RSVP action visible without a long scroll.
+- [ ] Add a countdown and directions link based on the approved location. Show a copyable address when offline. Do not send invitation tokens to map providers.
+- [ ] Preserve the current private link, language switch, expiry and revocation behavior. Validate image type and size. Serve private covers only to authorized viewers.
+- [ ] Show “Get entry pass” after an attending reply. Keep the guest's answer saved even if pass creation fails.
+
+**Acceptance test** — Publish one of two ceremonies. Inspect the guest response in both languages. The unpublished event must be absent from the API response as well as the screen. Revoke the link and verify the guest can no longer open it.
+
+## Sprint 15B · Check guests in at the door
+
+- [ ] Give each attending guest a separate random QR pass. Display it on issue and allow download. A replacement invalidates the old code. Keep the RSVP secret, names, email addresses and table numbers out of the QR payload.
+- [ ] Add an owner-only **Check in** screen under Guests. Show “Arrived / Expected”, a camera button, manual name search and a recent arrivals list. Existing checklist collaborators get no guest access.
+- [ ] Use the laptop camera on localhost for class. Offer manual lookup with a confirmation button when the camera is blocked. Test a secure connection before using a separate phone as the scanner.
+- [ ] Validate the signed-in owner, wedding, guest response, pass validity and expiry on the server. Allow a saved pass to work after the RSVP reply deadline. Explicit revocation, link replacement or a changed reply away from attending cancels the pass.
+- [ ] Record the arrival in one transaction. Show the guest's name, table or “Needs a seat”, and arrival time. Give a duplicate scan a clear “Already checked in” result with the original time.
+- [ ] Refresh the owner's arrival count after a scan. Keep actual arrivals separate from RSVP estimates. If the server is unreachable, offer the existing printed list and never show an unconfirmed success.
+- [ ] Provide an owner correction for a mistaken check-in with a reason and audit record. Require correction before changing attendance or deleting a checked-in guest.
+
+**Acceptance test** — Scan the same pass simultaneously in two windows. Verify one saved arrival and one duplicate response. Test a revoked pass, an expired pass, the wrong wedding, a declined guest, a guest without a seat and manual lookup.
+
+## Sprint 16 · Seating, documents and visual polish
+
+- [ ] **Floor plan** — Add a List / Floor plan switch to `apps/web/app/coordination/seating.tsx`. Show a stage, entrance, table names, occupancy and unassigned guests. Use labels such as “Full” alongside color.
+- [ ] Drag tables to reposition them. Move guests through drag-and-drop or the existing accessible table selector. Keep capacity and wedding ownership checks on the server. Restore the previous position on a failed save.
+- [ ] **Seat finder** — After check-in, highlight the assigned table on the owner's floor plan. Show only the guest's own table on a private pass view.
+- [ ] **Printable reports** — Start with browser Print / Save as PDF for a wedding summary, booking confirmation, budget statement, guest check-in sheet and monthly management report. Keep the existing CSV and calendar exports.
+- [ ] **Invoice preview** — Show agreed price, recorded deposits, remaining balance and date. Mark it as a planning estimate. Issue an official invoice only if an authorized seller and invoice workflow are added later.
+- [ ] Use A4 print styles, repeating column headers, Khmer fonts, page breaks and current filters. Exclude private links, QR secrets and unrelated contact details.
+- [ ] **Optional dark mode** — Start with system preference and a local toggle. Test text, form errors, charts and focus outlines in both themes. Keep print output light.
+
+**Acceptance test** — Move a guest to the last free seat and reject a second move. Reload and verify table positions. Print a 120-guest list in both languages and inspect every page for clipping.
+
+## Proposed PostgreSQL and Prisma changes
+
+Use `prisma/schema.prisma` as the source of truth. The current migrations end at 011. Confirm the next available numbers before implementation. Each row below describes a proposal, not an applied migration.
+
+| New table | Proposed fields | Integrity rule |
+| --- | --- | --- |
+| `invitation_settings` | `wedding_id uuid PK/FK`, `theme text`, optional `greeting_km text`, `greeting_en text`, `cover_key text` | One design per wedding. Allow only supported themes. Missing settings use today's invitation design. |
+| `guest_passes` | `guest_id uuid PK/FK`, `token_digest text UNIQUE`, `issued_at timestamptz`, `expires_at timestamptz`, nullable `revoked_at timestamptz` | One current pass per guest. Store only a digest. Expiry must follow issue time. |
+| `guest_checkins` | `guest_id uuid PK/FK`, `checked_in_at timestamptz`, `checked_in_by uuid FK`, `method text` | One arrival per guest per wedding. Reference `users.id` for the operator. Allow only QR or manual entry. |
+
+- [ ] Link settings to `weddings.id` and both guest tables to `guests.id`. A guest already belongs to one wedding. Derive the wedding through that relationship. Never accept a client-supplied owner ID.
+- [ ] Add `events.show_on_invitation boolean NOT NULL DEFAULT false`. Only return selected event fields to a valid invitation holder.
+- [ ] Add nullable `seating_tables.x_pct` and `y_pct` as numeric percentages. Require both absent or both present within 0–100. Use an automatic grid for unpositioned tables.
+- [ ] Use server timestamps. Enforce duplicate prevention with the check-in primary key and handle conflicts without replacing the first arrival. Manual check-in needs no pass. Audit corrections without storing secrets.
+- [ ] Remove obsolete passes when deleting guests. Restrict deletion of active check-ins. Keep current invitation responses, seat assignments and shared checklist permissions intact.
+- [ ] Derive charts, progress, counts, countdown and projections from existing records. Avoid extra summary tables and duplicate payment records.
+
+### Migration and release checklist
+
+- [ ] Back up the intended database and restore it to an isolated PostgreSQL instance. Test upgrades from populated Sprint 13 data and a clean install.
+- [ ] Apply invitation changes first, then pass and arrival tables, then floor coordinates. Update Prisma relations, API validation, OpenAPI descriptions, restore checks and synthetic demo fixtures together.
+- [ ] Verify old private links, guest counts, table limits, booking conflicts and deposits after migration. Test authorization for owners, other customers, collaborators, staff and anonymous guests.
+- [ ] If a release fails, return to the prior app with the additive schema intact. Preserve new data before any database rollback. Never reset a real wedding database for a demo.
+
+## More ideas after the core demo
+
+- [ ] **Ceremony run sheet** — A large “Now / Next” screen for the couple showing the active ceremony, next start time and a late-start warning. Read the existing schedule without changing bookings.
+- [ ] **Unanswered invitation queue** — Extend the current filters with a copyable bilingual reminder. Let the owner choose when to send it.
+- [ ] **Vendor shortlist** — Save favorite packages across visits. If needed later, add `wedding_favorites` with a composite key on wedding and package. Keep unavailable packages visibly marked.
+- [ ] **Day-of checklist** — Offer a reusable Khmer wedding task template. Preview the tasks and dates before adding them. Prevent accidental duplicates.
+- [ ] **Presentation privacy mode** — Hide personal contact details and invitation links during projection. Use synthetic guests even when masking is enabled.
+
+## Sprint 17 · Prove it works in class
+
+- [ ] Run `npm run build`. Against an isolated test database and matching test servers, run `npm test` and `npm run test:browser`. Seed the sample catalog there before `npm run test:ui`. Add coverage for the new features.
+- [ ] Check 390 px phone and 1366 px laptop layouts in Khmer and English. Test keyboard navigation, text zoom, slow loading, retry, empty lists and blocked camera access.
+- [ ] Update the dedicated demo seed and rehearsal for the new guest journey. Keep the existing two-customer booking conflict. Use only fictional records and local media.
+- [ ] Start Docker Desktop. From the project root run `npm run demo -- --build --fresh` after code changes. Run `npm run demo:check`, then `npm run demo:rehearse` on that disposable round.
+- [ ] Before presenting, run `npm run demo -- --fresh`, then `npm run demo:check` and `npm run demo:open`. Use the dedicated demo on port 3020. The normal app on port 3013 has separate data.
+- [ ] Save screenshots and a printable summary as a backup. Keep `.defense/`, private passes and access links out of the submission.
+
+### Five-minute presentation after implementation
+
+| Time | Action | Point to explain |
+| --- | --- | --- |
+| 0–1 min | Switch languages and open the dashboard | One wedding, two languages, consistent figures |
+| 1–2 min | Accept a private invitation and get a pass | The guest sees only approved information |
+| 2–3 min | Check in twice and find the table | The database prevents duplicate arrivals |
+| 3–4 min | Confirm one booking and try a competing offer | Two customers cannot reserve the same resource at the same time |
+| 4–5 min | Open the manager report and print the summary | Different roles see different information |
+
+Project references: `README.md`, `docs/UPDATE.md`, `docs/sprint-13/demo.md`, `prisma/schema.prisma`, `scripts/defense/present.mjs`. Use `START-HERE.txt` for the normal Mac launcher. The older Sprint 13 guide describes a different installation path.
