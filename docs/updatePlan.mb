@@ -89,7 +89,7 @@ The current RSVP page already shows the couple, guest name, date, location, repl
 
 ## Sprint 16 · Seating, documents and visual polish
 
-- [ ] **Floor plan** — Add a List / Floor plan switch to `apps/web/app/coordination/seating.tsx`. Show a stage, entrance, table names, occupancy and unassigned guests. Use labels such as “Full” alongside color.
+- [x] **Floor plan** — Add a List / Floor plan switch to `apps/web/app/coordination/seating.tsx`. Show a stage, entrance, table names, occupancy and unassigned guests. Use labels such as “Full” alongside color.
 - [ ] Drag tables to reposition them. Move guests through drag-and-drop or the existing accessible table selector. Keep capacity and wedding ownership checks on the server. Restore the previous position on a failed save.
 - [ ] **Seat finder** — After check-in, highlight the assigned table on the owner's floor plan. Show only the guest's own table on a private pass view.
 - [ ] **Printable reports** — Start with browser Print / Save as PDF for a wedding summary, booking confirmation, budget statement, guest check-in sheet and monthly management report. Keep the existing CSV and calendar exports.

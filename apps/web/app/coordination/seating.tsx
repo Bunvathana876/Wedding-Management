@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Armchair, Plus, X } from 'lucide-react';
 import { numberLabel, type Locale } from '../planning/model';
 import type { useSection } from './common';
@@ -13,6 +14,8 @@ type Props = {
 };
 
 export function Seating({ locale, row, editable, busy, send }: Props) {
+  const [floor, setFloor] = useState(false);
+  const en = locale === 'en';
   const t = coordination[locale];
   const attending = row.guests.filter((g) => g.response === 'ATTENDING');
   const waiting = attending.filter((g) => !g.tableId);
@@ -69,6 +72,29 @@ export function Seating({ locale, row, editable, busy, send }: Props) {
           {waiting.map((g) => g.name).join(', ')}
         </p>
       )}
+      <div className="floor-switch">
+        <button className="plain" aria-pressed={!floor} onClick={() => setFloor(false)}>{en ? 'List' : 'បញ្ជី'}</button>
+        <button className="plain" aria-pressed={floor} onClick={() => setFloor(true)}>{en ? 'Floor plan' : 'ប្លង់ទីតាំង'}</button>
+      </div>
+      {floor ? (
+        <div className="floor">
+          <strong>{en ? 'Stage' : 'ឆាក'}</strong>
+          <div className="hall">
+            {row.tables.map((table) => {
+              const count = attending.filter((g) => g.tableId === table.id).length;
+              const full = count >= table.capacity;
+              return (
+                <div key={table.id} className="floor-table" data-full={full}>
+                  <strong>{table.name}</strong>
+                  {n(count)} / {n(table.capacity)}
+                  {full && <span>{t.full}</span>}
+                </div>
+              );
+            })}
+          </div>
+          <strong>{en ? 'Entrance' : 'ច្រកចូល'}</strong>
+        </div>
+      ) : (
       <div className="seat-grid">
         {row.tables.map((table) => {
           const guests = attending.filter((g) => g.tableId === table.id);
@@ -136,6 +162,7 @@ export function Seating({ locale, row, editable, busy, send }: Props) {
           );
         })}
       </div>
+      )}
     </details>
   );
 }

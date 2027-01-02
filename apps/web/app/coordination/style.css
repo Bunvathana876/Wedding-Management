@@ -701,3 +701,24 @@ html[lang='km'] .rsvp-paper h1 {
 .arrivals[open] summary, .arrivals label { margin-block: 1rem; }
 .arrivals video { display: block; width: min(100%, 30rem); }
 .arrivals [role=status] { padding: .8rem; background: #e6f4eb; }
+
+.floor-switch { margin-block: 1rem; display: flex; flex-wrap: wrap; }
+.floor-switch [aria-pressed=true] { background: #e0efe5; text-decoration: underline; }
+.floor { padding: 1rem; text-align: center; background: #f8f4eb; border-radius: 1rem; }
+.floor > strong { display: inline-block; background: #194c40; color: white; border-radius: .5rem; padding: .5rem 2rem; }
+.hall { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 1rem; margin-block: 1rem; }
+.floor-table {
+  display: grid;
+  place-content: center;
+  justify-self: center;
+  width: 7rem;
+  height: 7rem;
+  padding: .5rem;
+  text-align: center;
+  background: white;
+  border: 2px solid #63977a;
+  border-radius: 50%;
+  font-size: .85rem;
+}
+.floor-table strong { max-width: 6rem; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.floor-table[data-full=true] { border-color: #986723; background: #ffefcb; }

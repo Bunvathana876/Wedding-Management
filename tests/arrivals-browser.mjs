@@ -11,6 +11,7 @@ try {
     const { id } = await wedding(20);
     const path = 'weddings/' + id + '/guests';
     const { guests } = await call(customer, path, 'POST', { name: 'Sokha' }, 201);
+    await call(customer, path + '/tables', 'POST', { name: 'Family', capacity: 1 }, 201);
     const { token } = await call(customer, path + '/' + guests[0].id + '/invitation', 'POST',
       { expiresAt: new Date(Date.now() + 86400000).toISOString() }, 201);
     await call(null, 'rsvp/respond', 'POST', { token, response: 'ATTENDING' });
@@ -21,6 +22,12 @@ try {
     const png = await page.locator('.entry-pass canvas').evaluate((canvas) => canvas.toDataURL());
     await page.context().addCookies([{ name: 'wm_session', value: customer, url: origin }]);
     await page.goto(origin + '/' + locale + '/' + path);
+    await page.locator('.seating summary').click();
+    await page.locator('.floor-switch button').last().click();
+    assert.match(await page.locator('.floor-table').innerText(), /Family/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.locator('.floor-switch button').first().click();
+    await page.locator('.seat-grid').waitFor();
     const panel = page.locator('.arrivals');
     await panel.locator('summary').click();
     const camera = panel.locator('button').first();
