@@ -29,7 +29,7 @@ export function sprint5Fixtures() {
     );
     return result;
   }
-  async function wedding(day, confirmed = false) {
+  async function wedding(day, confirmed = false, priceUsd = '151.25') {
     const interval = await event(users[0], day);
     const { wedding_id: id } = await db.events.findUniqueOrThrow({ where: { id: interval.eventId } });
     const budget = 'weddings/' + id + '/budget';
@@ -45,7 +45,7 @@ export function sprint5Fixtures() {
     await call(admin, root + '/verify', 'POST', {});
     await call(admin, root + '/offer', 'POST', {
       resourceId: service.resourceId,
-      priceUsd: '151.25',
+      priceUsd,
       shopVerified: true,
     });
     await call(customer, 'bookings/' + bookingId + '/accept', 'POST', {});

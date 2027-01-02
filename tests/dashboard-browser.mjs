@@ -7,13 +7,13 @@ const origin = process.env.WEB_ORIGIN;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
 try {
   const { customer } = await setup();
-  const { id } = await wedding(17);
+  const { id, bookingId } = await wedding(17, true, '5700.00');
   const second = await wedding(18);
   await db.wedding.update({ where: { id: second.id }, data: { weddingDate: new Date('2035-04-18') } });
   await db.budgets.create({ data: {
     wedding_id: id, total_usd: 8000, allocations: { create: {
       category: 'Venue', amount_usd: 5000,
-      expenses: { create: { note: 'Hall', spent_on: new Date(), amount_usd: 4800 } },
+      expenses: { create: { note: 'Hall', deposit: true, booking_id: bookingId, spent_on: new Date(), amount_usd: 4800 } },
     } },
   } });
   await db.guests.create({ data: { wedding_id: second.id, name: 'Dara' } });
@@ -32,7 +32,8 @@ try {
       ['/checklist', '/budget', '/guests', '/budget#payments'].map((suffix) => '/' + locale + '/weddings/' + id + suffix));
     assert.match(await metrics.first().innerText(), /Add your first task|បន្ថែមកិច្ចការដំបូង/);
     const charts = page.locator('.insights');
-    assert.match(await charts.innerText(), /USD 4,800.00/);
+    assert.deepEqual(await charts.locator('.forecast dd').allTextContents(),
+      ['USD 4,800.00', 'USD 900.00', 'USD 2,300.00']);
     assert.equal(await charts.locator('.reply-bar span').count(), 3);
     await charts.locator('a[href$="reply=PENDING"]').focus();
     assert.equal(await charts.locator('a:focus').count(), 1);
@@ -41,6 +42,7 @@ try {
     assert.equal(await date.getAttribute('href'), '/' + locale + '/weddings/' + id);
     await select.selectOption(second.id);
     assert.match(await page.locator('.next-action').innerText(), /Flowers/);
+    assert.equal(await page.locator('.forecast').count(), 0);
     assert.match(await page.locator('.countdown strong').innerText(), /Today|ថ្ងៃនេះ/);
   }
   console.log('Dashboard passed in English and Khmer.');

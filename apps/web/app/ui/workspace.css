@@ -974,3 +974,5 @@ body:has(dialog[open]) {
   overflow-wrap: anywhere;
 }
 .next-action svg { margin-left: auto; }
+
+.insights .forecast { grid-column: 1/-1; }

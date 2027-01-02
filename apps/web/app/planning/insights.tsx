@@ -7,12 +7,36 @@ import { numberLabel, type Locale } from './model';
 
 type Props = { locale: Locale; base: string; budget: Budget; counts: GuestList['counts'] };
 
+function money(cents: bigint) {
+  const digits = String(cents < 0 ? -cents : cents).padStart(3, '0');
+  return currency((cents < 0 ? '-' : '') + digits.slice(0, -2) + '.' + digits.slice(-2));
+}
+
+function Forecast({ budget, locale }: Pick<Props, 'budget' | 'locale'>) {
+  const b = budgetLabels[locale];
+  const balance = BigInt(budget.remainingUsd.replace('.', '')) - BigInt(budget.outstandingUsd.replace('.', ''));
+  return (
+    <section className="sheet forecast">
+      <h3>{locale === 'en' ? 'After outstanding payments' : 'បន្ទាប់ពីទូទាត់ប្រាក់នៅជំពាក់'}</h3>
+      <dl className="payment-totals">
+        <div><dt>{b.spent}</dt><dd>{currency(budget.spentUsd)}</dd></div>
+        <div><dt>{b.due}</dt><dd>{currency(budget.outstandingUsd)}</dd></div>
+        <div>
+          <dt>{locale === 'en' ? 'Projected balance' : 'សមតុល្យរំពឹងទុក'}</dt>
+          <dd className={balance < 0 ? 'warning' : ''}>{money(balance)}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
 export function Insights({ locale, base, budget, counts }: Props) {
   const b = budgetLabels[locale], t = coordination[locale];
   const replies = ['ATTENDING', 'PENDING', 'DECLINED'] as const;
   const largest = budget.allocations.reduce((max, row) => Math.max(max, Number(row.spentUsd)), 0);
   return (
     <div className="insights">
+      {budget.totalUsd !== null && <Forecast budget={budget} locale={locale} />}
       <section className="sheet">
         <h3>{b.categories} · {b.spent}</h3>
         {!budget.allocations.length && <a href={base + '/budget'}>{b.first}</a>}
