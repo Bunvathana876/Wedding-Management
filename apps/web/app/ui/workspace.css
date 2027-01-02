@@ -991,3 +991,11 @@ body:has(dialog[open]) {
   html[data-appearance=dark] { --night: invert(1) hue-rotate(180deg); }
   html, img, video, canvas, iframe { filter: var(--night, none); }
 }
+
+.presenting :is([data-private=true], a[href^="tel:"], a[href^="mailto:"], .entry-pass canvas) { visibility: hidden; }
+.presenting :is(input[readonly], input[type=email], input[name=code]) {
+  color: transparent !important;
+  text-shadow: none;
+  caret-color: transparent;
+}
+.presenting :is(input[readonly], input[type=email], input[name=code])::selection { color: transparent; }

@@ -56,7 +56,7 @@ export function Profile({
           </span>
           <h1>{t.account}</h1>
           {user.displayName && <strong>{user.displayName}</strong>}
-          <p>{user.email}</p>
+          <p data-private>{user.email}</p>
           <p>{t.pref}</p>
           <AppearancePicker locale={locale} />
         </section>

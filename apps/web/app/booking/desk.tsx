@@ -76,7 +76,7 @@ function BookingCard({
           <p className="booking-info">
             <Mail size={16} aria-hidden />
             <span>
-              {copy[locale].email} · {row.customerEmail}
+              {copy[locale].email} · <span data-private>{row.customerEmail}</span>
             </span>
           </p>
         )}

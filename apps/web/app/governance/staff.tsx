@@ -439,8 +439,8 @@ export function Directory({ locale, audit }: { locale: Locale; audit: boolean })
                 <article key={row.id} className="gov-person">
                   <div>
                     <UserRound aria-hidden />
-                    <h3>{row.displayName || row.email}</h3>
-                    {row.displayName && <div>{row.email}</div>}
+                    <h3 data-private={!row.displayName}>{row.displayName || row.email}</h3>
+                    {row.displayName && <div data-private>{row.email}</div>}
                     <div className="meta">{row.id}</div>
                   </div>
                   <span className={row.active ? 'gov-on' : 'gov-off'}>
@@ -499,7 +499,7 @@ export function Directory({ locale, audit }: { locale: Locale; audit: boolean })
           close={() => setTarget(undefined)}
           busy={saving}
         >
-          <strong>{target.email}</strong>
+          <strong data-private>{target.email}</strong>
           <p>{target.active ? t.warning : t.resume}</p>
           {failure && <p role="alert">{failure}</p>}
           <div className="gov-pages">

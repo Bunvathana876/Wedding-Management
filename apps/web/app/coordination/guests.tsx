@@ -244,7 +244,7 @@ export function Guests({ locale, id }: Props) {
                     <UserRound size={18} aria-hidden />
                     {g.name}
                   </h3>
-                  {g.email && <div className="meta">{g.email}</div>}
+                  {g.email && <div className="meta" data-private>{g.email}</div>}
                   {editable && (
                     <div className="coord-actions">
                       <button className="plain" onClick={() => open({ type: 'editGuest', guest: g })}>
