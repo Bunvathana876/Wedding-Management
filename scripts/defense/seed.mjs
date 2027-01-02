@@ -142,6 +142,13 @@ async function prepare() {
   const summary = await a(guests, { name: 'លីណា · Lina' });
   const other = summary.guests.find((r) => r.id !== guest.id);
   await a(guests + '/' + other.id + '/response', { response: 'ATTENDING' }, 'PATCH');
+  await a(guests + '/design', {
+    theme: 'floral', en: 'Join us for our morning ceremony.', km: 'សូមអញ្ជើញចូលរួមពិធីពេលព្រឹករបស់យើង។',
+    events: [summary.events.find((event) => event.name.includes('Morning ceremony')).id],
+  }, 'PATCH');
+  const { tables } = await a(guests + '/tables', { name: 'គ្រួសារ · Family', capacity: 2 });
+  await a(guests + '/tables/' + tables[0].id, { x_pct: 50, y_pct: 45 }, 'PATCH');
+  await a(guests + '/' + other.id + '/seat', { tableId: tables[0].id }, 'PATCH');
   for (const call of Object.values(api)) await call('auth/logout', {});
   return { day, people, projects, expiresAt, invitation: invitation.token };
 }
