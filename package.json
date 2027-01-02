@@ -19,7 +19,7 @@
     "web": "npm start -w apps/web",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "test:ui": "node tests/sprint13-browser.mjs",
-    "test:browser": "node tests/browser.mjs && node tests/dashboard-browser.mjs && node tests/arrivals-browser.mjs && node tests/catalog-browser.mjs && node tests/planning-browser.mjs && node tests/booking-browser.mjs && node tests/sprint5-browser.mjs && node tests/sprint6-browser.mjs && node tests/sprint7-browser.mjs && node tests/defense-browser.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/dashboard-browser.mjs && node tests/arrivals-browser.mjs && node tests/print-browser.mjs && node tests/catalog-browser.mjs && node tests/planning-browser.mjs && node tests/booking-browser.mjs && node tests/sprint5-browser.mjs && node tests/sprint6-browser.mjs && node tests/sprint7-browser.mjs && node tests/defense-browser.mjs",
     "demo": "node scripts/defense/stack.mjs",
     "demo:check": "node scripts/defense/present.mjs --check",
     "demo:rehearse": "node scripts/defense/present.mjs --rehearse",

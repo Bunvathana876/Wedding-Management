@@ -92,7 +92,7 @@ The current RSVP page already shows the couple, guest name, date, location, repl
 - [x] **Floor plan** — Add a List / Floor plan switch to `apps/web/app/coordination/seating.tsx`. Show a stage, entrance, table names, occupancy and unassigned guests. Use labels such as “Full” alongside color.
 - [x] Drag tables to reposition them. Move guests through drag-and-drop or the existing accessible table selector. Keep capacity and wedding ownership checks on the server. Restore the previous position on a failed save.
 - [x] **Seat finder** — After check-in, highlight the assigned table on the owner's floor plan. Show only the guest's own table on a private pass view.
-- [ ] **Printable reports** — Start with browser Print / Save as PDF for a wedding summary, booking confirmation, budget statement, guest check-in sheet and monthly management report. Keep the existing CSV and calendar exports.
+- [x] **Printable reports** — Start with browser Print / Save as PDF for a wedding summary, booking confirmation, budget statement, guest check-in sheet and monthly management report. Keep the existing CSV and calendar exports.
 - [ ] **Invoice preview** — Show agreed price, recorded deposits, remaining balance and date. Mark it as a planning estimate. Issue an official invoice only if an authorized seller and invoice workflow are added later.
 - [ ] Use A4 print styles, repeating column headers, Khmer fonts, page breaks and current filters. Exclude private links, QR secrets and unrelated contact details.
 - [ ] **Optional dark mode** — Start with system preference and a local toggle. Test text, form errors, charts and focus outlines in both themes. Keep print output light.

@@ -1,3 +1,5 @@
+import { interval } from '../booking/model';
+import { PrintReport } from '../ui/print-report';
 import { BackLink } from '../ui/primitives';
 import { useEffect, useState } from 'react';
 import { downloadCalendar } from '../ui/save-date';
@@ -171,6 +173,10 @@ export function WeddingPlan({ id, locale }: { id: string; locale: Locale }) {
               <span className="meta">{t.timeZone}</span>
             </div>
             <div className="plan-actions">
+              <PrintReport locale={locale} title={project.name}
+                summary={[couple(project), project.location, selected ?? project.weddingDate, t.timeZone].filter(Boolean).join(' · ')}
+                headings={[t.schedule, t.date, t.location]}
+                rows={visible.map((e) => [e.name, interval(e.startsAt, e.endsAt, locale), e.location ?? '—'])} />
               {visible.length > 0 && (
                 <button
                   className="plain"

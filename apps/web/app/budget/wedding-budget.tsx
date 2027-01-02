@@ -1,3 +1,4 @@
+import { PrintReport } from '../ui/print-report';
 import { useEffect, useState } from 'react';
 import { api, dateLabel, type Locale } from '../planning/model';
 import { WeddingNav } from '../planning/wedding-nav';
@@ -115,6 +116,11 @@ export function WeddingBudget({ id, locale }: { id: string; locale: Locale }) {
           <h1>{t.title}</h1>
           <span className="meta">{t.private}</span>
         </div>
+        <PrintReport locale={locale} title={budget.name + ' · ' + t.title}
+          summary={[filter ? categories.get(filter) : t.all, t.total + ' · ' + (budget.totalUsd ? currency(budget.totalUsd) : t.unset),
+            t.spent + ' · ' + currency(budget.spentUsd), t.due + ' · ' + currency(budget.outstandingUsd)].join(' · ')}
+          headings={[p.date, t.category, t.spent]}
+          rows={visible.map((e) => [dateLabel(e.spentOn, locale), (categories.get(e.allocationId) ?? '') + (e.deposit ? ' · ' + t.deposit : ''), currency(e.amountUsd)])} />
         {editable && hasTotal && (
           <button className="plain" onClick={() => open({ type: 'total' })}>
             {t.editTotal}

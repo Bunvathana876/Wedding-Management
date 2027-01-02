@@ -966,3 +966,11 @@ body:has(dialog[open]) {
 .preview-price summary { cursor: pointer; font-weight: 600; }
 .preview-price label { margin-block: .75rem; max-width: 22rem; }
 .preview-price output { font-weight: 700; margin-right: 1rem; }
+
+.report-paper { display: none; }
+@media print {
+  body:has(> .report-paper) > :not(.report-paper) { display: none !important; }
+  .report-paper { display: block; color: #111; overflow-wrap: anywhere; }
+  .report-paper table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .report-paper th, .report-paper td { border-bottom: 1px solid #bbb; padding: .5rem; text-align: left; }
+}

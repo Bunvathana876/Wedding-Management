@@ -1,3 +1,4 @@
+import { PrintReport } from '../ui/print-report';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CalendarClock, Mail, Heart, Phone, RefreshCw, Search, Users } from 'lucide-react';
@@ -119,6 +120,10 @@ function BookingCard({
           {confirmed || row.confirmedAt ? t.agreed : row.agreedUsd !== null ? t.quoted : t.listed}
         </div>
         <strong>{money(row.agreedUsd ?? row.advertisedUsd)}</strong>
+        {confirmed && <PrintReport locale={locale} title={locale === 'en' ? 'Booking confirmation' : 'លិខិតបញ្ជាក់ការកក់'}
+          summary={t.reference + ' · ' + row.id + ' · ' + interval(row.startsAt, row.endsAt, locale)}
+          headings={[locale === 'en' ? 'Service' : 'សេវា', t.agreed]}
+          rows={[[nameOf(row.shop, locale) + ' · ' + nameOf(row.service, locale), money(row.agreedUsd ?? row.advertisedUsd)]]} />}
         {offered && row.offerExpiresAt && (
           <p>
             {t.deadline} <time dateTime={row.offerExpiresAt}>{stamp(row.offerExpiresAt, locale)}</time>

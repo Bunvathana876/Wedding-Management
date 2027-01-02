@@ -1,3 +1,4 @@
+import { PrintReport } from '../ui/print-report';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError, dateLabel, errorText, localDay, numberLabel, type Locale } from '../planning/model';
 import { office, actions } from './labels';
@@ -174,6 +175,10 @@ export function Reports({ locale }: { locale: Locale }) {
           <h1>{t.insights}</h1>
           <p className="meta">{t.rangeHelp}</p>
         </div>
+        {data && !busy && <PrintReport locale={locale} title={t.insights}
+          summary={data.from + ' – ' + data.to + ' · ' + t.value + ' USD ' + data.totals.agreedUsd}
+          headings={[t.date, t.requested, t.accepted, t.cancelled]}
+          rows={series.map((d) => [d.date, n(d.requests), n(d.converted), n(d.cancelled)])} />}
         {data && !busy && data.trend.length > 0 && (
           <a
             className="report-export"
