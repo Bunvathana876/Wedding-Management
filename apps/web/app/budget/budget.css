@@ -285,3 +285,6 @@
     text-align: start;
   }
 }
+
+.payment-row .estimate { grid-column: 1/-1; }
+.estimate summary { cursor: pointer; font-weight: 600; }

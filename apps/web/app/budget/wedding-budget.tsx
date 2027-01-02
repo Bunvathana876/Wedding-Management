@@ -1,6 +1,6 @@
 import { PrintReport } from '../ui/print-report';
 import { useEffect, useState } from 'react';
-import { api, dateLabel, type Locale } from '../planning/model';
+import { api, dateLabel, localDay, type Locale } from '../planning/model';
 import { WeddingNav } from '../planning/wedding-nav';
 import { labels } from '../planning/labels';
 import { copy } from '../copy';
@@ -209,6 +209,16 @@ export function WeddingBudget({ id, locale }: { id: string; locale: Locale }) {
                     ? t.overpaid
                     : t.settled}
               </strong>
+              <details className="estimate">
+                <summary>{locale === 'en' ? 'Invoice preview · Planning estimate' : 'មើលវិក្កយបត្រ · ការប៉ាន់ស្មាន'}</summary>
+                <p>{dateLabel(localDay(b.startsAt), locale)} · {nameOf(b.shop, locale)}</p>
+                <p>{t.agreed} · {currency(b.agreedUsd)}</p>
+                <p>{t.deposits} · {currency((budget.expenses
+                  .filter((e) => e.bookingId === b.id && e.deposit)
+                  .reduce((sum, e) => sum + Math.round(Number(e.amountUsd) * 100), 0) / 100).toFixed(2))}</p>
+                <p>{t.paid} · {currency(b.paidUsd)}</p>
+                <p>{t.due} · {currency(b.dueUsd)}</p>
+              </details>
             </div>
           ))}
       </section>
