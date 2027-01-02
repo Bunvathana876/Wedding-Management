@@ -320,6 +320,16 @@ test('seating is isolated, honors the last seat and releases it after a declined
     [one, two].map((path) => call(customer, path + '/seat', 'PATCH', seat, null)),
   );
   assert.deepEqual(race.map((r) => r.status).sort(), [200, 409]);
+  const position = base + '/tables/' + table.id;
+  assert.equal(table.x_pct, null);
+  assert.equal(table.y_pct, null);
+  await patch(position, { x_pct: 40 }, 400);
+  await patch(position, { x_pct: -1, y_pct: 100 }, 400);
+  await patch(position, { x_pct: 0, y_pct: 100 });
+  await patch(base + '/tables/' + foreign.id, { x_pct: 30, y_pct: 50 }, 404);
+  const placed = (await get(base)).tables.find((t) => t.id === table.id);
+  assert.deepEqual([placed.x_pct, placed.y_pct], [0, 100]);
+  await assert.rejects(db.seating_tables.update({ where: { id: table.id }, data: { y_pct: null } }), /table_position/);
   await del(base + '/tables/' + table.id, 409);
   await patch(two + '/seat', { tableId: null });
   await patch(one + '/seat', seat);

@@ -111,7 +111,7 @@ Use `prisma/schema.prisma` as the source of truth. Migrations 012–016 were app
 
 - [x] Link settings to `weddings.id` and both guest tables to `guests.id`. A guest already belongs to one wedding. Derive the wedding through that relationship. Never accept a client-supplied owner ID.
 - [x] Add `events.show_on_invitation boolean NOT NULL DEFAULT false`. Only return selected event fields to a valid invitation holder.
-- [ ] Add nullable `seating_tables.x_pct` and `y_pct` as numeric percentages. Require both absent or both present within 0–100. Use an automatic grid for unpositioned tables.
+- [x] Add nullable `seating_tables.x_pct` and `y_pct` as numeric percentages. Require both absent or both present within 0–100. Use an automatic grid for unpositioned tables.
 - [ ] Use server timestamps. Enforce duplicate prevention with the check-in primary key and handle conflicts without replacing the first arrival. Manual check-in needs no pass. Audit corrections without storing secrets.
 - [ ] Remove obsolete passes when deleting guests. Restrict deletion of active check-ins. Keep current invitation responses, seat assignments and shared checklist permissions intact.
 - [ ] Derive charts, progress, counts, countdown and projections from existing records. Avoid extra summary tables and duplicate payment records.
