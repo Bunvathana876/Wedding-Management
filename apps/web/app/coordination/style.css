@@ -687,3 +687,11 @@ html[lang='km'] .rsvp-paper h1 {
 }
 .invitation-cover { display: block; width: 100%; height: 9rem; object-fit: cover; border-radius: 1rem; }
 .floral { background: radial-gradient(ellipse at top left, #f9ddd3, transparent 55%), #fffaf5; }
+.rsvp-paper .invitation-cover { margin: 1.5rem auto .7rem; height: clamp(5rem, 17vh, 10rem); }
+.rsvp-paper .rsvp-mark { display: block; margin-inline: auto; color: #946421; }
+.invitation-program { margin-block: 1rem; padding-block: .75rem; border-block: 1px solid #dac6a6; }
+@media (max-width: 480px) {
+  .rsvp-paper .rsvp-rule { margin-block: .35rem; }
+  .rsvp-paper h1 { margin-block: .4rem; font-size: 1.9rem; }
+  .rsvp-paper fieldset { margin-block: .6rem; }
+}

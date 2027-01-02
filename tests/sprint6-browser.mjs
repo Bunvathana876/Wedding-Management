@@ -141,6 +141,10 @@ try {
   visitor.on('request', (req) => urls.push(req.url()));
   await visitor.goto(address);
   await button(visitor, 'I’ll attend').waitFor();
+  await text(visitor, 'Welcome!').waitFor();
+  assert.match(await visitor.locator('.invitation-program').innerText(), /Tea ceremony/);
+  assert.doesNotMatch(await visitor.locator('main').innerText(), /Reception/);
+  await visitor.locator('.invitation-cover').evaluate((img) => img.decode());
   const download = visitor.waitForEvent('download');
   await button(visitor, 'Add to calendar').click();
   const calendar = await readFile(await (await download).path(), 'utf8');
@@ -150,6 +154,7 @@ try {
   assert.doesNotMatch(await visitor.locator('body').innerText(), /Private project|វិសាល|@example|Sign in/);
   await fits(visitor, 'rsvp');
   await link(visitor, 'ខ្មែរ').click();
+  await text(visitor, 'សូមស្វាគមន៍').waitFor();
   await button(visitor, 'ខ្ញុំនឹងចូលរួម').click();
   await visitor.getByRole('status').waitFor();
   assert.equal(await button(visitor, 'ខ្ញុំនឹងចូលរួម').getAttribute('aria-pressed'), 'true');

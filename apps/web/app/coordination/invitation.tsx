@@ -4,13 +4,16 @@ import { SaveDate } from '../ui/save-date';
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError, dateLabel, type Locale } from '../planning/model';
 import { labels } from '../planning/labels';
-import { stamp } from '../booking/model';
+import { Cover, type Design, type ProgramItem } from './design';
+import { interval, stamp } from '../booking/model';
 import { copy } from '../copy';
 import { coordination } from './labels';
 
 type Response = 'ATTENDING' | 'DECLINED';
 type Invite = {
   guest: string;
+  design: Design;
+  program: ProgramItem[];
   partnerOne: string | null;
   partnerTwo: string | null;
   weddingDate: string | null;
@@ -79,13 +82,11 @@ export function Invitation({ locale }: { locale: Locale }) {
   const names = data && [data.partnerOne, data.partnerTwo].filter(Boolean).join(' & ');
   return (
     <main className="rsvp-page">
-      <div className="rsvp-paper">
+      <div className={'rsvp-paper ' + (data?.design.theme ?? '')}>
         <a className="switch-language" href={'/' + other + '/rsvp' + fragment} lang={other}>
           {other === 'km' ? 'ខ្មែរ' : 'English'}
         </a>
-        <div className="rsvp-mark">
-          <span className="rings" aria-hidden />
-        </div>
+        {data && <Cover design={data.design} />}
         {data ? (
           <>
             <span className="small-label">{t.guestTitle}</span>
@@ -93,18 +94,13 @@ export function Invitation({ locale }: { locale: Locale }) {
             {data.weddingDate && (
               <div className="rsvp-date">{dateLabel(data.weddingDate, locale, 'full')}</div>
             )}
-            {data.location && (
-              <p>
-                <MapPin size={16} /> {data.location}
-              </p>
-            )}
             <div className="rsvp-rule" aria-hidden>
               <Flower2 size={24} />
             </div>
             <h2>
               {t.dear} {data.guest}
             </h2>
-            <p>{t.invited}</p>
+            <p>{data.design[locale] || t.invited}</p>
             <fieldset disabled={busy}>
               <legend>{t.question}</legend>
               <div className="rsvp-options">
@@ -124,6 +120,23 @@ export function Invitation({ locale }: { locale: Locale }) {
               <p role="status" className="rsvp-reply">
                 {saved ? t.thanks + ' ' : ''}
                 {t.reply} · {t[data.response]}
+              </p>
+            )}
+            {data.program.length > 0 && (
+              <section className="invitation-program">
+                <h2>{locale === 'en' ? 'Wedding program' : 'កម្មវិធីមង្គលការ'}</h2>
+                {data.program.map((event, i) => (
+                  <p key={i}>
+                    <strong>{event.name}</strong><br />
+                    {interval(event.starts_at, event.ends_at, locale)}
+                    {event.location && <><br />{event.location}</>}
+                  </p>
+                ))}
+              </section>
+            )}
+            {data.location && (
+              <p>
+                <MapPin size={16} /> {data.location}
               </p>
             )}
             {data.weddingDate && data.response !== 'DECLINED' && (
