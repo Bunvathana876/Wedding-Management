@@ -142,13 +142,23 @@ Verified 2 January 2027. Schema-only dumps matched between the clean 016 install
 - [x] Update the dedicated demo seed and rehearsal for the new guest journey. Keep the existing two-customer booking conflict. Use only fictional records and local media.
 - [x] Start Docker Desktop. From the project root run `npm run demo -- --build --fresh` after code changes. Run `npm run demo:check`, then `npm run demo:rehearse` on that disposable round.
 - [x] Before presenting, run `npm run demo -- --fresh`, then `npm run demo:check` and `npm run demo:open`. Use the dedicated demo on port 3020. The normal app on port 3013 has separate data.
-- [ ] Save screenshots and a printable summary as a backup. Keep `.defense/`, private passes and access links out of the submission.
+- [x] Save screenshots and a printable summary as a backup. Keep `.defense/`, private passes and access links out of the submission.
 
 ### Rehearsal record
 
 2 January 2027 · Task 50 passed on a new Docker round built from `f1d6750`. Both languages passed 11 views each. A confirmed the USD 151.25 offer, B received a conflict, and the administrator released the slot by approving cancellation. B then confirmed. The guest accepted in Khmer and received a Family table pass. A simulated camera scanned it twice. Exactly one of two expected guests arrived. No physical camera was required.
 
 Task 51 · Verified a fresh presentation round on port 3020 using `npm run demo:check` and `npm run demo:open`. All five windows opened with two available offers and no confirmed bookings or guest reply. The regular installation on port 3013 remained healthy. The sample offers expire on 4 January 2027 at 13:04 Phnom Penh time. Use a fresh round after expiry or rehearsal.
+
+### Offline backup
+
+[Print the one-page A4 summary](../output/pdf/demo-summary.pdf) or open the [nine rehearsal screenshots](../output/screenshots/). The images show fictional records from a disposable round. The live offer deadline can differ from the screenshots.
+
+| Topic | Screens |
+| --- | --- |
+| Plan the wedding | [Directory](../output/screenshots/catalog.png) · [Schedule](../output/screenshots/schedule.png) · [Tasks](../output/screenshots/checklist.png) |
+| Handle competing bookings | [Conflict](../output/screenshots/conflict.png) · [Initial report](../output/screenshots/report.png) · [Final report](../output/screenshots/final-report.png) |
+| Check spending and attendance | [Budget](../output/screenshots/budget.png) · [Khmer RSVP](../output/screenshots/rsvp.png) · [Guest arrival](../output/screenshots/arrival.png) |
 
 ### Five-minute presentation
 
