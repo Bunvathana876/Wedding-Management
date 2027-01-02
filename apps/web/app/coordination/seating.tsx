@@ -18,6 +18,7 @@ export function Seating({ locale, row, editable, busy, send }: Props) {
   const en = locale === 'en';
   const t = coordination[locale];
   const attending = row.guests.filter((g) => g.response === 'ATTENDING');
+  const highlight = attending.find((g) => g.id === row.entry?.guestId)?.tableId;
   const waiting = attending.filter((g) => !g.tableId);
   const n = (count: number) => numberLabel(count, locale);
   const columns = Math.min(4, Math.max(2, Math.ceil(Math.sqrt(row.tables.length))));
@@ -103,7 +104,7 @@ export function Seating({ locale, row, editable, busy, send }: Props) {
               const count = attending.filter((g) => g.tableId === table.id).length;
               const full = count >= table.capacity;
               return (
-                <div key={table.id} className="floor-table" data-full={full} title={table.name}
+                <div key={table.id} className="floor-table" aria-current={table.id === highlight ? "true" : undefined} data-full={full} title={table.name}
                   style={{ left: x + '%', top: y + '%', transform: 'translate(-' + x + '%, -' + y + '%)' }}
                   tabIndex={editable ? 0 : undefined}
                   onKeyDown={(e) => {

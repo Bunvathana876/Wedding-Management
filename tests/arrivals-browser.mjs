@@ -15,10 +15,15 @@ try {
     const { token } = await call(customer, path + '/' + guests[0].id + '/invitation', 'POST',
       { expiresAt: new Date(Date.now() + 86400000).toISOString() }, 201);
     await call(null, 'rsvp/respond', 'POST', { token, response: 'ATTENDING' });
+    if (locale === 'km') {
+      const { tables } = await call(customer, path);
+      await call(customer, path + '/' + guests[0].id + '/seat', 'PATCH', { tableId: tables[0].id });
+    }
     const page = await browser.newPage({ viewport: { width: 390, height: 840 } });
     page.setDefaultTimeout(12000);
     await page.goto(origin + '/' + locale + '/rsvp#' + token);
     await page.locator('.entry-pass button').click();
+    if (locale === 'km') await page.locator('.entry-pass strong').filter({ hasText: 'Family' }).waitFor();
     const png = await page.locator('.entry-pass canvas').evaluate((canvas) => canvas.toDataURL());
     await page.context().addCookies([{ name: 'wm_session', value: customer, url: origin }]);
     await page.goto(origin + '/' + locale + '/' + path);
@@ -70,7 +75,10 @@ try {
     await camera.click();
     await panel.locator('[role=status]').waitFor();
     assert.match(await panel.locator('[role=status]').innerText(), /Sokha/);
-    assert.match(await panel.locator('[role=status]').innerText(), /Needs a seat|ត្រូវការកន្លែងអង្គុយ/);
+    if (locale === 'km') {
+      await page.locator('.floor-switch button').last().click();
+      assert.equal(await table.getAttribute('aria-current'), 'true');
+    } else assert.match(await panel.locator('[role=status]').innerText(), /Needs a seat/);
     await camera.click();
     await panel.locator('[role=status]').filter({ hasText: /Already checked in|បានមកដល់រួចហើយ/ }).waitFor();
     assert.match(await panel.locator('summary').innerText(), /[1១] \/ [1១]/);

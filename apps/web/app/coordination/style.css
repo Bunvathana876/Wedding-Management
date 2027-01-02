@@ -729,3 +729,5 @@ html[lang='km'] .rsvp-paper h1 {
 }
 .floor-table strong { max-width: 6rem; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .floor-table[data-full=true] { border-color: #986723; background: #ffefcb; }
+.floor-table[aria-current=true] { background: #174c3d; color: white; outline: 4px solid #d3a453; z-index: 1; }
+.floor-table[aria-current=true] strong { color: inherit; }

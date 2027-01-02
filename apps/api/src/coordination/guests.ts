@@ -393,6 +393,7 @@ export class RsvpController {
           guests: {
             select: {
               name: true,
+              table: { select: { name: true } },
               weddings: {
                 select: {
                   ownerId: true,
@@ -428,7 +429,7 @@ export class RsvpController {
           where: { guest_id: invite.guest_id },
           create: { guest_id: invite.guest_id, ...data }, update: data,
         });
-        return { pass, expiresAt: expires_at };
+        return { pass, expiresAt: expires_at, table: invite.guests.table?.name ?? null };
       }
       if (reply && reply !== invite.response) {
         await tx.invitations.update({

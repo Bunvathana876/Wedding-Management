@@ -13,7 +13,7 @@ export function EntryPass({ token, locale }: { token: string; locale: Locale }) 
     link.click();
   }
   const en = locale === 'en';
-  const [issued, setIssued] = useState<{ pass: string; expiresAt: string }>();
+  const [issued, setIssued] = useState<{ pass: string; expiresAt: string; table: string | null }>();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   async function issue() {
@@ -31,6 +31,7 @@ export function EntryPass({ token, locale }: { token: string; locale: Locale }) 
     <div className="entry-pass">
       {issued ? (
         <>
+          {issued.table && <p><strong>{en ? 'Table' : 'តុ'} · {issued.table}</strong></p>}
           <QRCodeCanvas ref={canvas} size={320} level="M" value={issued.pass} marginSize={4}
             role="img" aria-label={en ? 'Entry pass' : 'ប័ណ្ណចូល'}
             style={{ width: 'min(100%, 16rem)', height: 'auto', display: 'block', margin: 'auto' }} />
