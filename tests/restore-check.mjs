@@ -20,7 +20,7 @@ const sql = (db, query) =>
 const migrations = readdirSync('prisma/migrations')
   .filter((n) => /^[0-9]{3}_/.test(n))
   .sort();
-assert.equal(migrations.length, 11);
+assert.equal(migrations.length, 12);
 const migrate = (name) => sql(source, readFileSync('prisma/migrations/' + name + '/migration.sql'));
 const tables = (db) =>
   sql(db, "SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY 1").split('\n');
@@ -100,8 +100,10 @@ try {
  SELECT weddings.id,users.id,true FROM weddings CROSS JOIN users WHERE email='partner@example.test';
  UPDATE tasks SET assigned_to='PARTNER';`,
   );
+  assert.equal(sql(source, 'select count(*) from events where show_on_invitation'), '0');
+  sql(source, "insert into invitation_settings(wedding_id,theme) select id,'floral' from weddings");
   const upgraded = tables(source);
-  assert.equal(upgraded.length, 29);
+  assert.equal(upgraded.length, 30);
   const dump = cmd('pg_dump', ['-Fc', '--no-owner', '--no-privileges', '-d', source]);
   cmd('pg_restore', ['--exit-on-error', '--no-owner', '--no-privileges', '-d', restored], dump);
   assert.deepEqual(tables(restored), upgraded);
@@ -123,7 +125,7 @@ try {
     '1',
   );
   console.log(
-    'Passed populated 007 → 011 upgrade, custom-format backup, 29 restored table checksums, booking audit trigger and reservation exclusion.',
+    'Passed populated 007 → 012 upgrade, custom-format backup, 30 restored table checksums, booking audit trigger and reservation exclusion.',
   );
 } finally {
   for (const db of created) cmd('dropdb', [db]);

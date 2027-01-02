@@ -76,6 +76,19 @@ try {
   await button(owner, 'Add to calendar').waitFor();
   await owner.goto(origin + '/en/weddings/' + id);
   await link(owner, /Guests & RSVP/).click();
+  for (const locale of ['km', 'en']) {
+    await owner.goto(origin + '/' + locale + '/weddings/' + id + '/guests');
+    await button(owner, locale === 'en' ? 'Design invitation' : 'រចនាធៀបការ').click();
+    const editor = owner.locator('.design-editor');
+    await editor.locator('select').selectOption('floral');
+    await editor.locator('textarea[lang=' + locale + ']').fill(locale === 'en' ? 'Welcome!' : 'សូមស្វាគមន៍');
+    await editor.locator('input[type=file]').setInputFiles('apps/web/public/wedding/bouquet.webp');
+    await editor.locator('img').waitFor();
+    await editor.locator('input[type=checkbox]').first().check();
+    assert.match(await editor.locator('aside').innerText(), /Tea ceremony/);
+    await editor.locator('button:not([type])').click();
+    await editor.waitFor({ state: 'hidden' });
+  }
   const navigation = owner.getByRole('navigation', { name: 'Wedding plan' });
   await navigation.locator('[aria-current="page"]').filter({ hasText: 'Guests & RSVP' }).waitFor();
   assert.equal(await navigation.getByRole('link').count(), 4);
@@ -162,7 +175,7 @@ try {
   await save('Revoke link');
   await visitor.reload();
   await visitor.locator('main').getByRole('alert').waitFor();
-  assert.equal(await visitor.getByRole('button').count(), 0);
+  assert.equal(await visitor.getByRole('button').and(visitor.locator(':not([data-next-mark])')).count(), 0);
   await owner.setViewportSize({ width: 375, height: 850 });
   await link(owner, 'ខ្មែរ').click();
   await text(person, 'បានដកហូតតំណ').waitFor();

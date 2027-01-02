@@ -66,7 +66,7 @@ Next ceremony                          Next task
 
 The current RSVP page already shows the couple, guest name, date, location, reply buttons and calendar action. Extend `apps/web/app/coordination/invitation.tsx` and the existing owner invitation controls.
 
-- [ ] Add an owner editor with a phone preview, a classic or floral design, optional cover photo, Khmer and English greetings and an approved event list. Use a local illustration when no photo is available.
+- [x] Add an owner editor with a phone preview, a classic or floral design, optional cover photo, Khmer and English greetings and an approved event list. Use a local illustration when no photo is available.
 - [ ] Let the owner publish selected ceremony names, times and locations. Default all existing events to private. Never expose planner notes, guest lists, supplier contacts or prices.
 - [ ] Arrange the phone view as cover → couple and date → greeting → RSVP → selected ceremonies → directions → save to calendar. Keep the RSVP action visible without a long scroll.
 - [ ] Add a countdown and directions link based on the approved location. Show a copyable address when offline. Do not send invitation tokens to map providers.
@@ -105,7 +105,7 @@ Use `prisma/schema.prisma` as the source of truth. The current migrations end at
 
 | New table | Proposed fields | Integrity rule |
 | --- | --- | --- |
-| `invitation_settings` | `wedding_id uuid PK/FK`, `theme text`, optional `greeting_km text`, `greeting_en text`, `cover_key text` | One design per wedding. Allow only supported themes. Missing settings use today's invitation design. |
+| `invitation_settings` | `wedding_id uuid PK/FK`, `theme text`, optional `greeting_km text`, `greeting_en text`, `cover_webp bytea` | One design per wedding. Allow only supported themes. Missing settings use today's invitation design. |
 | `guest_passes` | `guest_id uuid PK/FK`, `token_digest text UNIQUE`, `issued_at timestamptz`, `expires_at timestamptz`, nullable `revoked_at timestamptz` | One current pass per guest. Store only a digest. Expiry must follow issue time. |
 | `guest_checkins` | `guest_id uuid PK/FK`, `checked_in_at timestamptz`, `checked_in_by uuid FK`, `method text` | One arrival per guest per wedding. Reference `users.id` for the operator. Allow only QR or manual entry. |
 

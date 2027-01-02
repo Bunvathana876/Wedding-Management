@@ -53,6 +53,15 @@ export const coordinationPaths = {
     get: op('View guests and attendance counts'),
     post: op('Add one person', guest, ['name'], 201),
   },
+  [guests + '/design']: {
+    parameters: params(),
+    patch: op('Edit invitation design and select visible ceremonies', {
+      theme: { type: 'string', enum: ['classic', 'floral'] },
+      en: { type: 'string', maxLength: 320 }, km: { type: 'string', maxLength: 320 },
+      events: { type: 'array', items: id, maxItems: 100, uniqueItems: true },
+      cover: { type: 'string', format: 'byte', nullable: true, description: 'WebP up to 64 KiB' },
+    }, ['theme', 'en', 'km', 'events']),
+  },
   [guests + '/tables']: {
     parameters: params(),
     post: op(

@@ -1,3 +1,4 @@
+import { DesignEditor, type Design, type ProgramItem } from './design';
 import { UserRound, UserPlus, Search, RefreshCw, Printer, X } from 'lucide-react';
 import { Seating } from './seating';
 import { Notice } from '../ui/primitives';
@@ -23,6 +24,10 @@ type Person = {
   expiresAt: string | null;
 };
 export type GuestList = ProjectView & {
+  partnerOne: string | null;
+  partnerTwo: string | null;
+  invitationDesign: Design;
+  events: (ProgramItem & { id: string; show_on_invitation: boolean })[];
   tables: { id: string; name: string; capacity: number }[];
   guests: Person[];
   counts: Record<Reply | 'total', number>;
@@ -66,11 +71,12 @@ function defaultDeadline(date: string | null) {
 export function Guests({ locale, id }: Props) {
   const t = coordination[locale];
   const [action, setAction] = useState<Action>();
+  const [designing, setDesigning] = useState(false);
   const [token, setToken] = useState('');
   const { row, busy, feedback, error, send, editable, notice, clear, stale } = useSection<GuestList>(
     { locale, id },
     'guests',
-    !!action || !!token,
+    !!action || !!token || designing,
   );
   const [filter, setFilter] = useState<Reply | 'total'>(() => {
     if (typeof window === 'undefined') return 'total';
@@ -156,6 +162,13 @@ export function Guests({ locale, id }: Props) {
               </button>
             ))}
           </div>
+          {editable && (designing ? (
+            <DesignEditor {...{ row, locale, busy, send }} close={() => setDesigning(false)} />
+          ) : (
+            <button className="plain" onClick={() => setDesigning(true)}>
+              {locale === 'en' ? 'Design invitation' : 'រចនាធៀបការ'}
+            </button>
+          ))}
           <Seating row={row} locale={locale} editable={editable} send={send} busy={busy} />
           <section className="sheet guest-list">
             <div className="guest-tools">

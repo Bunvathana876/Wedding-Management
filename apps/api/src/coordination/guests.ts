@@ -1,3 +1,4 @@
+import { design, saveDesign } from './design';
 import {
   BadRequestException,
   Body,
@@ -50,6 +51,11 @@ async function list(tx: Tx, id: string) {
       status: true,
       revision: true,
       weddingDate: true,
+      invitationDesign: true,
+      events: {
+        orderBy: { starts_at: 'asc' },
+        select: { id: true, name: true, starts_at: true, ends_at: true, location: true, show_on_invitation: true },
+      },
       tables: { orderBy: { name: 'asc' }, select: { id: true, name: true, capacity: true } },
       partnerOne: true,
       partnerTwo: true,
@@ -85,7 +91,7 @@ async function list(tx: Tx, id: string) {
       expiresAt: i?.expires_at ?? null,
     };
   });
-  return { ...project, weddingDate: project.weddingDate?.toISOString().slice(0, 10) ?? null, counts, guests };
+  return { ...project, invitationDesign: design(project.invitationDesign), weddingDate: project.weddingDate?.toISOString().slice(0, 10) ?? null, counts, guests };
 }
 async function guest(tx: Tx, id: string, guestId: string) {
   const row = await tx.guests.findFirst({ where: { id: guestId, wedding_id: id }, select: { id: true } });
@@ -105,6 +111,13 @@ async function table(tx: Tx, id: string, tableId: string) {
 @UseGuards(SessionGuard)
 export class GuestsController {
   constructor(private db: Database) {}
+  @Patch('design')
+  design(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string, @Body() input: unknown) {
+    return edit(this.db, req, id, async (tx) => {
+      await saveDesign(tx, id, input);
+      return list(tx, id);
+    });
+  }
   @Get()
   list(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string) {
     return view(this.db, req, id, list);
