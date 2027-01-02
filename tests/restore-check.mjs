@@ -109,6 +109,9 @@ try {
   const dump = cmd('pg_dump', ['-Fc', '--no-owner', '--no-privileges', '-d', source]);
   cmd('pg_restore', ['--exit-on-error', '--no-owner', '--no-privileges', '-d', restored], dump);
   assert.deepEqual(tables(restored), upgraded);
+  assert.equal(sql(restored, "SELECT count(*) FROM invitations WHERE token_digest=repeat('a',64) AND response='ATTENDING' AND revoked_at IS NULL"), '1');
+  assert.equal(sql(restored, "SELECT count(*) FROM guests g JOIN seating_tables t ON t.id=g.table_id WHERE t.capacity=6"), '1');
+  assert.equal(sql(restored, 'SELECT count(*) FROM expenses WHERE deposit'), '1');
   assert.equal(signature(restored, upgraded), signature(source, upgraded));
   assert.equal(sql(restored, "SELECT count(*) FROM audit_logs WHERE action='booking.confirmed'"), '1');
   assert.equal(
