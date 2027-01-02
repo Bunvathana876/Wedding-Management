@@ -114,7 +114,7 @@ Use `prisma/schema.prisma` as the source of truth. Migrations 012–016 were app
 - [x] Add nullable `seating_tables.x_pct` and `y_pct` as numeric percentages. Require both absent or both present within 0–100. Use an automatic grid for unpositioned tables.
 - [x] Use server timestamps. Enforce duplicate prevention with the check-in primary key and handle conflicts without replacing the first arrival. Manual check-in needs no pass. Audit corrections without storing secrets.
 - [x] Remove obsolete passes when deleting guests. Restrict deletion of active check-ins. Keep current invitation responses, seat assignments and shared checklist permissions intact.
-- [ ] Derive charts, progress, counts, countdown and projections from existing records. Avoid extra summary tables and duplicate payment records.
+- [x] Derive charts, progress, counts, countdown and projections from existing records. Avoid extra summary tables and duplicate payment records.
 
 ### Migration and release checklist
 

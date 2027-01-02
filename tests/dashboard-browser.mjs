@@ -52,6 +52,9 @@ try {
     assert.equal(await preview.locator('input').getAttribute('aria-invalid'), 'true');
     await preview.locator('button').click();
     assert.equal(await preview.locator('output').textContent(), '');
+    const saved = await db.expenses.findFirstOrThrow({ where: { booking_id: bookingId } });
+    assert.equal(saved.amount_usd.toFixed(2), '4800.00');
+    assert.equal(saved.deposit, true);
     assert.equal(await db.expenses.count({ where: { booking_id: bookingId } }), 1);
     assert.equal(await db.bookings.count({ where: { events: { wedding_id: id } } }), 1);
     for (const width of [320, 390, 1366]) {
