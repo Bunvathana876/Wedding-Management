@@ -222,6 +222,8 @@ model expenses {
 }
 
 model seating_tables {
+  x_pct Float?
+  y_pct Float?
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   wedding_id String   @db.Uuid
   name       String

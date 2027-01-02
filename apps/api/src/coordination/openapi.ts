@@ -81,7 +81,12 @@ export const coordinationPaths = {
       201,
     ),
   },
-  [guests + '/tables/{tableId}']: { parameters: params('tableId'), delete: op('Remove an empty table') },
+  [guests + '/tables/{tableId}']: { parameters: params('tableId'),
+    patch: op('Position a table in the hall', {
+      x_pct: { type: 'number', minimum: 0, maximum: 100 },
+      y_pct: { type: 'number', minimum: 0, maximum: 100 },
+    }, ['x_pct', 'y_pct']),
+    delete: op('Remove an empty table') },
   [guests + '/{guestId}/seat']: {
     parameters: params('guestId'),
     patch: op('Assign an attending guest or clear their seat', { tableId: { ...id, nullable: true } }),

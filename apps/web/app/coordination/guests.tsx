@@ -31,7 +31,7 @@ export type GuestList = ProjectView & {
   partnerTwo: string | null;
   invitationDesign: Design;
   events: (ProgramItem & { id: string; show_on_invitation: boolean })[];
-  tables: { id: string; name: string; capacity: number }[];
+  tables: { id: string; name: string; capacity: number; x_pct: number | null; y_pct: number | null }[];
   guests: Person[];
   counts: Record<Reply | 'total', number>;
   weddingDate: string | null;

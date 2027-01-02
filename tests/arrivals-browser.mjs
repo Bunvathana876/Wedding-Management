@@ -26,6 +26,16 @@ try {
     await page.locator('.floor-switch button').last().click();
     assert.match(await page.locator('.floor-table').innerText(), /Family/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const table = page.locator('.floor-table');
+    await table.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+    const box = await table.boundingBox();
+    await page.mouse.move(box.x + 50, box.y + 50);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 90, box.y + 80, { steps: 4 });
+    const saved = page.waitForResponse((r) => r.url().includes('/tables/') && r.request().method() === 'PATCH');
+    await page.mouse.up();
+    assert.ok((await saved).ok());
+    assert.ok((await call(customer, path)).tables[0].x_pct > 0);
     await page.locator('.floor-switch button').first().click();
     await page.locator('.seat-grid').waitFor();
     const panel = page.locator('.arrivals');

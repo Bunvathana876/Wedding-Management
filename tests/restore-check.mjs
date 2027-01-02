@@ -20,7 +20,7 @@ const sql = (db, query) =>
 const migrations = readdirSync('prisma/migrations')
   .filter((n) => /^[0-9]{3}_/.test(n))
   .sort();
-assert.equal(migrations.length, 15);
+assert.equal(migrations.length, 16);
 const migrate = (name) => sql(source, readFileSync('prisma/migrations/' + name + '/migration.sql'));
 const tables = (db) =>
   sql(db, "SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY 1").split('\n');
@@ -127,7 +127,7 @@ try {
     '1',
   );
   console.log(
-    'Passed populated 007 → 015 upgrade, custom-format backup, 32 restored table checksums, booking audit trigger and reservation exclusion.',
+    'Passed populated 007 → 016 upgrade, custom-format backup, 32 restored table checksums, booking audit trigger and reservation exclusion.',
   );
 } finally {
   for (const db of created) cmd('dropdb', [db]);

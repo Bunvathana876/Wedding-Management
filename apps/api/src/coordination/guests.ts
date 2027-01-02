@@ -56,7 +56,7 @@ async function list(tx: Tx, id: string) {
         orderBy: { starts_at: 'asc' },
         select: { id: true, name: true, starts_at: true, ends_at: true, location: true, show_on_invitation: true },
       },
-      tables: { orderBy: { name: 'asc' }, select: { id: true, name: true, capacity: true } },
+      tables: { orderBy: { name: 'asc' }, select: { id: true, name: true, capacity: true, x_pct: true, y_pct: true } },
       partnerOne: true,
       partnerTwo: true,
       location: true,
@@ -195,6 +195,23 @@ export class GuestsController {
         skipDuplicates: true,
       });
       if (!inserted.count) throw new ConflictException('TABLE_EXISTS');
+      return list(tx, id);
+    });
+  }
+
+  @Patch('tables/:tableId')
+  position(
+    @Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string,
+    @Param('tableId', ParseUUIDPipe) tableId: string, @Body() input: unknown,
+  ) {
+    const { x_pct, y_pct } = fields(input, ['x_pct', 'y_pct']);
+    if (typeof x_pct !== 'number' || typeof y_pct !== 'number' ||
+        !(x_pct >= 0 && x_pct <= 100 && y_pct >= 0 && y_pct <= 100)) throw new BadRequestException();
+    return edit(this.db, req, id, async (tx) => {
+      const result = await tx.seating_tables.updateMany({
+        where: { id: tableId, wedding_id: id }, data: { x_pct, y_pct },
+      });
+      if (!result.count) throw new NotFoundException();
       return list(tx, id);
     });
   }

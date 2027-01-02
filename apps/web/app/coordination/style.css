@@ -706,8 +706,15 @@ html[lang='km'] .rsvp-paper h1 {
 .floor-switch [aria-pressed=true] { background: #e0efe5; text-decoration: underline; }
 .floor { padding: 1rem; text-align: center; background: #f8f4eb; border-radius: 1rem; }
 .floor > strong { display: inline-block; background: #194c40; color: white; border-radius: .5rem; padding: .5rem 2rem; }
-.hall { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 1rem; margin-block: 1rem; }
+.hall-scroll { overflow: auto; margin-block: 1rem; }
+.hall { position: relative; margin-inline: auto; }
+.floor-guests { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.floor-guests span { background: white; border: 1px solid var(--line); padding: .5rem; cursor: grab; }
 .floor-table {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   display: grid;
   place-content: center;
   justify-self: center;
