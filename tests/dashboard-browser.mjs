@@ -19,6 +19,10 @@ try {
     const select = page.locator('.welcome select');
     await select.selectOption(id);
     await page.locator('.overview-metrics').waitFor();
+    const metrics = page.locator('.overview-metrics a');
+    assert.deepEqual(await metrics.evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+      ['/checklist', '/budget', '/guests', '/budget#payments'].map((suffix) => '/' + locale + '/weddings/' + id + suffix));
+    assert.match(await metrics.first().innerText(), /Add your first task|បន្ថែមកិច្ចការដំបូង/);
     const date = page.locator('.date-details a');
     assert.equal(await date.getAttribute('href'), '/' + locale + '/weddings/' + id);
     await select.selectOption(second.id);

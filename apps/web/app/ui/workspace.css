@@ -320,6 +320,13 @@ body:has(dialog[open]) {
   gap: 1.25rem;
   margin: 1.5rem 0;
 }
+.overview-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1200px) {
+  .overview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .overview-metrics a {
   display: block;
   background: white;

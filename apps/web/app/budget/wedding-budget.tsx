@@ -165,7 +165,7 @@ export function WeddingBudget({ id, locale }: { id: string; locale: Locale }) {
           )}
         </>
       )}
-      <section className="sheet payment-tracker">
+      <section id="payments" className="sheet payment-tracker">
         <h2>{t.payments}</h2>
         <dl className="payment-totals">
           {[

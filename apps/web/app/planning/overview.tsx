@@ -5,6 +5,7 @@ import {
   CalendarClock,
   ChevronRight,
   ListChecks,
+  CalendarCheck,
   MapPin,
   Users,
   Wallet,
@@ -109,13 +110,17 @@ function WeddingSummary({
             <a href={base + '/checklist'}>
               <span>
                 <ListChecks />
-                {t.progress}
+                {en ? 'Tasks completed' : 'កិច្ចការបានបញ្ចប់'}
               </span>
-              <strong>{n(data.plan.percent)}%</strong>
-              <Meter value={data.plan.completed} total={data.plan.total} />
-              <span>
-                {n(data.plan.completed)} / {n(data.plan.total)} {t.done}
-              </span>
+              {data.plan.total === 0 ? (
+                <span>{project.status !== 'PLANNING' ? n(0) : en ? 'Add your first task' : 'បន្ថែមកិច្ចការដំបូង'}</span>
+              ) : (
+                <>
+                  <strong>{n(data.plan.percent)}%</strong>
+                  <Meter value={data.plan.completed} total={data.plan.total} />
+                  <span>{n(data.plan.completed)} / {n(data.plan.total)} {t.done}</span>
+                </>
+              )}
             </a>
             <a href={base + '/budget'}>
               <span>
@@ -148,6 +153,11 @@ function WeddingSummary({
               <span>
                 {t.PENDING} {n(counts.PENDING)} · {t.DECLINED} {n(counts.DECLINED)}
               </span>
+            </a>
+            <a href={base + '/budget#payments'}>
+              <span><CalendarCheck />{en ? 'Confirmed services' : 'សេវាបានបញ្ជាក់'}</span>
+              <strong>{n(budget.bookings.filter((row) => row.status === 'CONFIRMED').length)}</strong>
+              <span>{b.payments}</span>
             </a>
           </div>
           <div className="overview-next">
