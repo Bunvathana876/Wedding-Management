@@ -2,7 +2,7 @@
 import { Check, Flower2, MapPin } from 'lucide-react';
 import { SaveDate } from '../ui/save-date';
 import { useEffect, useRef, useState } from 'react';
-import { api, ApiError, dateLabel, type Locale } from '../planning/model';
+import { api, ApiError, dateLabel, dayCount, localDay, type Locale } from '../planning/model';
 import { labels } from '../planning/labels';
 import { Cover, type Design, type ProgramItem } from './design';
 import { interval, stamp } from '../booking/model';
@@ -22,6 +22,11 @@ type Invite = {
   response: Response | null;
 };
 export function Invitation({ locale }: { locale: Locale }) {
+  const [today, setToday] = useState(() => localDay(new Date().toISOString()));
+  useEffect(() => {
+    const timer = setInterval(() => setToday(localDay(new Date().toISOString())), 60000);
+    return () => clearInterval(timer);
+  }, []);
   const t = coordination[locale],
     other = locale === 'en' ? 'km' : 'en';
   const [data, setData] = useState<Invite>();
@@ -92,7 +97,9 @@ export function Invitation({ locale }: { locale: Locale }) {
             <span className="small-label">{t.guestTitle}</span>
             <h1>{names || copy[locale].brand}</h1>
             {data.weddingDate && (
-              <div className="rsvp-date">{dateLabel(data.weddingDate, locale, 'full')}</div>
+              <div className="rsvp-date">{dateLabel(data.weddingDate, locale, 'full')}
+                <br />{dayCount(data.weddingDate, today, locale)}
+              </div>
             )}
             <div className="rsvp-rule" aria-hidden>
               <Flower2 size={24} />
@@ -136,7 +143,11 @@ export function Invitation({ locale }: { locale: Locale }) {
             )}
             {data.location && (
               <p>
-                <MapPin size={16} /> {data.location}
+                <MapPin size={16} /> <span style={{ userSelect: 'all' }}>{data.location}</span><br />
+                <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(data.location)}
+                  target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+                  {locale === 'en' ? 'Directions' : 'មើលផ្លូវ'}
+                </a>
               </p>
             )}
             {data.weddingDate && data.response !== 'DECLINED' && (

@@ -142,6 +142,10 @@ try {
   await visitor.goto(address);
   await button(visitor, 'I’ll attend').waitFor();
   await text(visitor, 'Welcome!').waitFor();
+  const map = link(visitor, 'Directions');
+  assert.equal(await map.getAttribute('href'), 'https://www.google.com/maps/search/?api=1&query=Kampot');
+  assert.equal(await map.getAttribute('referrerpolicy'), 'no-referrer');
+  assert.match(await visitor.locator('.rsvp-date').innerText(), /days/);
   assert.match(await visitor.locator('.invitation-program').innerText(), /Tea ceremony/);
   assert.doesNotMatch(await visitor.locator('main').innerText(), /Reception/);
   await visitor.locator('.invitation-cover').evaluate((img) => img.decode());
@@ -155,6 +159,7 @@ try {
   await fits(visitor, 'rsvp');
   await link(visitor, 'ខ្មែរ').click();
   await text(visitor, 'សូមស្វាគមន៍').waitFor();
+  assert.equal(await link(visitor, 'មើលផ្លូវ').getAttribute('rel'), 'noopener noreferrer');
   await button(visitor, 'ខ្ញុំនឹងចូលរួម').click();
   await visitor.getByRole('status').waitFor();
   assert.equal(await button(visitor, 'ខ្ញុំនឹងចូលរួម').getAttribute('aria-pressed'), 'true');
