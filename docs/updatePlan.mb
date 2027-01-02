@@ -48,7 +48,7 @@ Next ceremony                          Next task
 
 - [x] Show the selected wedding only. Keep account-wide bookings separate. Show “Set wedding date” when undated, “Today” on the local day and a past-date label afterward. Use Phnom Penh time.
 - [x] Make each metric open its source list. Label progress “Tasks completed” and show an empty checklist as “Add your first task”.
-- [ ] Add a stacked RSVP bar with counts and a category spending chart with text values. Support clicks, keyboard access and a table alternative.
+- [x] Add a stacked RSVP bar with counts and a category spending chart with text values. Support clicks, keyboard access and a table alternative.
 - [ ] Add a **next action** link. Prioritize an overdue task, then confirmed guests without seats, then unanswered invitations. Hide the prompt when nothing needs attention.
 - [ ] Add **budget guidance** using existing totals. Show spending, outstanding commitments and projected balance separately. Use remaining budget minus outstanding payments. Keep deposits counted once. If no budget is set, offer setup instead of a warning.
 - [ ] Add a **what-if calculator**. Preview how a new unbooked package changes projected balance without creating a booking or saving an expense. Use exact cents.

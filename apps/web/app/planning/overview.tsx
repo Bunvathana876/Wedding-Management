@@ -24,6 +24,7 @@ import type { GuestList } from '../coordination/guests';
 import type { ChecklistData } from '../coordination/checklist';
 import { RecentNotices } from '../coordination/inbox';
 import { Meter, Loading } from '../ui/primitives';
+import { Insights } from './insights';
 import { SaveDate } from '../ui/save-date';
 
 type OverviewData = { budget: Budget; guests: GuestList; plan: ChecklistData };
@@ -160,6 +161,7 @@ function WeddingSummary({
               <span>{b.payments}</span>
             </a>
           </div>
+          <Insights locale={locale} base={base} budget={budget} counts={counts} />
           <div className="overview-next">
             <section>
               <h3>

@@ -10,6 +10,12 @@ try {
   const { id } = await wedding(17);
   const second = await wedding(18);
   await db.wedding.update({ where: { id: second.id }, data: { weddingDate: new Date('2035-04-18') } });
+  await db.budgets.create({ data: {
+    wedding_id: id, total_usd: 8000, allocations: { create: {
+      category: 'Venue', amount_usd: 5000,
+      expenses: { create: { note: 'Hall', spent_on: new Date(), amount_usd: 4800 } },
+    } },
+  } });
   const page = await browser.newPage({ timezoneId: 'America/Los_Angeles' });
   await page.clock.setFixedTime(new Date('2035-04-17T18:00:00Z'));
   await page.context().addCookies([{ name: 'wm_session', value: customer, url: origin }]);
@@ -23,6 +29,11 @@ try {
     assert.deepEqual(await metrics.evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
       ['/checklist', '/budget', '/guests', '/budget#payments'].map((suffix) => '/' + locale + '/weddings/' + id + suffix));
     assert.match(await metrics.first().innerText(), /Add your first task|បន្ថែមកិច្ចការដំបូង/);
+    const charts = page.locator('.insights');
+    assert.match(await charts.innerText(), /USD 4,800.00/);
+    assert.equal(await charts.locator('.reply-bar span').count(), 3);
+    await charts.locator('a[href$="reply=PENDING"]').focus();
+    assert.equal(await charts.locator('a:focus').count(), 1);
     const date = page.locator('.date-details a');
     assert.equal(await date.getAttribute('href'), '/' + locale + '/weddings/' + id);
     await select.selectOption(second.id);

@@ -216,7 +216,7 @@ export function WeddingBudget({ id, locale }: { id: string; locale: Locale }) {
               </div>
               {!budget.allocations.length && <p className="meta">{t.first}</p>}
               {budget.allocations.map((row) => (
-                <article key={row.id} className={'budget-row' + (row.overSpent ? ' over' : '')}>
+                <article id={'category-' + row.id} key={row.id} className={'budget-row' + (row.overSpent ? ' over' : '')}>
                   <div className="budget-line">
                     <h3>{row.category}</h3>
                     <span className="meta">

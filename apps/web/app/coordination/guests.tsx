@@ -72,7 +72,11 @@ export function Guests({ locale, id }: Props) {
     'guests',
     !!action || !!token,
   );
-  const [filter, setFilter] = useState<Reply | 'total'>('total');
+  const [filter, setFilter] = useState<Reply | 'total'>(() => {
+    if (typeof window === 'undefined') return 'total';
+    const reply = new URLSearchParams(window.location.search).get('reply');
+    return responses.find((key) => key === reply) ?? 'total';
+  });
   const [query, setQuery] = useState('');
   const [linkFilter, setLinkFilter] = useState('');
   function resetFilters() {

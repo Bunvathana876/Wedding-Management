@@ -938,3 +938,26 @@ body:has(dialog[open]) {
     justify-content: start;
   }
 }
+
+.insights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.insights table { width: 100%; font-variant-numeric: tabular-nums; }
+.insights th { text-align: left; padding-block: .35rem; }
+.insights td { text-align: right; }
+.reply-bar { display: flex; background: #eeeae1; border-radius: 1rem; height: .8rem; overflow: hidden; }
+.reply-bar span, .insights section:last-child th::before { background: #216652; }
+.insights section:last-child th::before {
+  content: '';
+  display: inline-block;
+  width: .7rem;
+  height: .7rem;
+  border-radius: 50%;
+  margin-right: .5rem;
+}
+.reply-bar span:nth-child(2), .insights section:last-child tr:nth-child(2) th::before { background: #bf8b39; }
+.reply-bar span:last-child, .insights section:last-child tr:last-child th::before { background: #994429; }
