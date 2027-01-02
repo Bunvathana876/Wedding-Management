@@ -392,6 +392,7 @@ test('entry requires the owner, matching wedding, valid pass and attendance beyo
   const issue = list + '/' + id + '/invitation';
   const arrivals = list + '/arrivals';
   const { token } = await create(issue, future());
+  await create(arrivals, { guestId: id, ownerId: id }, 400);
   await create(arrivals, { guestId: id }, 409);
   await anon(token, 'ATTENDING');
   const first = await call(null, 'rsvp/pass', 'POST', { token });
