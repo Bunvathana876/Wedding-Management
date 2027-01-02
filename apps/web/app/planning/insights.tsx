@@ -22,7 +22,7 @@ function Forecast({ budget, locale }: Pick<Props, 'budget' | 'locale'>) {
   const cost = valid ? BigInt(whole + fraction.padEnd(2, '0')) : null;
   const balance = BigInt(budget.remainingUsd.replace('.', '')) - BigInt(budget.outstandingUsd.replace('.', ''));
   return (
-    <section className="sheet forecast">
+    <section className="sheet payment-tracker forecast">
       <h3>{locale === 'en' ? 'After outstanding payments' : 'បន្ទាប់ពីទូទាត់ប្រាក់នៅជំពាក់'}</h3>
       <dl className="payment-totals">
         <div><dt>{b.spent}</dt><dd>{currency(budget.spentUsd)}</dd></div>

@@ -37,6 +37,7 @@ function WeddingSummary({
   project: Summary;
 }) {
   const [data, setData] = useState<OverviewData>();
+  const [attempt, retry] = useState(0);
   const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(Date.now);
   const path = 'weddings/' + project.id,
@@ -64,7 +65,7 @@ function WeddingSummary({
       active = false;
       clearInterval(timer);
     };
-  }, [path]);
+  }, [path, attempt]);
   const date = project.weddingDate;
   const today = localDay(new Date(now).toISOString());
   const events = data?.plan.events.filter((e) => Date.parse(e.endsAt) > now).slice(0, 3);
@@ -113,7 +114,12 @@ function WeddingSummary({
         {date && project.status === 'PLANNING' && <strong>{dayCount(date, today, locale)}</strong>}
       </div>
       {failed ? (
-        <p role="alert">{copy[locale].failed}</p>
+        <div role="alert">
+          {copy[locale].failed}
+          <button onClick={() => { setFailed(false); retry(attempt + 1); }}>
+            {en ? 'Retry' : 'ព្យាយាមម្ដងទៀត'}
+          </button>
+        </div>
       ) : data && budget && counts ? (
         <>
           {action && project.status === 'PLANNING' && (
@@ -289,7 +295,9 @@ export function Overview({ locale, items, name }: { locale: Locale; items: Summa
         )}
       </div>
       {project && <WeddingSummary locale={locale} key={project.id} project={project} />}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{error} <button onClick={() => location.reload()}>
+        {en ? 'Retry' : 'ព្យាយាមម្ដងទៀត'}
+      </button></p>}
       {pendingList}
       <div className="shortcuts">
         {pending?.length === 0 && (

@@ -795,8 +795,7 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 760px) {
-  .overview-next,
-  .overview-metrics {
+  .overview-next {
     grid-template-columns: minmax(0, 1fr);
     margin: 1rem 0;
   }
@@ -804,25 +803,13 @@ body:has(dialog[open]) {
     border-top: 1px solid var(--line);
     padding-top: 1rem;
   }
-  .overview-metrics a {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.3rem;
-    align-items: center;
-  }
-  .overview-metrics strong {
-    font-size: 1rem;
-    margin: 0;
-    max-width: 9rem;
-    text-align: right;
-  }
-  .overview-metrics .budget-meter,
-  .overview-metrics a > span:last-child {
-    grid-column: 1/-1;
-  }
-  .overview-metrics .budget-meter {
-    margin: 0.4rem 0;
-  }
+  .overview-metrics { gap: .5rem; margin: 1rem 0; }
+  .overview-metrics a { padding: .75rem; }
+  .overview-metrics a > span:first-child { flex-wrap: wrap; gap: .25rem; }
+  .overview-metrics strong { font-size: 1rem; }
+  .overview-metrics .budget-meter { margin: .4rem 0; }
+  .insights > section { min-width: 0; padding: .9rem; }
+  .insights table { table-layout: fixed; }
   .planning .plan-top .plan-actions {
     gap: 0.4rem 0.8rem;
   }

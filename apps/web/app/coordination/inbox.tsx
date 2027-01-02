@@ -81,7 +81,7 @@ function describe(n: Notice, locale: Locale, admin: boolean) {
 }
 
 export function RecentNotices({ locale, weddingId }: { locale: Locale; weddingId: string }) {
-  const { rows: notices, error } = useContext(InboxContext)!;
+  const { rows: notices, error, refresh } = useContext(InboxContext)!;
   const rows = notices.filter((notice) => notice.weddingId === weddingId);
   const t = coordination[locale];
   return (
@@ -89,7 +89,7 @@ export function RecentNotices({ locale, weddingId }: { locale: Locale; weddingId
       <h3>
         <Bell size={18} /> {t.inbox}
       </h3>
-      {error ? <p role="alert">{error}</p> : !rows.length && <p>{t.emptyInbox}</p>}
+      {error ? <p role="alert">{error} <button onClick={refresh}>{locale === 'en' ? 'Retry' : 'ព្យាយាមម្ដងទៀត'}</button></p> : !rows.length && <p>{t.emptyInbox}</p>}
       {rows.slice(0, 3).map((n) => {
         const { title, link } = describe(n, locale, false);
         return (

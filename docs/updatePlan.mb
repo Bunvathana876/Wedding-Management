@@ -52,7 +52,7 @@ Next ceremony                          Next task
 - [x] Add a **next action** link. Prioritize an overdue task, then confirmed guests without seats, then unanswered invitations. Hide the prompt when nothing needs attention.
 - [x] Add **budget guidance** using existing totals. Show spending, outstanding commitments and projected balance separately. Use remaining budget minus outstanding payments. Keep deposits counted once. If no budget is set, offer setup instead of a warning.
 - [x] Add a **what-if calculator**. Preview how a new unbooked package changes projected balance without creating a booking or saving an expense. Use exact cents.
-- [ ] On phones, put the next action first, use two columns for short metrics and stack charts. Allow longer Khmer labels to wrap. Give failed sections a retry action.
+- [x] On phones, put the next action first, use two columns for short metrics and stack charts. Allow longer Khmer labels to wrap. Give failed sections a retry action.
 
 ### Manager and administrator reports
 

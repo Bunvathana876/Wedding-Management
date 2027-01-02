@@ -23,8 +23,12 @@ try {
   await page.context().addCookies([{ name: 'wm_session', value: customer, url: origin }]);
   page.setDefaultTimeout(12000);
   for (const locale of ['en', 'km']) {
+    await page.route('**/api/weddings/*/budget', (route) => route.fulfill({ status: 503 }));
     await page.goto(origin + '/' + locale);
     const select = page.locator('.welcome select');
+    await page.locator('.overview [role=alert]').waitFor();
+    await page.unroute('**/api/weddings/*/budget');
+    await page.locator('.overview [role=alert] button').click();
     await select.selectOption(id);
     await page.locator('.overview-metrics').waitFor();
     const metrics = page.locator('.overview-metrics a');
@@ -50,6 +54,10 @@ try {
     assert.equal(await preview.locator('output').textContent(), '');
     assert.equal(await db.expenses.count({ where: { booking_id: bookingId } }), 1);
     assert.equal(await db.bookings.count({ where: { events: { wedding_id: id } } }), 1);
+    for (const width of [320, 390, 1366]) {
+      await page.setViewportSize({ width, height: 800 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), locale + width);
+    }
     const date = page.locator('.date-details a');
     assert.equal(await date.getAttribute('href'), '/' + locale + '/weddings/' + id);
     await select.selectOption(second.id);
