@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Camera } from 'lucide-react';
 import { stamp } from '../booking/model';
 import { numberLabel, type Locale } from '../planning/model';
+import { coordination } from './labels';
 import type { GuestList } from './guests';
 import type { useSection } from './common';
 
@@ -48,8 +49,8 @@ function Scanner({ onRead, unavailable }: { onRead: (pass: string) => void; unav
   return failed ? <p role="alert">{unavailable}</p> : <video ref={video} muted playsInline />;
 }
 
-export function Arrivals({ row, locale, busy, send }: {
-  row: GuestList; locale: Locale; busy: boolean; send: ReturnType<typeof useSection<GuestList>>['send'];
+export function Arrivals({ row, locale, busy, send, error, canPrint }: {
+  error: string; canPrint: boolean; row: GuestList; locale: Locale; busy: boolean; send: ReturnType<typeof useSection<GuestList>>['send'];
 }) {
   const en = locale === 'en';
   const [query, setQuery] = useState('');
@@ -75,7 +76,15 @@ export function Arrivals({ row, locale, busy, send }: {
       </button>
       {scanning && <Scanner onRead={scan} unavailable={en ? 'Camera unavailable. Search by name below.' : 'កាមេរ៉ាមិនដំណើរការ។ សូមស្វែងរកតាមឈ្មោះ។'} />}
       {invalid && <p role="alert">{en ? 'Unrecognized QR code' : 'កូដ QR មិនត្រឹមត្រូវ'}</p>}
-      {!busy && !invalid && entry && (
+      {error && (
+        <p className="arrival-fallback">
+          {en ? 'Check the guest list before retrying.' : 'សូមពិនិត្យបញ្ជីភ្ញៀវមុនពេលព្យាយាមម្ដងទៀត។'}
+          <button className="plain" disabled={!canPrint} onClick={() => window.print()}>
+            {coordination[locale].printList}
+          </button>
+        </p>
+      )}
+      {!busy && !invalid && !scanning && !error && entry && (
         <p role="status">
           {row.entry?.duplicate ? (en ? 'Already checked in' : 'បានមកដល់រួចហើយ') : (en ? 'Checked in' : 'បានមកដល់')}
           {' · '}{entry.name} · {table(entry.tableId)} · {stamp(entry.arrivedAt!, locale)}

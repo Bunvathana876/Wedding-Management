@@ -165,7 +165,7 @@ export function Guests({ locale, id }: Props) {
               </button>
             ))}
           </div>
-          {editable && <Arrivals {...{ row, locale, busy, send }} />}
+          {editable && <Arrivals {...{ row, locale, busy, send, error }} canPrint={visible.length > 0} />}
           {editable && (designing ? (
             <DesignEditor {...{ row, locale, busy, send }} close={() => setDesigning(false)} />
           ) : (

@@ -56,6 +56,12 @@ try {
     assert.match(await panel.locator('[role=status]').innerText(), /Needs a seat|ត្រូវការកន្លែងអង្គុយ/);
     await camera.click();
     await panel.locator('[role=status]').filter({ hasText: /Already checked in|បានមកដល់រួចហើយ/ }).waitFor();
+    assert.match(await panel.locator('summary').innerText(), /[1១] \/ [1១]/);
+    await page.route('**/guests/arrivals', (route) => route.abort());
+    await camera.click();
+    await panel.locator('.arrival-fallback button').waitFor();
+    assert.equal(await panel.locator('[role=status]').count(), 0);
+    assert.match(await panel.locator('summary').innerText(), /[1១] \/ [1១]/);
     await page.close();
   }
   console.log('Bilingual QR scan, blocked camera and cancelled manual lookup passed.');
