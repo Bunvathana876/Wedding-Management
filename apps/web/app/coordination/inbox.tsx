@@ -80,8 +80,9 @@ function describe(n: Notice, locale: Locale, admin: boolean) {
   return { title, link };
 }
 
-export function RecentNotices({ locale }: { locale: Locale }) {
-  const { rows, error } = useContext(InboxContext)!;
+export function RecentNotices({ locale, weddingId }: { locale: Locale; weddingId: string }) {
+  const { rows: notices, error } = useContext(InboxContext)!;
+  const rows = notices.filter((notice) => notice.weddingId === weddingId);
   const t = coordination[locale];
   return (
     <section>

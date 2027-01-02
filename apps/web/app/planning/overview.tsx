@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   CalendarDays,
@@ -30,11 +30,9 @@ type OverviewData = { budget: Budget; guests: GuestList; plan: ChecklistData };
 function WeddingSummary({
   locale,
   project,
-  children,
 }: {
   locale: Locale;
   project: Summary;
-  children: ReactNode;
 }) {
   const [data, setData] = useState<OverviewData>();
   const [failed, setFailed] = useState(false);
@@ -80,7 +78,9 @@ function WeddingSummary({
         <div>
           <div className="date-details">
             <span>
-              <CalendarDays size={18} /> {date ? dateLabel(date, locale) : p.undated}
+              <CalendarDays size={18} /> {date ? dateLabel(date, locale) : project.status === 'PLANNING' ? (
+                <a href={base}>{en ? 'Set wedding date' : 'កំណត់ថ្ងៃរៀបការ'}</a>
+              ) : p.undated}
             </span>
             {project.location && (
               <span>
@@ -101,7 +101,6 @@ function WeddingSummary({
         </div>
         {date && project.status === 'PLANNING' && <strong>{dayCount(date, today, locale)}</strong>}
       </div>
-      {children}
       {failed ? (
         <p role="alert">{copy[locale].failed}</p>
       ) : data && budget && counts ? (
@@ -184,7 +183,7 @@ function WeddingSummary({
                 </a>
               ))}
             </section>
-            <RecentNotices locale={locale} />
+            <RecentNotices locale={locale} weddingId={project.id} />
           </div>
         </>
       ) : (
@@ -262,14 +261,9 @@ export function Overview({ locale, items, name }: { locale: Locale; items: Summa
           </select>
         )}
       </div>
+      {project && <WeddingSummary locale={locale} key={project.id} project={project} />}
       {error && <p role="alert">{error}</p>}
-      {project ? (
-        <WeddingSummary locale={locale} key={project.id} project={project}>
-          {pendingList}
-        </WeddingSummary>
-      ) : (
-        pendingList
-      )}
+      {pendingList}
       <div className="shortcuts">
         {pending?.length === 0 && (
           <a href={'/' + locale + '/bookings?view=pending'}>
