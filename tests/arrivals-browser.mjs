@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { sprint5Fixtures } from './sprint5-fixtures.mjs';
+
+const { setup, wedding, call, cleanup } = sprint5Fixtures();
+const origin = process.env.WEB_ORIGIN;
+const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
+try {
+  const { customer } = await setup();
+  for (const locale of ['en', 'km']) {
+    const { id } = await wedding(20);
+    const path = 'weddings/' + id + '/guests';
+    const { guests } = await call(customer, path, 'POST', { name: 'Sokha' }, 201);
+    const { token } = await call(customer, path + '/' + guests[0].id + '/invitation', 'POST',
+      { expiresAt: new Date(Date.now() + 86400000).toISOString() }, 201);
+    await call(null, 'rsvp/respond', 'POST', { token, response: 'ATTENDING' });
+    const page = await browser.newPage({ viewport: { width: 390, height: 840 } });
+    page.setDefaultTimeout(12000);
+    await page.goto(origin + '/' + locale + '/rsvp#' + token);
+    await page.locator('.entry-pass button').click();
+    const png = await page.locator('.entry-pass canvas').evaluate((canvas) => canvas.toDataURL());
+    await page.context().addCookies([{ name: 'wm_session', value: customer, url: origin }]);
+    await page.goto(origin + '/' + locale + '/' + path);
+    const panel = page.locator('.arrivals');
+    await panel.locator('summary').click();
+    const camera = panel.locator('button').first();
+    await page.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Denied', 'NotAllowedError'); };
+    });
+    await camera.click();
+    await panel.locator('[role=alert]').waitFor();
+    await panel.locator('input').fill('Sokha');
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await panel.locator('button').last().click();
+    assert.equal((await call(customer, path)).guests[0].arrivedAt, null);
+    await camera.click();
+    await page.evaluate((source) => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const image = new Image();
+        image.src = source;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 640;
+        const stream = canvas.captureStream(15);
+        const draw = () => {
+          canvas.getContext('2d').drawImage(image, 0, 0, 640, 640);
+          if (stream.active) requestAnimationFrame(draw);
+        };
+        draw();
+        return stream;
+      };
+    }, png);
+    await camera.click();
+    await panel.locator('[role=status]').waitFor();
+    assert.match(await panel.locator('[role=status]').innerText(), /Sokha/);
+    await page.close();
+  }
+  console.log('Bilingual QR scan, blocked camera and cancelled manual lookup passed.');
+} finally {
+  await browser.close();
+  await cleanup();
+}
