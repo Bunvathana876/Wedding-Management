@@ -63,3 +63,12 @@ The [restore test](../tests/restore-check.mjs) upgraded a populated database fro
 An earlier local print test used 120 sample guests. Each guest appeared once in both languages. The English PDF had six pages and the Khmer PDF had seven. Both repeated the column headings and excluded sample emails and private notes.
 
 See [how to run the checks](../README.md#verify). Automated scans cover selected accessibility rules. Manual keyboard, screen-reader and real-device testing remain useful before a release.
+
+## Sprint 14–16 upgrade and recovery
+
+1. Back up the intended database and test a restore on a separate server. Keep the backup outside the repository. Stop application writes before upgrading.
+2. Keep the previous application build. Install the locked dependencies, rebuild for the intended API address and deploy migrations 012–016 with `npm run migrate`. Use `npm run seed` for language rows on a fresh database. Do not reset an existing installation.
+3. Check the API, a private invitation, a confirmed booking and the seating plan before reopening writes.
+4. If the release fails, preserve the latest data in a second backup. The previous build can start against the additive schema. Keep it read-only until the updated version is repaired. Older code does not enforce arrival protections or revoke passes. Never overwrite newer guest records with the original backup.
+
+On an isolated migrated database with language rows, the Sprint 13 API at `8d281c7` passed its ten coordination tests. This check does not establish write compatibility with active check-ins.

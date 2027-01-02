@@ -123,7 +123,7 @@ Verified 2 January 2027. Schema-only dumps matched between the clean 016 install
 - [x] Back up the intended database and restore it to an isolated PostgreSQL instance. Test upgrades from populated Sprint 13 data and a clean install.
 - [x] Apply invitation changes first, then pass and arrival tables, then floor coordinates. Update Prisma relations, API validation, OpenAPI descriptions, restore checks and synthetic demo fixtures together.
 - [x] Verify old private links, guest counts, table limits, booking conflicts and deposits after migration. Test authorization for owners, other customers, collaborators, staff and anonymous guests.
-- [ ] If a release fails, return to the prior app with the additive schema intact. Preserve new data before any database rollback. Never reset a real wedding database for a demo.
+- [x] If a release fails, return to the prior app with the additive schema intact. Preserve new data before any database rollback. Never reset a real wedding database for a demo.
 
 ## More ideas after the core demo
 
