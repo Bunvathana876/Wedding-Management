@@ -95,7 +95,15 @@ export function Arrivals({ row, locale, busy, send, error, canPrint }: {
       </label>
       {query.trim() && matches.map((guest) => (
         <p key={guest.id}>{guest.name} · {table(guest.tableId)}{' '}
-          {guest.arrivedAt ? stamp(guest.arrivedAt, locale) : (
+           {guest.arrivedAt ? (
+            <>
+              {stamp(guest.arrivedAt, locale)}
+              <button disabled={busy} className="plain" onClick={() => {
+                const reason = prompt((en ? 'Reason for undoing arrival' : 'មូលហេតុកែការមកដល់') + ' · ' + guest.name);
+                if (reason?.trim()) void send('/' + guest.id + '/correction', 'POST', { reason: reason.trim() });
+              }}>{en ? 'Undo arrival' : 'កែការមកដល់'}</button>
+            </>
+          ) : (
             <button disabled={busy} onClick={() => {
               if (confirm((en ? 'Check in ' : 'កត់ត្រាការមកដល់របស់ ') + guest.name + '?')) {
                 setInvalid(false);

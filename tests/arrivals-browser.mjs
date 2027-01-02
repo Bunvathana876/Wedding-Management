@@ -62,6 +62,9 @@ try {
     await panel.locator('.arrival-fallback button').waitFor();
     assert.equal(await panel.locator('[role=status]').count(), 0);
     assert.match(await panel.locator('summary').innerText(), /[1១] \/ [1១]/);
+    page.once('dialog', (dialog) => dialog.accept('Incorrect check-in'));
+    await panel.getByRole('button', { name: /Undo arrival|កែការមកដល់/ }).click();
+    await panel.locator('summary').filter({ hasText: /[0០] \/ [1១]/ }).waitFor();
     await page.close();
   }
   console.log('Bilingual QR scan, blocked camera and cancelled manual lookup passed.');

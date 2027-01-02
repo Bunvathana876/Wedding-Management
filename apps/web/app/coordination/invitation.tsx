@@ -32,7 +32,7 @@ export function Invitation({ locale }: { locale: Locale }) {
     other = locale === 'en' ? 'km' : 'en';
   const [data, setData] = useState<Invite>();
   const [busy, setBusy] = useState(true);
-  const [error, setError] = useState<'closed' | 'failed'>();
+  const [error, setError] = useState<'closed' | 'failed' | 'arrived'>();
   const [saved, setSaved] = useState(false);
   const [fragment, setFragment] = useState('');
   const version = useRef(0);
@@ -56,6 +56,10 @@ export function Invitation({ locale }: { locale: Locale }) {
       setSaved(!!response);
     } catch (e) {
       if (sequence !== version.current) return;
+      if (e instanceof ApiError && e.message === 'ALREADY_HERE') {
+        setError('arrived');
+        return;
+      }
       setData(undefined);
       setError(e instanceof ApiError && e.status === 404 ? 'closed' : 'failed');
     } finally {
@@ -130,6 +134,7 @@ export function Invitation({ locale }: { locale: Locale }) {
                 {t.reply} · {t[data.response]}
               </p>
             )}
+            {error === 'arrived' && <p role="alert">{locale === 'en' ? 'Already checked in. Contact your host.' : 'បានមកដល់រួចហើយ។ សូមទាក់ទងម្ចាស់កម្មវិធី។'}</p>}
             {data.response === 'ATTENDING' && !busy && (
               <EntryPass key={fragment} token={fragment.slice(1)} locale={locale} />
             )}

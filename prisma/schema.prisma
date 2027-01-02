@@ -98,6 +98,7 @@ model allocations {
 }
 
 model audit_logs {
+  correction_reason String? @db.VarChar(240)
   id          BigInt   @id @default(autoincrement())
   actor_id    String?  @db.Uuid
   action      String

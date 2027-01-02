@@ -185,6 +185,7 @@ export const actions: Record<string, [string, string]> = {
   'booking.confirmed': ['Booking confirmed', 'បានបញ្ជាក់ការកក់'],
   'booking.expired': ['Booking expired', 'ការកក់ផុតកំណត់'],
   'booking.rejected': ['Booking rejected', 'បានបដិសេធការកក់'],
+  'arrival.corrected': ['Guest arrival corrected', 'បានកែការមកដល់របស់ភ្ញៀវ'],
   'booking.completed': ['Booking completed', 'បានបញ្ចប់ការកក់'],
   'booking.cancelled': ['Booking cancelled', 'បានលុបចោលការកក់'],
   REQUEST_CANCELLATION: ['Cancellation requested', 'បានស្នើសុំលុបចោល'],

@@ -438,3 +438,25 @@ test('concurrent scans record one arrival and both show the original arrival tim
     assert.equal(result.entry.guestId, id);
   }
 });
+
+test('attendance corrections require the owner and a reason before changing RSVP or removing a guest', async () => {
+  const list = (await pathFor(26)) + '/guests';
+  const { id } = (await create(list, { name: 'Dara' })).guests[0];
+  const guest = list + '/' + id;
+  const { token } = await create(guest + '/invitation', future());
+  await anon(token, 'ATTENDING');
+  await create(list + '/arrivals', { guestId: id }, 200);
+  await del(guest, 409);
+  await patch(guest + '/response', { response: null }, 409);
+  await anon(token, 'DECLINED', 409);
+  const correction = guest + '/correction';
+  const reason = 'Wrong guest selected';
+  await call(other, correction, 'POST', { reason }, 404);
+  await create(correction, { reason: ' ' }, 400);
+  const corrected = await create(correction, { reason }, 200);
+  assert.equal(corrected.guests[0].arrivedAt, null);
+  const record = await db.audit_logs.findFirstOrThrow({ where: { action: 'arrival.corrected', entity_id: id } });
+  assert.equal(record.correction_reason, reason);
+  await anon(token, 'DECLINED');
+  await del(guest, 200);
+});

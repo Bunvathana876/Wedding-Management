@@ -59,6 +59,10 @@ export const coordinationPaths = {
       guestId: id, pass: { type: 'string', pattern: '^[0-9a-f]{48}$' },
     }),
   },
+  [guests + '/{guestId}/correction']: {
+    parameters: params('guestId'),
+    post: op('Undo a mistaken arrival with an audit reason', { reason: { type: 'string', maxLength: 240 } }, ['reason']),
+  },
   [guests + '/design']: {
     parameters: params(),
     patch: op('Edit invitation design and select visible ceremonies', {

@@ -146,6 +146,23 @@ export class GuestsController {
       return { ...(await list(tx, id)), entry: { guestId: person.id, duplicate: !!person.arrival } };
     });
   }
+  @Post(':guestId/correction')
+  @HttpCode(200)
+  correct(
+    @Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string,
+    @Param('guestId', ParseUUIDPipe) guestId: string, @Body() input: unknown,
+  ) {
+    const reason = str(fields(input, ['reason']).reason, 240);
+    return edit(this.db, req, id, async (tx) => {
+      await guest(tx, id, guestId);
+      const result = await tx.guest_checkins.deleteMany({ where: { guest_id: guestId } });
+      if (!result.count) throw new ConflictException('STALE_PROJECT');
+      await tx.audit_logs.create({ data: {
+        actor_id: req.account.id, entity_id: guestId, action: 'arrival.corrected', correction_reason: reason,
+      } });
+      return list(tx, id);
+    });
+  }
   @Patch('design')
   design(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string, @Body() input: unknown) {
     return edit(this.db, req, id, async (tx) => {
