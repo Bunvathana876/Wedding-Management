@@ -252,6 +252,21 @@ export function Reports({ locale }: { locale: Locale }) {
               <p>{t.empty}</p>
             ) : (
               <>
+                <div className="trend-chart" aria-hidden="true">
+                  {data.trend.slice(all ? 0 : -10).map((day) => (
+                    <div key={day.date}>
+                      <div className="trend-bars">
+                        {(['requests', 'converted', 'cancelled'] as const).map((key) => (
+                          <i key={key} style={{ height: (100 * day[key]) / peak + '%' }} />
+                        ))}
+                      </div>
+                      {day.date.slice(5)}
+                    </div>
+                  ))}
+                </div>
+                <div className="trend-key" aria-hidden="true">
+                  <span>{t.requested}</span><span>{t.accepted}</span><span>{t.cancelled}</span>
+                </div>
                 <table aria-label={t.trend}>
                   <thead>
                     <tr>

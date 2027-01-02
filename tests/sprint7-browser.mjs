@@ -48,6 +48,7 @@ try {
   await staff.goto(origin + '/en/reports');
   await staff.getByText('Orchid ' + marker, { exact: true }).waitFor();
   await staff.getByText('Current workload', { exact: true }).waitFor();
+  assert.ok(await staff.locator('.trend-bars i').count() >= 3);
   await check(staff, 'reports');
   await button(staff, 'Last 7 days').click();
   await staff.getByRole('button', { name: 'Last 7 days', pressed: true }).waitFor();
@@ -69,6 +70,7 @@ try {
   assert.equal(await exportLink.count(), 0);
   await viewer.goto(origin + '/km/reports');
   await viewer.getByText('អ័រគីដេ ' + marker, { exact: true }).waitFor();
+  assert.ok(await viewer.locator('.trend-bars i').count() >= 3);
   await check(viewer, 'reports-km');
   assert.doesNotMatch(await viewer.locator('body').innerText(), /Private task|@example|ការងារបច្ចុប្បន្ន/);
   await viewer.goto(origin + '/en/admin/audit');

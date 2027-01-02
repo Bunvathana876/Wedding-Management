@@ -588,3 +588,14 @@
     padding: 0.7rem;
   }
 }
+
+.trend-chart, .trend-key, .trend-bars { display: flex; justify-content: center; }
+.trend-chart { justify-content: flex-start; overflow-x: auto; gap: .5rem; font-size: .8rem; }
+.trend-chart > div { flex: 1 0 3rem; text-align: center; }
+.trend-bars { height: 8rem; gap: 2px; align-items: flex-end; border-bottom: 1px solid var(--line); }
+.trend-bars i { width: min(28%, 2rem); border-radius: 3px 3px 0 0; }
+.trend-key { flex-wrap: wrap; gap: .5rem 1rem; margin-block: 1rem; font-size: .85rem; }
+.trend-key span::before { content: ''; display: inline-block; width: .7rem; height: .7rem; margin-right: .3rem; }
+.trend-bars i:first-child, .trend-key span:first-child::before { background: #ad7831; }
+.trend-bars i:nth-child(2), .trend-key span:nth-child(2)::before { background: #216652; }
+.trend-bars i:last-child, .trend-key span:last-child::before { background: #994429; }

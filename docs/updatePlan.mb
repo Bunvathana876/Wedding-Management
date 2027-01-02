@@ -56,7 +56,7 @@ Next ceremony                          Next task
 
 ### Manager and administrator reports
 
-- [ ] In `apps/web/app/governance/staff.tsx`, chart requests, confirmations and cancellations above the existing daily table. Keep CSV export, date filters and role restrictions.
+- [x] In `apps/web/app/governance/staff.tsx`, chart requests, confirmations and cancellations above the existing daily table. Keep CSV export, date filters and role restrictions.
 - [ ] Add monthly grouping and a top-services list ranked by confirmed bookings. Count each booking once. Keep customer identities and private expenses out of aggregate reports.
 - [ ] Label agreed booking value separately from money received. Keep administrator workload controls out of the manager view.
 
