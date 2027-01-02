@@ -53,6 +53,9 @@ try {
     await camera.click();
     await panel.locator('[role=status]').waitFor();
     assert.match(await panel.locator('[role=status]').innerText(), /Sokha/);
+    assert.match(await panel.locator('[role=status]').innerText(), /Needs a seat|ត្រូវការកន្លែងអង្គុយ/);
+    await camera.click();
+    await panel.locator('[role=status]').filter({ hasText: /Already checked in|បានមកដល់រួចហើយ/ }).waitFor();
     await page.close();
   }
   console.log('Bilingual QR scan, blocked camera and cancelled manual lookup passed.');

@@ -420,3 +420,21 @@ test('entry requires the owner, matching wedding, valid pass and attendance beyo
   assert.ok(saved.guests[0].arrivedAt);
   assert.ok(!JSON.stringify(saved).includes(valid.pass));
 });
+
+test('concurrent scans record one arrival and both show the original arrival time', async () => {
+  const list = (await pathFor(25)) + '/guests';
+  const { id } = (await create(list, { name: 'Visal' })).guests[0];
+  const { token } = await create(list + '/' + id + '/invitation', future());
+  await anon(token, 'ATTENDING');
+  const { pass } = await call(null, 'rsvp/pass', 'POST', { token });
+  const scan = () => create(list + '/arrivals', { pass }, 200);
+  const results = await Promise.all([scan(), scan()]);
+  assert.deepEqual(results.map((r) => r.entry.duplicate).sort(), [false, true]);
+  const arrivals = await db.guest_checkins.findMany({ where: { guest_id: id } });
+  assert.equal(arrivals.length, 1);
+  assert.equal(arrivals[0].method, 'QR');
+  for (const result of results) {
+    assert.equal(result.guests[0].arrivedAt, arrivals[0].checked_in_at.toISOString());
+    assert.equal(result.entry.guestId, id);
+  }
+});

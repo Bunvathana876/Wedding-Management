@@ -81,7 +81,7 @@ The current RSVP page already shows the couple, guest name, date, location, repl
 - [x] Add an owner-only **Check in** screen under Guests. Show “Arrived / Expected”, a camera button, manual name search and a recent arrivals list. Existing checklist collaborators get no guest access.
 - [x] Use the laptop camera on localhost for class. Offer manual lookup with a confirmation button when the camera is blocked. Test a secure connection before using a separate phone as the scanner.
 - [x] Validate the signed-in owner, wedding, guest response, pass validity and expiry on the server. Allow a saved pass to work after the RSVP reply deadline. Explicit revocation, link replacement or a changed reply away from attending cancels the pass.
-- [ ] Record the arrival in one transaction. Show the guest's name, table or “Needs a seat”, and arrival time. Give a duplicate scan a clear “Already checked in” result with the original time.
+- [x] Record the arrival in one transaction. Show the guest's name, table or “Needs a seat”, and arrival time. Give a duplicate scan a clear “Already checked in” result with the original time.
 - [ ] Refresh the owner's arrival count after a scan. Keep actual arrivals separate from RSVP estimates. If the server is unreachable, offer the existing printed list and never show an unconfirmed success.
 - [ ] Provide an owner correction for a mistaken check-in with a reason and audit record. Require correction before changing attendance or deleting a checked-in guest.
 
