@@ -315,6 +315,12 @@ export class RsvpController {
               weddings: {
                 select: {
                   ownerId: true,
+                  invitationDesign: true,
+                  events: {
+                    where: { show_on_invitation: true },
+                    orderBy: { starts_at: 'asc' },
+                    select: { name: true, starts_at: true, ends_at: true, location: true },
+                  },
                   partnerOne: true,
                   partnerTwo: true,
                   weddingDate: true,
@@ -350,6 +356,8 @@ export class RsvpController {
       }
       return {
         guest: invite.guests.name,
+        design: design(wedding.invitationDesign),
+        program: wedding.events,
         partnerOne: wedding.partnerOne,
         partnerTwo: wedding.partnerTwo,
         weddingDate: wedding.weddingDate?.toISOString().slice(0, 10) ?? null,

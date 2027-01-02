@@ -48,8 +48,23 @@ test('a bearer link exposes only one invitation, rotates and revokes without los
   const visible = await anon(token);
   assert.deepEqual(
     Object.keys(visible).sort(),
-    ['guest', 'partnerOne', 'partnerTwo', 'weddingDate', 'location', 'expiresAt', 'response'].sort(),
+    ['design', 'program', 'guest', 'partnerOne', 'partnerTwo', 'weddingDate', 'location', 'expiresAt', 'response'].sort(),
   );
+  assert.deepEqual(visible.program, []);
+  const event = (await get(list)).events[0];
+  await db.events.create({ data: {
+    wedding_id: path.split('/')[1], name: 'Private dinner',
+    starts_at: new Date('2035-04-01T10:00Z'), ends_at: new Date('2035-04-01T12:00Z'),
+  } });
+  const settings = { theme: 'floral', en: 'Hello', km: 'សួស្តី', events: [event.id] };
+  await call(other, list + '/design', 'PATCH', settings, 404);
+  await patch(list + '/design', settings);
+  const privateEvent = await wedding(24);
+  await patch(list + '/design', { ...settings, events: [privateEvent.interval.eventId] }, 400);
+  const published = await anon(token);
+  assert.deepEqual(published.program, [{ name: event.name, starts_at: event.starts_at,
+    ends_at: event.ends_at, location: event.location }]);
+  assert.equal(published.design.km, settings.km);
   assert.equal(visible.guest, 'សុភា');
   assert.equal(visible.weddingDate, '2035-04-01');
   assert.doesNotMatch(JSON.stringify(visible), /@|Private|ownerId|digest/);
