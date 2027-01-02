@@ -51,10 +51,11 @@ export function WeddingPlan({ id, locale }: { id: string; locale: Locale }) {
   const [selected, setSelected] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const [today, setToday] = useState(() => localDay(new Date().toISOString()));
+  const [now, setNow] = useState(Date.now);
+  const today = localDay(new Date(now).toISOString());
   const [version, setVersion] = useState(0);
   useEffect(() => {
-    const timer = setInterval(() => setToday(localDay(new Date().toISOString())), 60000);
+    const timer = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
@@ -99,6 +100,9 @@ export function WeddingPlan({ id, locale }: { id: string; locale: Locale }) {
       </main>
     );
   const editable = project.status === 'PLANNING';
+  const current = project.events.filter((e) => Date.parse(e.startsAt) <= now && Date.parse(e.endsAt) > now);
+  const next = project.events.find((e) => Date.parse(e.startsAt) > now);
+  const en = locale === 'en';
   const clashes = conflicting(project.events);
   const visible = selected ? project.events.filter((event) => takesPlaceOn(event, selected)) : project.events;
   const days = new Map<string, Ceremony[]>();
@@ -163,6 +167,24 @@ export function WeddingPlan({ id, locale }: { id: string; locale: Locale }) {
       <div role="status" className="notice">
         {message}
       </div>
+      {(current.length > 0 || next) && (
+        <details className="sheet run-sheet">
+          <summary>{en ? 'Ceremony run sheet' : 'លំដាប់ពិធី'}</summary>
+          {current.map((e) => (
+            <section key={e.id}>
+              <h2>{en ? 'Now' : 'ឥឡូវនេះ'} · {e.name}</h2>
+              {interval(e.startsAt, e.endsAt, locale)} · {e.location}
+              {now - Date.parse(e.startsAt) >= 300000 && (
+                <p className="warning">{en ? 'Scheduled start has passed. Check for delays.' : 'ហួសម៉ោងចាប់ផ្ដើម។ សូមពិនិត្យការយឺតយ៉ាវ។'}</p>
+              )}
+            </section>
+          ))}
+          {next && <section>
+            <h2>{en ? 'Next' : 'បន្ទាប់'} · {next.name}</h2>
+            {interval(next.startsAt, next.endsAt, locale)} · {next.location}
+          </section>}
+        </details>
+      )}
       <div className="planner-layout">
         <section className="agenda">
           <div className="schedule-heading">

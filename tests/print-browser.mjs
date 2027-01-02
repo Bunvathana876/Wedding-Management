@@ -18,6 +18,7 @@ try {
   })) });
   const project = 'weddings/' + id;
   const page = await browser.newPage();
+  await page.clock.setFixedTime(new Date('2035-04-27T02:10:00Z'));
   page.setDefaultTimeout(10000);
   await page.addInitScript(() => { window.print = () => {}; });
   for (const locale of ['en', 'km']) {
@@ -36,6 +37,10 @@ try {
       const value = path === 'reports' ? manager : customer;
       await page.context().addCookies([{ name: 'wm_session', value, url: origin }]);
       await page.goto(origin + '/' + locale + '/' + path);
+      if (path === project) {
+        await page.locator('.run-sheet summary').click();
+        await page.locator('.run-sheet .warning').waitFor();
+      }
       if (path.endsWith('/budget')) {
         await page.locator('.estimate summary').click();
         assert.match(await page.locator('.estimate').innerText(), /151\.25[\s\S]*51\.24[\s\S]*100\.01/);
