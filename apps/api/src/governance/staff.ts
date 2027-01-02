@@ -82,6 +82,13 @@ export class GovernanceController {
       LEFT JOIN shop_translations en ON en.shop_id=p.shop_id AND en.locale='en'
       LEFT JOIN shop_translations km ON km.shop_id=p.shop_id AND km.locale='km'
       WHERE ${period} GROUP BY p.shop_id,en.name,km.name ORDER BY requests DESC, en.name,p.shop_id LIMIT 10`;
+        const services = await tx.$queryRaw<Rank[]>`
+      SELECT coalesce(en.name,km.name,'—') en,coalesce(km.name,en.name,'—') km,count(*)::int requests
+      FROM bookings b
+      LEFT JOIN package_translations en ON en.package_id=b.package_id AND en.locale='en'
+      LEFT JOIN package_translations km ON km.package_id=b.package_id AND km.locale='km'
+      WHERE ${period} AND ${accepted}
+      GROUP BY b.package_id,en.name,km.name ORDER BY requests DESC,en.name,b.package_id LIMIT 10`;
         const categories = await tx.$queryRaw<Rank[]>`
       SELECT c.name_en en,c.name_km km,count(*)::int requests FROM bookings b
       JOIN packages p ON p.id=b.package_id JOIN shop_categories sc ON sc.shop_id=p.shop_id
@@ -107,6 +114,7 @@ export class GovernanceController {
           },
           trend,
           shops,
+          services,
           categories,
           workload,
         };

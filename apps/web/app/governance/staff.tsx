@@ -32,6 +32,7 @@ type Report = {
   };
   trend: { date: string; requests: number; converted: number; cancelled: number }[];
   shops: Rank[];
+  services: Rank[];
   categories: Rank[];
   workload?: { pendingBookings: number; pendingCancellations: number };
 };
@@ -129,6 +130,20 @@ function Ranking({ locale, rows, title }: { locale: Locale; rows: Rank[]; title:
     </section>
   );
 }
+function byMonth(days: Report['trend']) {
+  const months: Report['trend'] = [];
+  for (const day of days) {
+    const date = day.date.slice(0, 7);
+    const last = months[months.length - 1];
+    if (last?.date === date) {
+      last.requests += day.requests;
+      last.converted += day.converted;
+      last.cancelled += day.cancelled;
+    } else months.push({ ...day, date });
+  }
+  return months;
+}
+
 export function Reports({ locale }: { locale: Locale }) {
   const { data, apply, busy, status, reload } = useData<Report>('reports/overview', locale),
     t = office[locale],
@@ -137,7 +152,10 @@ export function Reports({ locale }: { locale: Locale }) {
   const icons = [ClipboardList, CalendarCheck, CircleX, CircleDollarSign];
   const a = data?.totals,
     w = data?.workload;
-  const peak = Math.max(1, ...(data?.trend.map((d) => d.requests) ?? []));
+  const [monthly, setMonthly] = useState(false);
+  const days = data?.trend ?? [];
+  const series = monthly ? byMonth(days) : days;
+  const peak = Math.max(1, ...series.map((d) => d.requests));
   const en = locale === 'en';
   const now = Date.now();
   const today = localDay(new Date(now).toISOString());
@@ -244,30 +262,33 @@ export function Reports({ locale }: { locale: Locale }) {
             <span>{t.money}</span>
           </div>
           <section className="sheet gov-trend">
-            <h2>{t.trend}</h2>
+            <h2>{monthly ? (en ? 'Monthly requests' : 'សំណើកក់ប្រចាំខែ') : t.trend}</h2>
+            <button className="plain" aria-pressed={monthly} onClick={() => { setMonthly(!monthly); setAll(false); }}>
+              {en ? 'Group by month' : 'ដាក់ជាក្រុមតាមខែ'}
+            </button>
             <p className="meta">
               {dateLabel(data.from, locale)} – {dateLabel(data.to, locale)} · {t.dates}
             </p>
-            {!data.trend.length ? (
+            {!series.length ? (
               <p>{t.empty}</p>
             ) : (
               <>
                 <div className="trend-chart" aria-hidden="true">
-                  {data.trend.slice(all ? 0 : -10).map((day) => (
+                  {series.slice(all ? 0 : -10).map((day) => (
                     <div key={day.date}>
                       <div className="trend-bars">
                         {(['requests', 'converted', 'cancelled'] as const).map((key) => (
                           <i key={key} style={{ height: (100 * day[key]) / peak + '%' }} />
                         ))}
                       </div>
-                      {day.date.slice(5)}
+                      {monthly ? day.date : day.date.slice(5)}
                     </div>
                   ))}
                 </div>
                 <div className="trend-key" aria-hidden="true">
                   <span>{t.requested}</span><span>{t.accepted}</span><span>{t.cancelled}</span>
                 </div>
-                <table aria-label={t.trend}>
+                <table aria-label={monthly ? (en ? "Monthly requests" : "សំណើកក់ប្រចាំខែ") : t.trend}>
                   <thead>
                     <tr>
                       <th>{t.date}</th>
@@ -277,12 +298,12 @@ export function Reports({ locale }: { locale: Locale }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {data.trend
+                    {series
                       .slice(all ? 0 : -10)
                       .reverse()
                       .map((day) => (
                         <tr key={day.date}>
-                          <th scope="row">{dateLabel(day.date, locale)}</th>
+                          <th scope="row">{monthly ? day.date : dateLabel(day.date, locale)}</th>
                           <td>
                             {n(day.requests)}
                             <Meter value={day.requests} total={peak} />
@@ -299,7 +320,7 @@ export function Reports({ locale }: { locale: Locale }) {
                       ))}
                   </tbody>
                 </table>
-                {data.trend.length > 10 && (
+                {series.length > 10 && (
                   <button className="plain" onClick={() => setAll(!all)}>
                     {all ? t.less : t.more}
                   </button>
@@ -309,6 +330,7 @@ export function Reports({ locale }: { locale: Locale }) {
             <p className="meta">{t.metric}</p>
           </section>
           <div className="gov-split">
+            <Ranking title={en ? 'Services by confirmations' : 'សេវាតាមចំនួនកក់បានបញ្ជាក់'} rows={data.services} locale={locale} />
             <Ranking title={t.topShops} rows={data.shops} locale={locale} />
             <Ranking title={t.topCategories} rows={data.categories} locale={locale} />
           </div>

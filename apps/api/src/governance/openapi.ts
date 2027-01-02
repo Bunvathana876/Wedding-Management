@@ -79,7 +79,7 @@ export const governancePaths = {
     }),
   },
   '/reports/overview': {
-    get: operation('Admin or manager. Request dates in Phnom Penh, inclusive, 366 days maximum.', {
+    get: operation('Admin or manager. Daily requests and top packages by ever-confirmed bookings. Request dates in Phnom Penh, inclusive, 366 days maximum.', {
       query: dates,
     }),
   },

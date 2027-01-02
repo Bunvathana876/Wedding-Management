@@ -163,6 +163,8 @@ test('date-filtered booking reports respect Phnom Penh boundaries, avoid categor
   });
   assert.deepEqual(body.trend, [{ date: '2040-03-10', requests: 2, converted: 2, cancelled: 1 }]);
   assert.equal(body.shops[0].requests, 2);
+  assert.equal(body.services.length, 1);
+  assert.equal(body.services[0].requests, 2);
   assert.equal(body.categories.length, 2);
   assert.equal(body.categories[0].requests, 2);
   assert.doesNotMatch(JSON.stringify(body), /PRIVATE|@example|guest|expense|ownerId|eventId|bookingId/i);
