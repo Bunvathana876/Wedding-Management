@@ -28,7 +28,11 @@ try {
     const select = page.locator('.welcome select');
     await page.locator('.overview [role=alert]').waitFor();
     await page.unroute('**/api/weddings/*/budget');
-    await page.locator('.overview [role=alert] button').click();
+    await page.route('**/api/weddings/*/budget', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      await route.continue();
+    }, { times: 1 });
+    await page.locator('.overview [role=alert] button').press('Enter');
     await select.selectOption(id);
     await page.locator('.overview-metrics').waitFor();
     const metrics = page.locator('.overview-metrics a');
@@ -61,6 +65,12 @@ try {
       await page.setViewportSize({ width, height: 800 });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), locale + width);
     }
+    await page.evaluate(() => { document.documentElement.style.fontSize = '150%'; });
+    for (const width of [390, 1366]) {
+      await page.setViewportSize({ width, height: 850 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'zoom ' + locale + width);
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
     const date = page.locator('.date-details a');
     assert.equal(await date.getAttribute('href'), '/' + locale + '/weddings/' + id);
     await select.selectOption(second.id);
