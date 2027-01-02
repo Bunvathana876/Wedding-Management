@@ -4,6 +4,7 @@ import { SaveDate } from '../ui/save-date';
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError, dateLabel, dayCount, localDay, type Locale } from '../planning/model';
 import { labels } from '../planning/labels';
+import { EntryPass } from './entry-pass';
 import { Cover, type Design, type ProgramItem } from './design';
 import { interval, stamp } from '../booking/model';
 import { copy } from '../copy';
@@ -128,6 +129,9 @@ export function Invitation({ locale }: { locale: Locale }) {
                 {saved ? t.thanks + ' ' : ''}
                 {t.reply} · {t[data.response]}
               </p>
+            )}
+            {data.response === 'ATTENDING' && !busy && (
+              <EntryPass key={fragment} token={fragment.slice(1)} locale={locale} />
             )}
             {data.program.length > 0 && (
               <section className="invitation-program">

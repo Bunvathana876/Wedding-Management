@@ -93,6 +93,12 @@ async function list(tx: Tx, id: string) {
   });
   return { ...project, invitationDesign: design(project.invitationDesign), weddingDate: project.weddingDate?.toISOString().slice(0, 10) ?? null, counts, guests };
 }
+async function revokePass(tx: Tx, guest_id: string) {
+  await tx.guest_passes.updateMany({
+    where: { guest_id, revoked_at: null }, data: { revoked_at: await clock(tx) },
+  });
+}
+
 async function guest(tx: Tx, id: string, guestId: string) {
   const row = await tx.guests.findFirst({ where: { id: guestId, wedding_id: id }, select: { id: true } });
   if (!row) throw new NotFoundException();
@@ -223,6 +229,7 @@ export class GuestsController {
       await guest(tx, id, guestId);
       const expires_at = instant(fields(input, ['expiresAt']).expiresAt);
       if (expires_at <= (await clock(tx))) throw new BadRequestException('INVALID_DEADLINE');
+      await revokePass(tx, guestId);
       const token = randomBytes(32).toString('hex');
       const data = { token_digest: digest(token), expires_at, revoked_at: null };
       await tx.invitations.upsert({
@@ -246,6 +253,7 @@ export class GuestsController {
         data: { token_digest: null, revoked_at: await clock(tx) },
       });
       if (!result.count) throw new ConflictException('NO_LINK');
+      await revokePass(tx, guestId);
       return list(tx, id);
     });
   }
@@ -270,8 +278,10 @@ export class GuestsController {
         create: { guest_id: guestId, ...data },
         update: data,
       });
-      if (response !== 'ATTENDING')
+      if (response !== 'ATTENDING') {
+        await revokePass(tx, guestId);
         await tx.guests.update({ where: { id: guestId }, data: { table_id: null } });
+      }
       await tx.notifications.deleteMany({ where: { guest_id: guestId } });
       return list(tx, id);
     });
@@ -286,14 +296,20 @@ export class RsvpController {
   @Post('preview')
   @HttpCode(200)
   preview(@Body() input: unknown) {
-    return this.access(input, false);
+    return this.access(input, 'preview');
   }
   @Post('respond')
   @HttpCode(200)
   respond(@Body() input: unknown) {
-    return this.access(input, true);
+    return this.access(input, 'respond');
   }
-  private access(input: unknown, write: boolean) {
+  @Post('pass')
+  @HttpCode(200)
+  pass(@Body() input: unknown) {
+    return this.access(input, 'pass');
+  }
+  private access(input: unknown, action: 'respond' | 'preview' | 'pass') {
+    const write = action === 'respond';
     const body = fields(input, write ? ['token', 'response'] : ['token']);
     if (typeof body.token !== 'string' || !/^[0-9a-f]{64}$/.test(body.token)) throw new NotFoundException();
     const token_digest = digest(body.token);
@@ -334,13 +350,30 @@ export class RsvpController {
       const now = await clock(tx);
       if (!invite?.expires_at || invite.revoked_at || invite.expires_at <= now) throw new NotFoundException();
       const wedding = invite.guests.weddings;
+      if (action === 'pass') {
+        if (invite.response !== 'ATTENDING') throw new ConflictException('NOT_ATTENDING');
+        // The day after the wedding at 06:00 in Phnom Penh, including late receptions.
+        const expires_at = wedding.weddingDate
+          ? new Date(wedding.weddingDate.getTime() + 23 * 3600000)
+          : new Date(now.getTime() + 30 * 86400000);
+        if (expires_at <= now) throw new ConflictException('EVENT_ENDED');
+        const pass = randomBytes(24).toString('hex');
+        const data = { token_digest: digest(pass), issued_at: now, expires_at, revoked_at: null };
+        await tx.guest_passes.upsert({
+          where: { guest_id: invite.guest_id },
+          create: { guest_id: invite.guest_id, ...data }, update: data,
+        });
+        return { pass, expiresAt: expires_at };
+      }
       if (reply && reply !== invite.response) {
         await tx.invitations.update({
           where: { id: invite.id },
           data: { response: reply, responded_at: now, response_source: 'GUEST' },
         });
-        if (reply !== 'ATTENDING')
+        if (reply !== 'ATTENDING') {
+          await revokePass(tx, invite.guest_id);
           await tx.guests.update({ where: { id: invite.guest_id }, data: { table_id: null } });
+        }
         const notice = {
           message_key: 'RSVP_' + reply,
           user_id: wedding.ownerId,

@@ -19,7 +19,7 @@ const link = (scope, name) => scope.getByRole('link', { name });
 const day = (offset) => new Date(Date.now() + 7 * 3600000 + offset * 86400000).toISOString().slice(0, 10);
 async function fits(page, stage) {
   if (process.env.SPRINT6_SCREEN_DIR)
-    await page.screenshot({ path: process.env.SPRINT6_SCREEN_DIR + '/' + stage + '.png', fullPage: true });
+    await page.screenshot({ mask: [page.locator('.entry-pass')], path: process.env.SPRINT6_SCREEN_DIR + '/' + stage + '.png', fullPage: true });
   assert.ok(
     await page.evaluate(
       () =>
@@ -164,6 +164,12 @@ try {
   await visitor.getByRole('status').waitFor();
   assert.equal(await button(visitor, 'ខ្ញុំនឹងចូលរួម').getAttribute('aria-pressed'), 'true');
   assert.ok(urls.every((url) => !url.includes(secret)));
+  await visitor.route('**/api/rsvp/pass', (route) => route.fulfill({ status: 503 }), { times: 1 });
+  await button(visitor, 'ទទួលប័ណ្ណចូល').click();
+  await visitor.locator('.entry-pass [role=alert]').waitFor();
+  assert.equal(await button(visitor, 'ខ្ញុំនឹងចូលរួម').getAttribute('aria-pressed'), 'true');
+  await button(visitor, 'ទទួលប័ណ្ណចូល').click();
+  await visitor.locator('.entry-pass code').waitFor();
   await fits(visitor, 'rsvp-km');
   await owner.reload();
   await text(person, 'Attending').waitFor();

@@ -98,6 +98,7 @@ export const coordinationPaths = {
     }),
   },
   '/rsvp/preview': { post: op('Read one invitation without signing in', { token }, undefined, 200, true) },
+  '/rsvp/pass': { post: op('Issue a replacement entry pass for an attending guest', { token }, ['token'], 200, true) },
   '/rsvp/respond': {
     post: op('Submit or change an RSVP before the deadline', { token, response }, undefined, 200, true),
   },
