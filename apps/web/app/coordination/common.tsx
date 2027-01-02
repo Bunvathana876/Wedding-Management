@@ -69,7 +69,7 @@ export function useSection<T extends ProjectView>({ id, locale }: Props, part: S
       const result =
         method === 'DELETE'
           ? await api<T>(path + suffix, 'DELETE', undefined, row.revision)
-          : await api<T & { token?: string }>(path + suffix, method, data, row.revision);
+          : await api<T & { token?: string }>(path + suffix, method, data, suffix === '/arrivals' ? undefined : row.revision);
       const { token, ...next } = result as T & { token?: string };
       setRow(next as unknown as T);
       setNotice(t.updated);

@@ -53,6 +53,12 @@ export const coordinationPaths = {
     get: op('View guests and attendance counts'),
     post: op('Add one person', guest, ['name'], 201),
   },
+  [guests + '/arrivals']: {
+    parameters: params(),
+    post: op('Owner check-in with either a guest ID or a pass', {
+      guestId: id, pass: { type: 'string', pattern: '^[0-9a-f]{48}$' },
+    }),
+  },
   [guests + '/design']: {
     parameters: params(),
     patch: op('Edit invitation design and select visible ceremonies', {

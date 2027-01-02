@@ -1,3 +1,4 @@
+import { Arrivals } from './arrivals';
 import { DesignEditor, type Design, type ProgramItem } from './design';
 import { UserRound, UserPlus, Search, RefreshCw, Printer, X } from 'lucide-react';
 import { Seating } from './seating';
@@ -17,6 +18,7 @@ type Person = {
   name: string;
   email: string | null;
   tableId: string | null;
+  arrivedAt: string | null;
   response: Reply;
   source: 'OWNER' | 'GUEST' | null;
   respondedAt: string | null;
@@ -24,6 +26,7 @@ type Person = {
   expiresAt: string | null;
 };
 export type GuestList = ProjectView & {
+  entry?: { guestId: string; duplicate: boolean };
   partnerOne: string | null;
   partnerTwo: string | null;
   invitationDesign: Design;
@@ -162,6 +165,7 @@ export function Guests({ locale, id }: Props) {
               </button>
             ))}
           </div>
+          {editable && <Arrivals {...{ row, locale, busy, send }} />}
           {editable && (designing ? (
             <DesignEditor {...{ row, locale, busy, send }} close={() => setDesigning(false)} />
           ) : (

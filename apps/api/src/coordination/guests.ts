@@ -65,11 +65,11 @@ async function list(tx: Tx, id: string) {
   const rows = await tx.guests.findMany({
     where: { wedding_id: id },
     orderBy: [{ name: 'asc' }, { id: 'asc' }],
-    include: { invitations: true },
+    include: { invitations: true, arrival: { select: { checked_in_at: true } } },
   });
   const now = await clock(tx);
   const counts = { total: rows.length, ATTENDING: 0, DECLINED: 0, PENDING: 0 };
-  const guests = rows.map(({ id, name, email, table_id, invitations: i }) => {
+  const guests = rows.map(({ id, name, email, table_id, arrival, invitations: i }) => {
     const response = definiteReply(i?.response) ?? 'PENDING';
     counts[response]++;
     const link = i?.revoked_at
@@ -84,6 +84,7 @@ async function list(tx: Tx, id: string) {
       name,
       email,
       tableId: table_id,
+      arrivedAt: arrival?.checked_in_at ?? null,
       response,
       respondedAt: response === 'PENDING' ? null : (i?.responded_at ?? null),
       source: response === 'PENDING' ? null : (i?.response_source ?? null),
@@ -93,6 +94,10 @@ async function list(tx: Tx, id: string) {
   });
   return { ...project, invitationDesign: design(project.invitationDesign), weddingDate: project.weddingDate?.toISOString().slice(0, 10) ?? null, counts, guests };
 }
+async function requireAbsent(tx: Tx, guest_id: string) {
+  if (await tx.guest_checkins.findUnique({ where: { guest_id } })) throw new ConflictException('ALREADY_HERE');
+}
+
 async function revokePass(tx: Tx, guest_id: string) {
   await tx.guest_passes.updateMany({
     where: { guest_id, revoked_at: null }, data: { revoked_at: await clock(tx) },
@@ -117,6 +122,30 @@ async function table(tx: Tx, id: string, tableId: string) {
 @UseGuards(SessionGuard)
 export class GuestsController {
   constructor(private db: Database) {}
+  @Post('arrivals')
+  @HttpCode(200)
+  arrive(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string, @Body() input: unknown) {
+    const body = fields(input, ['guestId', 'pass']);
+    const qr = body.pass !== undefined;
+    if (qr === (body.guestId !== undefined)) throw new BadRequestException();
+    return edit(this.db, req, id, async (tx) => {
+      const now = await clock(tx);
+      const key = qr
+        ? { pass: { token_digest: digest(str(body.pass, 48)), revoked_at: null, expires_at: { gt: now } } }
+        : { id: uuid(body.guestId) };
+      const person = await tx.guests.findFirst({
+        where: { ...key, wedding_id: id, invitations: { response: 'ATTENDING' } },
+        select: { id: true, arrival: true },
+      });
+      if (!person) throw new ConflictException('INVALID_ENTRY');
+      if (!person.arrival) {
+        await tx.guest_checkins.create({
+          data: { guest_id: person.id, checked_in_by: req.account.id, method: qr ? 'QR' : 'MANUAL' },
+        });
+      }
+      return { ...(await list(tx, id)), entry: { guestId: person.id, duplicate: !!person.arrival } };
+    });
+  }
   @Patch('design')
   design(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string, @Body() input: unknown) {
     return edit(this.db, req, id, async (tx) => {
@@ -213,6 +242,7 @@ export class GuestsController {
   ) {
     return edit(this.db, req, id, async (tx) => {
       await guest(tx, id, guestId);
+      await requireAbsent(tx, guestId);
       await tx.invitations.deleteMany({ where: { guest_id: guestId } });
       await tx.guests.delete({ where: { id: guestId } });
       return list(tx, id);
@@ -279,6 +309,7 @@ export class GuestsController {
         update: data,
       });
       if (response !== 'ATTENDING') {
+        await requireAbsent(tx, guestId);
         await revokePass(tx, guestId);
         await tx.guests.update({ where: { id: guestId }, data: { table_id: null } });
       }
@@ -371,6 +402,7 @@ export class RsvpController {
           data: { response: reply, responded_at: now, response_source: 'GUEST' },
         });
         if (reply !== 'ATTENDING') {
+          await requireAbsent(tx, invite.guest_id);
           await revokePass(tx, invite.guest_id);
           await tx.guests.update({ where: { id: invite.guest_id }, data: { table_id: null } });
         }

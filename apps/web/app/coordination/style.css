@@ -695,3 +695,9 @@ html[lang='km'] .rsvp-paper h1 {
   .rsvp-paper h1 { margin-block: .4rem; font-size: 1.9rem; }
   .rsvp-paper fieldset { margin-block: .6rem; }
 }
+
+.arrivals { margin-block: 1rem; overflow-wrap: anywhere; }
+.arrivals summary { cursor: pointer; font-weight: 650; }
+.arrivals[open] summary, .arrivals label { margin-block: 1rem; }
+.arrivals video { display: block; width: min(100%, 30rem); }
+.arrivals [role=status] { padding: .8rem; background: #e6f4eb; }

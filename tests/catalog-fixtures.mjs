@@ -44,6 +44,7 @@ export function catalogFixtures() {
         });
         const weddingScope = { weddings: { ownerId: { in: users } } };
         await tx.notifications.deleteMany({ where: { user_id: { in: users } } });
+        await tx.guest_checkins.deleteMany({ where: { guest: weddingScope } });
         await tx.invitations.deleteMany({ where: { guests: weddingScope } });
         await tx.guests.deleteMany({ where: weddingScope });
         await tx.tasks.deleteMany({ where: weddingScope });

@@ -8,6 +8,7 @@ datasource db {
 }
 
 model User {
+  arrivals guest_checkins[]
   displayName             String?                 @map("display_name")
   preferredLocale         String?                 @map("preferred_locale")
   id                      String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -239,7 +240,17 @@ model guest_passes {
   guest        guests    @relation(fields: [guest_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
 
+model guest_checkins {
+  guest_id      String   @id @db.Uuid
+  checked_in_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  checked_in_by String   @db.Uuid
+  method        String
+  guest         guests   @relation(fields: [guest_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  operator      User     @relation(fields: [checked_in_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
 model guests {
+  arrival      guest_checkins?
   pass         guest_passes?
   table_id     String?         @db.Uuid
   table        seating_tables? @relation(fields: [wedding_id, table_id], references: [wedding_id, id], onDelete: NoAction, onUpdate: NoAction, map: "guests_table_fk")

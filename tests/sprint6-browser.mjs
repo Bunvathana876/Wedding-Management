@@ -203,6 +203,12 @@ try {
   await text(person, 'បានដកហូតតំណ').waitFor();
   await owner.locator('.seating summary').click();
   await owner.locator('.seat-person').waitFor();
+  await owner.locator('.arrivals summary').click();
+  await owner.locator('.arrivals input').fill('Sophea');
+  owner.once('dialog', (dialog) => dialog.accept());
+  await button(owner, 'បញ្ជាក់ការមកដល់').click();
+  await owner.locator('.arrivals [role=status]').waitFor();
+  assert.match(await owner.locator('.arrivals [role=status]').innerText(), /Sophea · Family/);
   await fits(owner, 'guests-km');
   await owner.locator('.guest-tools select').selectOption('REVOKED');
   assert.equal(await second.count(), 0);
