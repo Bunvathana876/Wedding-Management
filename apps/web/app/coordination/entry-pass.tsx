@@ -1,8 +1,17 @@
-import { useState } from 'react';
+import { QRCodeCanvas } from 'qrcode.react';
+import { useRef, useState } from 'react';
 import { api, type Locale } from '../planning/model';
 import { stamp } from '../booking/model';
 
 export function EntryPass({ token, locale }: { token: string; locale: Locale }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  function download() {
+    if (!canvas.current) return;
+    const link = document.createElement('a');
+    link.download = 'wedding-pass.png';
+    link.href = canvas.current.toDataURL();
+    link.click();
+  }
   const en = locale === 'en';
   const [issued, setIssued] = useState<{ pass: string; expiresAt: string }>();
   const [busy, setBusy] = useState(false);
@@ -22,7 +31,10 @@ export function EntryPass({ token, locale }: { token: string; locale: Locale }) 
     <div className="entry-pass">
       {issued ? (
         <>
-          <code>{issued.pass}</code>
+          <QRCodeCanvas ref={canvas} size={320} level="M" value={issued.pass} marginSize={4}
+            role="img" aria-label={en ? 'Entry pass' : 'ប័ណ្ណចូល'}
+            style={{ width: 'min(100%, 16rem)', height: 'auto', display: 'block', margin: 'auto' }} />
+          <button onClick={download}>{en ? 'Download pass' : 'ទាញយកប័ណ្ណ'}</button>
           <p>{en ? 'Valid until' : 'មានសុពលភាពដល់'} {stamp(issued.expiresAt, locale)}</p>
         </>
       ) : (

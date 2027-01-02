@@ -1,3 +1,5 @@
+import jsQR from 'jsqr';
+import sharp from 'sharp';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -169,7 +171,11 @@ try {
   await visitor.locator('.entry-pass [role=alert]').waitFor();
   assert.equal(await button(visitor, 'ខ្ញុំនឹងចូលរួម').getAttribute('aria-pressed'), 'true');
   await button(visitor, 'ទទួលប័ណ្ណចូល').click();
-  await visitor.locator('.entry-pass code').waitFor();
+  const png = visitor.waitForEvent('download');
+  await button(visitor, 'ទាញយកប័ណ្ណ').click();
+  const { data, info } = await sharp(await (await png).path()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const pass = jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data;
+  assert.ok(/^[0-9a-f]{48}$/.test(pass) && !pass.includes(secret));
   await fits(visitor, 'rsvp-km');
   await owner.reload();
   await text(person, 'Attending').waitFor();

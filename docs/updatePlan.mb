@@ -77,7 +77,7 @@ The current RSVP page already shows the couple, guest name, date, location, repl
 
 ## Sprint 15B · Check guests in at the door
 
-- [ ] Give each attending guest a separate random QR pass. Display it on issue and allow download. A replacement invalidates the old code. Keep the RSVP secret, names, email addresses and table numbers out of the QR payload.
+- [x] Give each attending guest a separate random QR pass. Display it on issue and allow download. A replacement invalidates the old code. Keep the RSVP secret, names, email addresses and table numbers out of the QR payload.
 - [ ] Add an owner-only **Check in** screen under Guests. Show “Arrived / Expected”, a camera button, manual name search and a recent arrivals list. Existing checklist collaborators get no guest access.
 - [ ] Use the laptop camera on localhost for class. Offer manual lookup with a confirmation button when the camera is blocked. Test a secure connection before using a separate phone as the scanner.
 - [ ] Validate the signed-in owner, wedding, guest response, pass validity and expiry on the server. Allow a saved pass to work after the RSVP reply deadline. Explicit revocation, link replacement or a changed reply away from attending cancels the pass.
