@@ -131,6 +131,7 @@ export const coordinationPaths = {
       201,
     ),
   },
+  [tasks + '/template']: { parameters: params(), post: op('Add missing wedding-day tasks', {}, [], 201) },
   [tasks + '/share']: {
     parameters: params(),
     post: op(

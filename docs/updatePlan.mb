@@ -130,7 +130,7 @@ Verified 2 January 2027. Schema-only dumps matched between the clean 016 install
 - [x] **Ceremony run sheet** — A large “Now / Next” screen for the couple showing the active ceremony, next start time and a late-start warning. Read the existing schedule without changing bookings.
 - [x] **Unanswered invitation queue** — Extend the current filters with a copyable bilingual reminder. Let the owner choose when to send it.
 - [x] **Vendor shortlist** — Save favorite packages across visits. If needed later, add `wedding_favorites` with a composite key on wedding and package. Keep unavailable packages visibly marked.
-- [ ] **Day-of checklist** — Offer a reusable Khmer wedding task template. Preview the tasks and dates before adding them. Prevent accidental duplicates.
+- [x] **Day-of checklist** — Offer a reusable Khmer wedding task template. Preview the tasks and dates before adding them. Prevent accidental duplicates.
 - [ ] **Presentation privacy mode** — Hide personal contact details and invitation links during projection. Use synthetic guests even when masking is enabled.
 
 ## Sprint 17 · Prove it works in class

@@ -47,10 +47,11 @@ async function taskInput(tx: Tx, id: string, input: unknown, create = false) {
   };
 }
 async function checklist(tx: Tx, id: string, user: string) {
-  const { tasks, events, ownerId, share, ...project } = await tx.wedding.findUniqueOrThrow({
+  const { tasks, events, ownerId, share, weddingDate, ...project } = await tx.wedding.findUniqueOrThrow({
     where: { id },
     select: {
       name: true,
+      weddingDate: true,
       ownerId: true,
       share: {
         select: {
@@ -106,6 +107,13 @@ async function checklist(tx: Tx, id: string, user: string) {
       partnerName: share.partner?.displayName,
     },
     today,
+    template: ownerId === user && weddingDate ? [
+      'រៀបចំជំនូន · Prepare procession gifts',
+      'ត្រៀមពិធីសូត្រមន្ត · Prepare for the blessing',
+      'រៀបចំខ្សែស្រឡាយចងដៃ · Prepare wrist threads',
+      'ពិនិត្យកន្លែងទទួលភ្ញៀវ · Check reception seating',
+    ].filter((title) => !tasks.some((task) => task.title === title))
+      .map((title) => ({ title, dueOn: weddingDate.toISOString().slice(0, 10) })) : [],
     tasks: rows,
     completed,
     total: rows.length,
@@ -126,6 +134,18 @@ export class ChecklistController {
     return view(this.db, req, id, (tx) => checklist(tx, id, req.account.id), 'tasks');
   }
 
+  @Post('template')
+  template(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string, @Body() input: unknown) {
+    fields(input, []);
+    return edit(this.db, req, id, async (tx) => {
+      const { template } = await checklist(tx, id, req.account.id);
+      if (!template.length) throw new ConflictException('STALE_PROJECT');
+      await tx.tasks.createMany({ data: template.map(({ title, dueOn }) => ({
+        title, due_on: calendarDate(dueOn), wedding_id: id,
+      })) });
+      return checklist(tx, id, req.account.id);
+    });
+  }
   @Post('share')
   invite(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string, @Body() input: unknown) {
     const can_edit = bool(fields(input, ['canEdit']).canEdit);

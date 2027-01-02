@@ -490,3 +490,16 @@ test('deleting an unchecked guest also removes the issued pass', async () => {
   assert.equal(await db.guest_passes.count({ where: { guest_id: id } }), 0);
   await create(list + '/arrivals', { pass }, 409);
 });
+
+test('wedding day template uses the preview date and cannot be applied twice', async () => {
+  const path = await pathFor(29);
+  await patch(path, { weddingDate: '2035-04-29' });
+  const tasks = path + '/tasks';
+  const { template } = await get(tasks);
+  assert.equal(template.length, 4);
+  const result = await create(tasks + '/template', {});
+  assert.equal(result.template.length, 0);
+  assert.ok(result.tasks.every((task) => task.dueOn === '2035-04-29'));
+  await create(tasks + '/template', {}, 409);
+  assert.equal((await get(tasks)).total, 4);
+});

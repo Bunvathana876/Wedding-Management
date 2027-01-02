@@ -24,6 +24,7 @@ type Task = {
 type Event = Pick<Ceremony, 'id' | 'kind' | 'name' | 'startsAt' | 'endsAt' | 'location'>;
 export type ChecklistData = ProjectView & {
   share: { joined: boolean; partnerName: string | null; canEdit: boolean; expiresAt: string | null } | null;
+  template: { title: string; dueOn: string }[];
   tasks: Task[];
   total: number;
   completed: number;
@@ -146,6 +147,17 @@ export function Checklist({ locale, id }: Props) {
       {row ? (
         <>
           <ShareChecklist row={row} locale={locale} busy={busy} send={send} />
+          {editable && row.template.length > 0 && (
+            <details className="sheet">
+              <summary>{locale === 'en' ? 'Preview Khmer wedding-day tasks' : 'មើលកិច្ចការថ្ងៃមង្គលការខ្មែរ'}</summary>
+              <ul>{row.template.map((item) => (
+                <li key={item.title}>{item.title} · {dateLabel(item.dueOn, locale)}</li>
+              ))}</ul>
+              <button disabled={busy} onClick={() => send('/template', 'POST', {})}>
+                {locale === 'en' ? 'Add these tasks' : 'បន្ថែមកិច្ចការទាំងនេះ'}
+              </button>
+            </details>
+          )}
           <section className="task-progress">
             <div className="coord-line">
               <div>
