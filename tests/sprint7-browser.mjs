@@ -85,6 +85,11 @@ try {
   await owner.goto(origin + '/en');
   await owner.getByText(/Tasks complete.*100%/).waitFor();
   await link(owner, 'My account').click();
+  await owner.getByLabel('Appearance on this device').selectOption('dark');
+  assert.notEqual(await owner.locator('html').evaluate((el) => getComputedStyle(el).filter), 'none');
+  await owner.emulateMedia({ media: 'print' });
+  assert.equal(await owner.locator('html').evaluate((el) => getComputedStyle(el).filter), 'none');
+  await owner.emulateMedia({ media: 'screen' });
   await field(owner, 'displayName').fill('សុភា ' + marker);
   await owner.keyboard.press('Tab');
   assert.equal(await owner.evaluate(() => document.activeElement.name), 'preferredLocale');
@@ -93,6 +98,8 @@ try {
   await owner.waitForURL('**/km/account');
   await field(owner, 'displayName').waitFor();
   assert.equal(await field(owner, 'displayName').inputValue(), 'សុភា ' + marker);
+  assert.equal(await owner.getByLabel('រូបរាងលើឧបករណ៍នេះ').inputValue(), 'dark');
+  await owner.getByLabel('រូបរាងលើឧបករណ៍នេះ').selectOption('light');
   await check(owner, 'account-km');
   const email = (await db.user.findUniqueOrThrow({ where: { id: users[0] } })).email;
   await link(staff, 'Customers').click();

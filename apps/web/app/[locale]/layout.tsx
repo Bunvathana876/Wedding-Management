@@ -1,3 +1,4 @@
+import { Appearance } from '../ui/appearance';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import '@fontsource-variable/inter';
@@ -28,6 +29,7 @@ export default async function Layout({
   return (
     <html lang={locale}>
       <body>
+        <Appearance />
         <Skip locale={locale} />
         {children}
       </body>

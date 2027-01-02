@@ -1,4 +1,5 @@
 'use client';
+import { AppearancePicker } from '../ui/appearance';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError, errorText, type Locale } from '../planning/model';
 import { copy } from '../copy';
@@ -57,6 +58,7 @@ export function Profile({
           {user.displayName && <strong>{user.displayName}</strong>}
           <p>{user.email}</p>
           <p>{t.pref}</p>
+          <AppearancePicker locale={locale} />
         </section>
         <form className="sheet plan-form" onSubmit={save}>
           <label>

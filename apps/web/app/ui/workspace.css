@@ -982,3 +982,12 @@ body:has(dialog[open]) {
   :is(.report-paper, .check-in) tr { break-inside: avoid; }
   :is(.report-paper, .check-in) :is(h1, h2, header, caption) { break-after: avoid; }
 }
+
+/* Keep photos and camera previews in their original colors. */
+@media screen and (prefers-color-scheme: dark) {
+  html:not([data-appearance=light]) { --night: invert(1) hue-rotate(180deg); }
+}
+@media screen {
+  html[data-appearance=dark] { --night: invert(1) hue-rotate(180deg); }
+  html, img, video, canvas, iframe { filter: var(--night, none); }
+}
