@@ -43,7 +43,7 @@ const en = {
   dates: 'Request dates in Phnom Penh time. Only days with requests are shown.',
   metric:
     'Conversion counts requests that reached confirmation, including later cancellations. Cancellation includes withdrawals. Both rates use all requests in the selected dates.',
-  money: 'Confirmed and completed services only. Customers pay shops directly.',
+  money: 'Agreed value includes confirmed and completed bookings. Payments received are not tracked here. Customers pay shops directly.',
   categories: 'Each request counts once per current shop category. The ten most requested entries are shown.',
   empty: 'No matching records.',
   time: 'Phnom Penh time',
@@ -128,7 +128,7 @@ const km: typeof en = {
   dates: 'កាលបរិច្ឆេទស្នើសុំគិតតាមម៉ោងភ្នំពេញ។ បង្ហាញតែថ្ងៃដែលមានសំណើ។',
   metric:
     'អត្រាបញ្ជាក់រាប់សំណើដែលធ្លាប់បានបញ្ជាក់ ទោះបីលុបចោលពេលក្រោយក៏ដោយ។ ការលុបចោលរួមបញ្ចូលការដកសំណើ។ អត្រាទាំងពីរគិតធៀបនឹងសំណើសរុបក្នុងរយៈពេលនេះ។',
-  money: 'រាប់តែសេវាដែលបានបញ្ជាក់ និងបានបញ្ចប់។ អតិថិជនបង់ប្រាក់ផ្ទាល់ទៅហាង។',
+  money: 'តម្លៃដែលបានព្រមព្រៀងរាប់តែការកក់ដែលបានបញ្ជាក់ និងបានបញ្ចប់។ របាយការណ៍នេះមិនបង្ហាញប្រាក់ដែលបានទទួលទេ។ អតិថិជនបង់ប្រាក់ផ្ទាល់ទៅហាង។',
   categories: 'សំណើនីមួយៗរាប់ម្តងក្នុងប្រភេទនីមួយៗរបស់ហាង។ បង្ហាញតែ ១០ ដែលពេញនិយមជាងគេ។',
   empty: 'គ្មានទិន្នន័យដែលត្រូវគ្នា។',
   time: 'ម៉ោងភ្នំពេញ',

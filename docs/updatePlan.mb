@@ -58,7 +58,7 @@ Next ceremony                          Next task
 
 - [x] In `apps/web/app/governance/staff.tsx`, chart requests, confirmations and cancellations above the existing daily table. Keep CSV export, date filters and role restrictions.
 - [x] Add monthly grouping and a top-services list ranked by confirmed bookings. Count each booking once. Keep customer identities and private expenses out of aggregate reports.
-- [ ] Label agreed booking value separately from money received. Keep administrator workload controls out of the manager view.
+- [x] Label agreed booking value separately from money received. Keep administrator workload controls out of the manager view.
 
 **Acceptance test** — With $8,000 budgeted, $4,800 spent and $900 outstanding, show $2,300 projected. Preview a $500 package and show $1,800. Cancel the preview and verify no saved totals changed. Check zero guests, no dates and an overspent wedding.
 
